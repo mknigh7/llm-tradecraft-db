@@ -41,6 +41,11 @@ updates:
       - dependency-name: "@types/node"
         update-types:
           - version-update:semver-major
+      # openapi-typescript 7 does not accept TypeScript 7 as a peer, so
+      # `npm ci` fails with it. Remove this when it does.
+      - dependency-name: "typescript"
+        update-types:
+          - version-update:semver-major
 
   # The actions the workflows use, which are named by commit.
   - package-ecosystem: github-actions
