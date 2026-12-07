@@ -46,3 +46,14 @@ updates:
       - dependency-name: "@types/node"
         update-types:
           - version-update:semver-major
+
+  # The actions the workflows use, which are named by commit.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

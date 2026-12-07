@@ -111,6 +111,10 @@ makes once is made once.
 The frontend has its own checks and browser tests;
 [../frontend/README.md](../frontend/README.md) has them.
 
+On GitHub, `.github/workflows/ci.yml` runs `ruff`, `pytest` and the
+frontend's `npm run check` on every pull request and every push to
+`main`. It does not run the browser tests.
+
 ## Changing a model
 
 After changing a SQLAlchemy model, create a migration and check that
