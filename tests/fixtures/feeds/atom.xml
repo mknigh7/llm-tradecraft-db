@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Research Blog</title>
+  <link rel="self" href="https://research.example/atom.xml"/>
+  <link href="https://research.example/"/>
+  <id>urn:uuid:60a76c80-d399-11d9-b93C-0003939e0af6</id>
+  <updated>2026-11-12T18:30:02Z</updated>
+  <entry>
+    <title>Published wins over updated</title>
+    <link rel="self" href="https://research.example/api/posts/1"/>
+    <link rel="replies" href="https://research.example/posts/1/comments"/>
+    <link rel="alternate" type="text/html" href="https://research.example/posts/1"/>
+    <id>urn:uuid:1225c695-cfb8-4ebb-aaaa-80da344efa6a</id>
+    <published>2026-11-10T10:00:00Z</published>
+    <updated>2026-11-12T18:30:02Z</updated>
+    <summary type="html">&lt;p&gt;An injection chain.&lt;/p&gt;</summary>
+  </entry>
+  <entry>
+    <title>Only updated</title>
+    <link href="https://research.example/posts/2"/>
+    <id>urn:uuid:1225c695-cfb8-4ebb-aaaa-80da344efa6b</id>
+    <updated>2026-11-11T12:00:00+02:00</updated>
+    <content type="html">&lt;p&gt;The content stands in for a summary.&lt;/p&gt;</content>
+  </entry>
+</feed>

@@ -1,0 +1,37 @@
+An entity is a name that somebody would search the library by, and that
+means the same thing in every report that writes it.
+
+Actor. A named threat actor, intrusion set or activity cluster, under any
+vendor's name for it (APT29, UNC5221, TA410, Earth Alux, REF7707).
+Not an actor: a country or a government; a description that is not a name
+("suspected Chinese APT group"); a victim; a company or a persona the
+attackers posed as; the name of a campaign or an operation.
+
+Malware. A named family of malicious software, or a named component of
+one (EggStreme, EggStremeLoader, ValleyRAT, LockBit).
+Not malware: the file name of one sample (k32.sys, msgbox.exe,
+image.svg), unless the report uses it as the name of the malware because
+it has no other; the name of a package, a repository or a module that
+carried the code; a description of what the code does ("clipboard
+hijacker"); a legitimate file the attackers loaded their code beside.
+
+Tool. A named program that exists for offensive or dual use and that an
+attacker brings to the host: offensive frameworks and implants, tunnels
+and proxies, scanners, credential and discovery tools, web shells sold or
+shared as tools, remote management programs installed for access
+(Cobalt Strike, Ligolo-ng, NetExec, Chisel, nmap, MeshAgent,
+NetSupport Manager, XMRig).
+Not a tool:
+- whatever is part of the operating system: binaries, shells, cmdlets,
+  libraries, programming interfaces, scripting objects (PowerShell,
+  rundll32, curl, tar, ssh, WMI, WinRM, vssadmin). The library records
+  these as technical details, not as entities;
+- ordinary software that was only present, abused once or imitated:
+  archivers, editors, browsers, installers, security products, chat and
+  storage services, web sites, developer platforms;
+- programming languages, runtimes, compilers, packers, build tools and
+  code libraries;
+- a technique or a lure (ClickFix).
+
+When a name could be either, it is not an entity. A wrong entity misleads
+every later search; a name left out can still be found in the text.

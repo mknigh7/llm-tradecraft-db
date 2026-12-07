@@ -1,0 +1,594 @@
+/* Entities, as the Entities artboard draws it: the heading, the notice of
+   names that wait, the kinds with the search, and two columns: the list
+   and the entity shown. */
+.title {
+  margin: 0;
+  font-size: var(--size-h1);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.lead {
+  margin: var(--space-2) 0 0;
+  max-width: 76ch;
+  color: var(--text-muted);
+}
+
+/* Where the entity shown puts its notices: at the top of the page, and
+   no box of its own. */
+.slot {
+  display: contents;
+}
+
+/* "11 names are waiting to be resolved." */
+.waiting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  padding: var(--space-6) var(--space-8);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+}
+
+.waitingText {
+  flex: 1 1 320px;
+  color: var(--amber);
+}
+
+.waitingHead {
+  font-weight: var(--weight-semibold);
+}
+
+/* A link drawn as a button: its 44px are inside its border, as the
+   canvas sizes it. */
+.toQueue {
+  min-height: var(--control-bordered);
+  padding: 0 var(--space-7);
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--amber-line-strong);
+  border-radius: var(--radius);
+  color: var(--amber);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.toQueue:hover {
+  color: var(--amber);
+}
+
+/* The kinds and the search. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6) var(--space-10);
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.kind {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.kind[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--chip);
+  color: var(--text-strong);
+}
+
+.kindCount {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.search {
+  flex: 1 1 320px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.input {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font: inherit;
+}
+
+.searchInput {
+  composes: input;
+  flex: 1 1 220px;
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+  align-items: flex-start;
+}
+
+/* The list. */
+.list {
+  flex: 1 1 440px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-chip);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.rows {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.row {
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-5) var(--space-9) var(--space-5) 17px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-8);
+  text-align: left;
+  border-bottom: 1px solid var(--line-soft);
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.row:hover {
+  color: var(--text);
+}
+
+.row[aria-current="true"] {
+  border-left-color: var(--accent);
+  background: var(--panel-raised);
+}
+
+/* The ring is drawn inside the box, which cuts off what is outside it. */
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.rowNames {
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rowName {
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+}
+
+.rowAlso {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.rowMarks {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.rowMark {
+  color: var(--text-secondary);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-10) var(--space-9);
+  color: var(--text-muted);
+}
+
+.inList {
+  padding: var(--space-8) var(--space-9);
+}
+
+.note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+/* The entity shown. The canvas measures its 520px inside its border. */
+.entity {
+  flex: 1.3 1 522px;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.inEntity {
+  padding: var(--space-9) var(--space-10);
+}
+
+.head {
+  padding: var(--space-9) var(--space-10);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.nameRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.name {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--size-h2);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.chip {
+  padding: 3px var(--space-5);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  background: var(--chip);
+  color: var(--text-secondary);
+}
+
+.fromAttack {
+  composes: chip;
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+
+.ours {
+  composes: chip;
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.attackLine {
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-muted);
+}
+
+.description {
+  margin: var(--space-5) 0 0;
+  max-width: 72ch;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.sourceNote {
+  margin: var(--space-4) 0 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.aliases {
+  padding: var(--space-8) var(--space-10);
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.aliasList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.alias {
+  min-width: 0;
+  padding: 5px var(--space-5);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--page);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.alias.isName {
+  border-color: var(--line-control);
+}
+
+.aliasFrom {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--amber);
+}
+
+.aliasFrom.attack {
+  color: var(--blue);
+}
+
+.aliasForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.aliasInput {
+  composes: input;
+  flex: 1 1 240px;
+}
+
+.aliasInput[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.alert {
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+
+.notes {
+  padding: var(--space-8) var(--space-10);
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.notesHead {
+  min-height: var(--control);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-8);
+}
+
+.edit {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.toolKind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  align-items: baseline;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.toolKindChip {
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  background: var(--chip);
+  color: var(--text-secondary);
+}
+
+.notesText {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reports {
+  padding: var(--space-8) var(--space-10) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.reportList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report {
+  padding: var(--space-2) 0 var(--space-5);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.reportTitle {
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.reportTitle:hover {
+  color: var(--text-value);
+}
+
+.reportMeta {
+  margin-top: -6px;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.how {
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.noReports {
+  margin: 0;
+  padding: var(--space-4) 0 var(--space-6);
+  color: var(--text-muted);
+}
+
+.more {
+  margin: 0;
+  padding: var(--space-5) 0 var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+/* Whose entities are listed. */
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.sourcesLabel {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.source {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--size-m);
+  cursor: pointer;
+}
+
+.source[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* What the page says of an entity it deleted. */
+.deleted {
+  padding: var(--space-6) var(--space-8);
+  background: var(--green-bg);
+  border: 1px solid var(--green-line);
+  border-radius: var(--radius);
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+
+/* "Delete", at the end of the entity's first line. */
+.delete {
+  margin-left: auto;
+}
+
+/* The delete dialog. */
+.dialogText {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.fates {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.fatesLegend {
+  padding: 0;
+  margin-bottom: var(--space-5);
+  color: var(--text-value);
+  font-weight: var(--weight-semibold);
+}
+
+.fate {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.fate input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.fateOn {
+  border-color: var(--accent);
+}
+
+.fateLabel {
+  display: block;
+  color: var(--text-value);
+  font-weight: var(--weight-medium);
+}
+
+.fateText {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}

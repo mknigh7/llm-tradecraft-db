@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brief</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 2100px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+
+<a href="Campaign.dc.html" style="min-height: 44px; display: flex; align-items: center; align-self: flex-start; text-decoration: none">← November 2026 · Mail tenant takeover</a>
+
+<section aria-label="Brief" style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 32px">
+<div style="flex: 1 1 520px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">Emulation brief · version 3</h1>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; background: #12301F; color: #7FD6A8">latest</span>
+</div>
+<div style="margin-top: 4px; color: #A9B2BF">Drafted 2026-11-09 from 3 reports and 9 behaviors. Read only: to change it, re-link on the campaign and draft a new version.</div>
+<div style="margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<sc-for list="{{tags}}" as="t" hint-placeholder-count="2">
+<button type="button" onClick="{{t.open}}" aria-expanded="{{t.pressed}}" aria-label="{{t.aria}}" style="min-height: 44px; padding: 0 2px; border: 0; background: transparent; cursor: pointer"><span style="padding: 3px 10px; border: 1px solid {{t.edge}}; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #1E2530; color: #C9D1DB">{{t.label}}</span></button>
+</sc-for>
+<button type="button" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer">Add tag</button>
+</div>
+<sc-if value="{{tagOpen}}" hint-placeholder-val="{{false}}">
+<div style="margin-top: 4px; max-width: 640px; padding: 12px 16px; background: #161B22; border: 1px solid #3A4352; border-radius: 8px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600; color: #FFFFFF">{{tagTitle}}</h2>
+<sc-for list="{{tagBriefs}}" as="tb" hint-placeholder-count="2">
+<a href="{{tb.href}}" style="min-height: 44px; display: flex; flex-direction: column; justify-content: center; text-decoration: none"><span style="color: #F2F4F7; font-weight: 500">{{tb.name}}</span><span style="color: #A9B2BF; font-size: 13px">{{tb.meta}}</span></a>
+</sc-for>
+<span style="color: #A9B2BF; font-size: 13px">Newest first.</span>
+</div>
+</sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="#" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border: 1px solid #3A4352; border-radius: 8px; color: #E6E9EE; font-weight: 500; text-decoration: none">← Version 2</a>
+<a href="Campaign.dc.html" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border: 1px solid #3A4352; border-radius: 8px; color: #E6E9EE; font-weight: 500; text-decoration: none">All versions</a><button type="button" onClick="{{copyMd}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Copy as Markdown</button>
+<button type="button" onClick="{{downloadMd}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Download .md</button>
+<sc-if value="{{exportNote}}" hint-placeholder-val="{{false}}">
+<span role="status" style="flex-basis: 100%; text-align: right; font-size: 13px; color: #7FD6A8">{{exportNote}}</span>
+</sc-if>
+</div>
+</section>
+
+<p role="note" style="margin: 0; max-width: 96ch; padding: 10px 14px; border-left: 2px solid #3A4352; color: #A9B2BF; font-size: 13px">A brief is a model's outline, drafted from behaviors that are themselves a model's reading of untrusted reports. A citation is checked to exist, not to support the statement: read the cited lines before relying on a behavior that is not verified.</p>
+
+<div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; background: #2A2213; border: 1px solid #5A4520; border-radius: 8px">
+<div style="flex: 1 1 320px; color: #F6BD6B"><strong style="font-weight: 600">2 references are superseded.</strong> Their report was extracted again after this brief was drafted. The brief keeps its original content; the affected steps are marked below.</div>
+<a href="Campaign.dc.html" style="min-height: 44px; padding: 0 14px; display: flex; align-items: center; border: 1px solid #8A6A2C; border-radius: 8px; color: #F6BD6B; font-weight: 600; text-decoration: none">Re-link on the campaign</a>
+</div>
+
+<sc-if value="{{srcDeleted}}" hint-placeholder-val="{{false}}">
+<div role="status" aria-label="Deleted source" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; background: #2A2213; border: 1px solid #5A4520; border-radius: 8px">
+<div style="flex: 1 1 320px; color: #F6BD6B"><strong style="color: #FFFFFF">1 source report was deleted.</strong> The brief keeps its original content. Its 2 behaviors from that report can no longer be opened. The report is marked under "Drafted from".</div>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+<article style="flex: 1 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+
+<section aria-labelledby="bf-obj">
+<h2 id="bf-obj" style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Objective</h2>
+<p style="margin: 0; max-width: 72ch; font-size: 16px; color: #F2F4F7">Gain mailbox access in the mail tenant without the user's password, through a consented application and a stolen session, keep that access through a password reset, and collect finance mail while hiding the replies.</p>
+</section>
+
+<section aria-labelledby="bf-scope" style="display: flex; flex-wrap: wrap; gap: 16px 40px">
+<h2 id="bf-scope" style="flex: 1 1 100%; margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Actors and tools in scope</h2>
+<sc-for list="{{scope}}" as="g" hint-placeholder-count="3">
+<div>
+<div style="color: #A9B2BF; font-size: 13px; margin-bottom: 6px">{{g.label}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{g.items}}" as="i" hint-placeholder-count="2">
+<span style="padding: 4px 10px; border-radius: 4px; border: 1px solid #3A4352; color: #E6E9EE">{{i}}</span>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</section>
+
+<section aria-labelledby="bf-beh">
+<h2 id="bf-beh" style="margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Behaviors, in order</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{steps}}" as="b" hint-placeholder-count="9">
+<li style="display: flex; gap: 16px; padding: 16px 20px 8px; background: #161B22; border: 1px solid #262D38; border-left: 3px solid {{b.edge}}; border-radius: 8px">
+<span aria-hidden="true" style="flex: none; width: 28px; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 500; color: {{accent}}">{{b.n}}</span>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 600; color: #F2F4F7">{{b.text}}</div>
+<div style="color: #C9D1DB; max-width: 72ch">{{b.proc}}</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+<span style="padding: 2px 8px; border-radius: 4px; background: #1E2530; color: #C9D1DB">{{b.tech}}</span>
+<sc-if value="{{b.action}}" hint-placeholder-val="{{false}}">
+<span style="padding: 2px 8px; border-radius: 4px; background: #16263F; color: #8FC0FF">suggested action · {{b.action}}</span>
+</sc-if>
+<sc-if value="{{b.sup}}" hint-placeholder-val="{{false}}">
+<span style="padding: 2px 8px; border-radius: 4px; background: #2A2213; color: #F6BD6B">superseded</span>
+</sc-if>
+</div>
+<button type="button" onClick="{{b.toggle}}" aria-expanded="{{b.expanded}}" style="min-height: 44px; padding: 0; align-self: flex-start; text-align: left; border: 0; background: transparent; color: {{accent}}; font: inherit; cursor: pointer">{{b.citeLabel}}</button>
+<sc-if value="{{b.open}}" hint-placeholder-val="{{false}}">
+<div style="margin: 0 0 10px; padding: 10px 14px; border-left: 2px solid #3A4352; background: #0E1116; border-radius: 0 6px 6px 0">
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9D1DB; white-space: pre-wrap">{{b.quote}}</div>
+<a href="ReportText.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; text-decoration: none">Open in the report text</a>
+</div>
+</sc-if>
+</div>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section aria-labelledby="bf-plat">
+<h2 id="bf-plat" style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Platforms</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{platforms}}" as="p" hint-placeholder-count="3">
+<span style="padding: 4px 10px; border-radius: 4px; border: 1px solid #3A4352; color: #E6E9EE">{{p.name}}</span>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="bf-unc">
+<h2 id="bf-unc" style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Uncertainties</h2>
+<ul style="margin: 0; padding: 0 0 0 18px; max-width: 72ch; color: #C9D1DB; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{uncertain}}" as="u" hint-placeholder-count="3">
+<li>{{u}}</li>
+</sc-for>
+</ul>
+</section>
+
+<section aria-labelledby="bf-not">
+<h2 id="bf-not" style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Could not be reproduced</h2>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{notRepro}}" as="x" hint-placeholder-count="2">
+<div style="padding: 12px 16px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; max-width: 76ch">
+<div style="font-weight: 500; color: #F2F4F7">{{x.what}}</div>
+<div style="color: #A9B2BF"><span style="color: #C9D1DB">Why · </span>{{x.why}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+</article>
+
+<aside style="flex: 0 1 340px; min-width: 260px; display: flex; flex-direction: column; gap: 16px">
+
+<nav aria-label="On this page" style="padding: 8px 20px; background: #12161C; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column">
+<a href="#bf-obj" style="min-height: 44px; display: flex; align-items: center; color: #E6E9EE; text-decoration: none">Objective</a>
+<a href="#bf-scope" style="min-height: 44px; display: flex; align-items: center; color: #E6E9EE; text-decoration: none">Actors and tools in scope</a>
+<a href="#bf-beh" style="min-height: 44px; display: flex; align-items: center; color: #E6E9EE; text-decoration: none">Behaviors, in order · 9</a>
+<a href="#bf-plat" style="min-height: 44px; display: flex; align-items: center; color: #E6E9EE; text-decoration: none">Platforms · 3</a>
+<a href="#bf-unc" style="min-height: 44px; display: flex; align-items: center; color: #E6E9EE; text-decoration: none">Uncertainties · 3</a>
+<a href="#bf-not" style="min-height: 44px; display: flex; align-items: center; color: #E6E9EE; text-decoration: none">Could not be reproduced · 2</a>
+</nav>
+
+<section aria-labelledby="bf-src" style="padding: 16px 20px; background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<h2 id="bf-src" style="margin: 0 0 6px; font-size: 14px; font-weight: 600; color: #FFFFFF">Drafted from</h2>
+<sc-for list="{{sources}}" as="s" hint-placeholder-count="3">
+<div style="padding: 8px 0; border-top: 1px solid #1E2530">
+<a href="ReportDetail.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 500; text-decoration: none">{{s.title}}</a>
+<div style="color: {{s.fg}}; font-size: 13px">{{s.note}}</div>
+</div>
+</sc-for>
+</section>
+
+<section aria-labelledby="bf-meta" style="padding: 16px 20px; background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<h2 id="bf-meta" style="margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #FFFFFF">How it was drafted</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 13px">
+<sc-for list="{{meta}}" as="m" hint-placeholder-count="6">
+<dt style="color: #A9B2BF">{{m.k}}</dt>
+<dd style="margin: 0; font-family: 'JetBrains Mono', monospace; color: #E6E9EE; overflow-wrap: anywhere">{{m.v}}</dd>
+</sc-for>
+</dl>
+<a href="Jobs.dc.html" style="margin-top: 6px; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none">Open the drafting job</a>
+</section>
+
+</aside>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"sourceReportDeleted":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":2100}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const openCite = st.openCite || { 1: true };
+const gone = !!this.props.sourceReportDeleted;
+const R1 = 'OAuth application abuse in mail tenants';
+const R2 = 'Phishing kit targets identity provider sign-in pages';
+const R3 = 'Help-desk impersonation leads to remote tool installs';
+const raw = [
+{ text: 'Send a link to a reverse-proxy sign-in page and capture the session cookie after MFA.', proc: 'Stand up the proxy in front of the lab identity provider. The victim completes the real sign-in, including MFA, and the proxy keeps the session cookie.', tech: 'T1557 · Adversary-in-the-Middle', src: R2, lines: '30–44', quote: 'The kit relays every request to the real sign-in page.\nAfter the second factor is accepted, the session cookie is\nwritten to the operator panel.', action: '' },
+{ text: 'Replay the captured session cookie to open the mail web client.', proc: 'Import the cookie into a clean browser profile on the operator host and load the mail web client. No password or MFA prompt should appear.', tech: 'T1550.004 · Web Session Cookie', src: R2, lines: '58–63', quote: 'The actor imported the cookie into a fresh browser profile\nand reached the mailbox without a new prompt.' },
+{ text: 'Register a new authenticator device on the compromised account.', proc: 'From the replayed session, open the security settings and add an authenticator app as an extra sign-in method.', tech: 'T1098.005 · Device Registration', src: R2, lines: '70–74', quote: 'Within minutes a second authenticator was enrolled from the\nsame session.' },
+{ text: 'Register a multi-tenant OAuth application and send a consent link so the victim grants mail read access.', proc: 'Register the application in the operator tenant with delegated Mail.Read and offline_access. Send the consent link to the victim from the replayed session context.', tech: 'T1528 · Steal Application Access Token', src: R1, lines: '41–52', quote: 'The application requested Mail.Read and offline_access.\nVictims saw a standard consent prompt naming a\ndocument-viewer application.', action: 'A-1890 OAuth consent grant' },
+{ text: 'Add a credential to an existing service principal to keep access after a password reset.', proc: 'With a consented admin role, add a client secret to a service principal that already exists in the tenant, then authenticate as that principal.', tech: 'T1098.001 · Additional Cloud Credentials', src: R1, lines: '77–85', quote: 'A new secret was added to a service principal created\nyears earlier. Access continued after the user password\nwas reset.', action: '' },
+{ text: 'Read mailboxes through the mail API with the application token, filtering on finance keywords.', proc: 'Use the refresh token to call the mail API and search for invoice, payment and remittance. Record the query strings used.', tech: 'T1114.002 · Remote Email Collection', src: R1, lines: '96–108', quote: 'Searches ran through the API for the terms invoice,\npayment and remittance, never through the web client.', sup: true },
+{ text: 'Create an inbox rule that moves replies from the finance team to a rarely viewed folder.', proc: 'Create a rule matching the finance distribution list as sender and move matches to the RSS Subscriptions folder, marked as read.', tech: 'T1564.008 · Email Hiding Rules', src: R1, lines: '112–119', quote: 'A rule moved any reply from the finance list to\nRSS Subscriptions and marked it read.', sup: true },
+{ text: 'Install a commercial remote management agent through a signed installer that the user launches.', proc: 'Phone the user as the help desk and have them run the signed installer. Confirm the agent service is created and survives a reboot.', tech: 'T1219 · Remote Access Software', src: R3, lines: '22–31', quote: 'The caller asked the employee to run a signed installer\nfor a remote support tool. It registered a service that\nstarted at boot.' },
+{ text: 'Run discovery commands through the agent remote shell.', proc: 'From the agent remote shell run: whoami /all, net group "Domain Admins" /domain, nltest /dclist:<domain>.', tech: 'T1059.003 · Windows Command Shell', src: R3, lines: '49–57', quote: 'whoami /all\nnet group "Domain Admins" /domain\nnltest /dclist:' }
+];
+const steps = raw.map((b, i) => {
+const n = i + 1;
+const open = !!openCite[n];
+return {
+n: String(n).padStart(2, '0'), text: b.text, proc: b.proc, tech: b.tech, action: b.action || '', sup: !!b.sup,
+edge: b.sup ? '#F6BD6B' : '#262D38',
+open, expanded: open ? 'true' : 'false',
+citeLabel: (open ? 'Hide cited lines · ' : 'Show cited lines · ') + b.src + ' · lines ' + b.lines,
+quote: b.quote,
+toggle: () => this.setState({ openCite: { ...openCite, [n]: !open } })
+};
+});
+return {
+accent,
+tags: ['priority:high', 'status:reviewed'].map((label) => ({ label, pressed: st.tag === label ? 'true' : 'false', edge: st.tag === label ? accent : '#1E2530', aria: 'Briefs tagged ' + label, open: () => this.setState({ tag: st.tag === label ? '' : label }) })),
+tagOpen: !!st.tag,
+tagTitle: 'Briefs tagged ' + (st.tag || ''),
+tagBriefs: (st.tag === 'priority:high' ? [['November 2026 · Mail tenant takeover · version 3', 'this brief · drafted 2026-11-09'], ['September 2026 · Cloud storage exfiltration · version 4', 'drafted 2026-09-22']] : [['November 2026 · Mail tenant takeover · version 3', 'this brief · drafted 2026-11-09'], ['October 2026 · Ransomware precursor activity · version 2', 'drafted 2026-10-21'], ['July 2026 · Web shell persistence · version 1', 'drafted 2026-07-10']]).map((x) => ({ name: x[0], meta: x[1], href: 'Brief.dc.html' })),
+exportNote: (this.state || {}).exp || '',
+copyMd: () => this.setState({ exp: 'Copied. The Markdown has the outline, every step with its citations, and the superseded marks.' }),
+downloadMd: () => this.setState({ exp: 'Saved as mail-tenant-takeover-brief-v3.md' }),
+scope: [
+{ label: 'Actors', items: ['Cluster Amber'] },
+{ label: 'Tools', items: ['Evilginx', 'ScreenConnect'] }
+],
+platforms: [{ name: 'Identity Provider' }, { name: 'Office Suite' }, { name: 'Windows' }],
+steps,
+uncertain: [
+'The reports disagree on whether the consent link is sent before or after the session is stolen. This brief puts session theft first.',
+'No report states which admin role was held when the service principal secret was added.',
+'The remote management agent version is not given, so installer behavior may differ.'
+],
+notRepro: [
+{ what: 'The exact phishing kit configuration', why: 'The report describes its behavior but does not include the configuration, and hosting details are network indicators that a brief does not carry.' },
+{ what: 'The help-desk call script', why: 'Only summarized in the report; no wording is quoted, so the pretext has to be written for the exercise.' }
+],
+srcDeleted: gone,
+sources: [
+{ title: R1, note: '4 behaviors · 2 superseded since drafting', fg: '#F6BD6B' },
+{ title: R2, note: '3 behaviors', fg: '#A9B2BF' },
+{ title: R3, note: gone ? '2 behaviors · report deleted, references lost' : '2 behaviors', fg: gone ? '#FF9A8F' : '#A9B2BF' }
+],
+meta: [
+{ k: 'Brief ID', v: '193' },
+{ k: 'Prompt', v: 'v2' },
+{ k: 'Model alias', v: 'brief' },
+{ k: 'Model ID', v: 'sample-model-2026-10' },
+{ k: 'Drafting job', v: '#422' },
+{ k: 'Fetch', v: 'GET /briefs/193' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

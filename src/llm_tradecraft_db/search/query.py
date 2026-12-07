@@ -1,0 +1,708 @@
+"""The search query flow (design 7.2, 7.3): filters pick the reports,
+full-text and vector queries rank the units inside them, the ranks are
+fused, and the result is a list of reports with the passages that matched.
+
+Only reports with an active extraction are searched, and of their evidence
+only what belongs to that extraction.
+"""
+
+import re
+from dataclasses import dataclass, field, replace
+from datetime import date
+from typing import Any
+
+from sqlalchemy import (
+    ColumnElement,
+    Date,
+    Select,
+    cast,
+    exists,
+    func,
+    literal,
+    literal_column,
+    or_,
+    select,
+    text,
+)
+from sqlalchemy.dialects.postgresql import TSQUERY
+from sqlalchemy.orm import Session
+
+from llm_tradecraft_db.db.enums import (
+    EntityKind,
+    FigureRelevance,
+    TechnicalDetailKind,
+)
+from llm_tradecraft_db.db.models import (
+    AttackVersion,
+    Behavior,
+    BehaviorSource,
+    BehaviorTechnique,
+    Cluster,
+    Embedding,
+    Entity,
+    EntityAlias,
+    EntityMention,
+    Figure,
+    Report,
+    ReportEntity,
+    ReportSection,
+    ReportTag,
+    Tag,
+    TechnicalDetail,
+    Technique,
+)
+
+# Units taken from each ranked list, and the constant of reciprocal rank
+# fusion: a unit at rank r in a list adds 1 / (RRF_K + r) to its score.
+LIST_SIZE = 50
+RRF_K = 60
+# A report's score is the sum of its best units, and those are its snippets.
+SNIPPETS = 3
+MAX_SNIPPET_CHARACTERS = 500
+# The most of a section a snippet is cut from.
+MAX_HEADLINE_SOURCE = 8000
+HEADLINE = 'MaxWords=50, MinWords=20, StartSel="", StopSel=""'
+# Names listed on a hit.
+MAX_LISTED = 50
+# Values of one filter listed for a picker.
+MAX_VALUES_LISTED = 1000
+# Names offered in place of one that no report is linked to.
+MAX_SIMILAR = 5
+TOOL_KINDS = (EntityKind.TOOL, EntityKind.MALWARE)
+COMMAND_KINDS = (TechnicalDetailKind.COMMAND_LINE, TechnicalDetailKind.SCRIPT)
+
+
+@dataclass(frozen=True)
+class Filters:
+    """Every filter is on the report, and all of them must hold (7.3).
+    Within a list, every value must match too."""
+
+    # (key, value); a value of None matches the key with any value or none.
+    tags: list[tuple[str, str | None]] = field(default_factory=list)
+    actors: list[str] = field(default_factory=list)
+    tools: list[str] = field(default_factory=list)
+    techniques: list[str] = field(default_factory=list)
+    platforms: list[str] = field(default_factory=list)
+    publisher: str | None = None
+    published_from: date | None = None
+    published_to: date | None = None
+    cluster_id: int | None = None
+    verified: bool | None = None
+
+
+@dataclass(frozen=True)
+class QueryVector:
+    vector: list[float]
+    # The model that made it; only that model's vectors are compared.
+    model_id: str
+
+
+@dataclass
+class Snippet:
+    kind: str  # section, behavior, technical_detail, figure, or mention
+    id: int
+    text: str
+    heading: str | None = None
+    detail_kind: str | None = None
+    start_line: int | None = None
+    end_line: int | None = None
+    figure_id: int | None = None
+    # The number the figure is cited with: F3 is 3.
+    figure_ordinal: int | None = None
+    # For a behavior: the number it is cited with (B17 is 17), which counts
+    # within the extraction named beside it.
+    behavior_ordinal: int | None = None
+    extraction_id: int | None = None
+
+
+@dataclass
+class Hit:
+    report: Report
+    quality: float
+    score: float | None
+    snippets: list[Snippet]
+    cluster_name: str | None = None
+    actors: list[str] = field(default_factory=list)
+    techniques: list[str] = field(default_factory=list)
+    counts: dict[str, int] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Unmatched:
+    """A filter value that no searched report matches, even alone."""
+
+    filter: str  # the filter's name in a request: actors, tools, ...
+    value: str  # as given; a tag as `key` or `key=value`
+    # For an actor or a tool: names that reports are linked to and that
+    # have the value in them.
+    similar: list[str] = field(default_factory=list)
+    # For an actor or a tool: the database has it under this name or
+    # alias, and no searched report is linked to it.
+    known: bool = False
+
+
+@dataclass(frozen=True)
+class Found:
+    hits: list[Hit]
+    # Reports that matched and were left out by the quality threshold.
+    below_quality: int
+    # Reports that passed the threshold and were cut off by the limit.
+    has_more: bool = False
+    # Filled in only when no report matched at all.
+    unmatched: list[Unmatched] = field(default_factory=list)
+
+
+QUALITY = func.coalesce(Report.quality_override, Report.quality_score, 0.0)
+PUBLISHED = func.coalesce(Report.published_on, cast(Report.ingested_at, Date))
+
+
+def linked(kinds: tuple[str, ...]) -> list[ColumnElement[bool]]:
+    """An entity of these kinds linked to the report: by a mention of the
+    active extraction, or directly by an operator."""
+    of_active = select(EntityMention.id).where(
+        EntityMention.extraction_id == Report.active_extraction_id
+    )
+    return [
+        ReportEntity.report_id == Report.id,
+        Entity.id == ReportEntity.entity_id,
+        Entity.kind.in_(kinds),
+        or_(ReportEntity.mention_id.is_(None), ReportEntity.mention_id.in_(of_active)),
+    ]
+
+
+def _named(kinds: tuple[str, ...], name: str) -> ColumnElement[bool]:
+    return exists().where(
+        *linked(kinds),
+        EntityAlias.entity_id == Entity.id,
+        func.lower(EntityAlias.alias) == func.lower(name),
+    )
+
+
+def has_words(column: Any, words: str) -> ColumnElement[bool]:
+    """The value has these words in it, whole, in this order, and in any
+    case: `Linux` is in `Linux (ESXi)` and in `Unix/Linux`, and `Java` is
+    not in `JavaScript`. Platforms and publishers are written by reports
+    and by a model reading them, in many forms; a filter that compared
+    the whole value would find one form of them."""
+    pattern = re.escape(words)
+    # A word boundary only where the words begin or end with a word
+    # character; elsewhere there is no boundary to find.
+    if re.match(r"\w", words):
+        pattern = r"\m" + pattern
+    if re.search(r"\w$", words):
+        pattern += r"\M"
+    return column.op("~*")(pattern)
+
+
+def technique_ids(session: Session, attack_id: str) -> set[str]:
+    """The ID and the IDs it replaced: techniques of the current release
+    whose revoked-by links lead to it, or to one of its sub-techniques
+    when it is a technique. A mapping made against an older release under
+    one of those matches the filter too."""
+    wanted = Technique.attack_id == attack_id
+    if "." not in attack_id:
+        wanted = or_(wanted, Technique.attack_id.like(attack_id + ".%"))
+    revoked = {
+        row.id: row
+        for row in session.execute(
+            select(Technique.id, Technique.attack_id, Technique.revoked_by_id)
+            .join(AttackVersion, AttackVersion.id == Technique.attack_version_id)
+            .where(
+                AttackVersion.is_current,
+                or_(Technique.revoked_by_id.is_not(None), wanted),
+            )
+        )
+    }
+    targets = {
+        row.id
+        for row in revoked.values()
+        if row.attack_id == attack_id or row.attack_id.startswith(attack_id + ".")
+    }
+    found = {attack_id}
+    for row in revoked.values():
+        seen: set[int] = set()
+        at = row
+        while at is not None and at.id not in seen and at.id not in targets:
+            seen.add(at.id)
+            at = revoked.get(at.revoked_by_id)
+        if at is not None and at.id in targets:
+            found.add(row.attack_id)
+    return found
+
+
+def _mapped(session: Session, attack_id: str) -> ColumnElement[bool]:
+    matches = Technique.attack_id.in_(technique_ids(session, attack_id))
+    if "." not in attack_id:
+        # A technique includes its sub-techniques.
+        matches = or_(matches, Technique.attack_id.like(attack_id + ".%"))
+    return exists().where(
+        BehaviorTechnique.extraction_id == Report.active_extraction_id,
+        BehaviorTechnique.is_active,
+        Technique.id == BehaviorTechnique.technique_id,
+        matches,
+    )
+
+
+def eligible(session: Session, filters: Filters) -> Select[Any]:
+    """The reports the filters allow, with their active extraction and
+    effective quality. The quality threshold is applied by the caller."""
+    query = select(
+        Report.id.label("report_id"),
+        Report.active_extraction_id.label("extraction_id"),
+        QUALITY.label("quality"),
+    ).where(Report.active_extraction_id.is_not(None))
+    for key, value in filters.tags:
+        tagged = exists().where(
+            ReportTag.report_id == Report.id, Tag.id == ReportTag.tag_id, Tag.key == key
+        )
+        query = query.where(tagged if value is None else tagged.where(Tag.value == value))
+    for name in filters.actors:
+        query = query.where(_named((EntityKind.ACTOR,), name))
+    for name in filters.tools:
+        query = query.where(_named(TOOL_KINDS, name))
+    for attack_id in filters.techniques:
+        query = query.where(_mapped(session, attack_id))
+    for platform in filters.platforms:
+        query = query.where(
+            exists().where(
+                TechnicalDetail.extraction_id == Report.active_extraction_id,
+                has_words(TechnicalDetail.platform, platform),
+            )
+        )
+    if filters.publisher is not None:
+        query = query.where(has_words(Report.publisher, filters.publisher))
+    if filters.published_from is not None:
+        query = query.where(PUBLISHED >= filters.published_from)
+    if filters.published_to is not None:
+        query = query.where(PUBLISHED <= filters.published_to)
+    if filters.cluster_id is not None:
+        query = query.where(Report.cluster_id == filters.cluster_id)
+    if filters.verified is not None:
+        verified = exists().where(
+            Behavior.extraction_id == Report.active_extraction_id, Behavior.verified
+        )
+        query = query.where(verified if filters.verified else ~verified)
+    return query
+
+
+def _similar(session: Session, kinds: tuple[str, ...], name: str) -> list[str]:
+    """Entities of these kinds that a searched report is linked to and
+    whose name or alias has `name` in it."""
+    return list(
+        session.scalars(
+            select(Entity.name)
+            .where(
+                exists().where(
+                    EntityAlias.entity_id == Entity.id,
+                    EntityAlias.alias.icontains(name, autoescape=True),
+                ),
+                exists().where(Report.active_extraction_id.is_not(None), *linked(kinds)),
+            )
+            .order_by(func.lower(Entity.name), Entity.id)
+            .limit(MAX_SIMILAR)
+        )
+    )
+
+
+def unmatched(session: Session, filters: Filters) -> list[Unmatched]:
+    """The values of the list filters, the publisher, and the tags that no
+    searched report matches even alone. Every filter must hold, so one
+    such value leaves a search empty whatever else it asks; a caller that
+    is told can drop it or look for the name in the text instead."""
+    alone = Filters()
+    tried: list[tuple[str, str, Filters]] = []
+    for key, value in filters.tags:
+        tried.append(
+            (
+                "tags",
+                key if value is None else f"{key}={value}",
+                replace(alone, tags=[(key, value)]),
+            )
+        )
+    for name in ("actors", "tools", "techniques", "platforms"):
+        for value in getattr(filters, name):
+            tried.append((name, value, replace(alone, **{name: [value]})))
+    if filters.publisher is not None:
+        tried.append(("publisher", filters.publisher, replace(alone, publisher=filters.publisher)))
+    out = []
+    for name, value, only in tried:
+        if session.scalar(select(eligible(session, only).exists())):
+            continue
+        similar: list[str] = []
+        known = False
+        if name in ("actors", "tools"):
+            kinds = (EntityKind.ACTOR,) if name == "actors" else TOOL_KINDS
+            similar = _similar(session, kinds, value)
+            known = bool(
+                session.scalar(
+                    select(
+                        exists().where(
+                            Entity.kind.in_(kinds),
+                            EntityAlias.entity_id == Entity.id,
+                            func.lower(EntityAlias.alias) == func.lower(value),
+                        )
+                    )
+                )
+            )
+        out.append(Unmatched(name, value, similar, known))
+    return out
+
+
+def _terms(config: str, words: str, every: bool = False) -> ColumnElement[Any]:
+    """The words as a full-text query that any one of them satisfies.
+    Ranking puts the units with more of them first; requiring all would
+    leave a question in plain language with no match. With `every`, all
+    of them are required: for a command, a file name, or a registry key,
+    where a unit with one word of several is not what was asked for."""
+    # Built from the lexemes the text parses to, each quoted, so nothing in
+    # the words is read as an operator and a lexeme such as a URL with `&`
+    # in it stays whole.
+    parsed = func.to_tsvector(literal_column(f"'{config}'::regconfig"), words)
+    lexeme = func.unnest(func.tsvector_to_array(parsed)).column_valued("lexeme")
+    escaped = func.replace(func.replace(lexeme, "\\", "\\\\"), "'", "''")
+    quoted = literal("'") + escaped + literal("'")
+    joined = select(
+        func.coalesce(func.string_agg(quoted, " & " if every else " | "), "")
+    ).scalar_subquery()
+    return cast(joined, TSQUERY)
+
+
+def _ranked_lists(
+    session: Session,
+    allowed: Select[Any],
+    words: str,
+    vector: QueryVector | None,
+    every: bool = False,
+) -> list[list[tuple[str, int, int]]]:
+    """Each list is (unit kind, unit ID, report ID), best first."""
+    e = allowed.subquery("eligible")
+    in_report = {
+        "section": (ReportSection, "english", ReportSection.report_id == e.c.report_id),
+        "figure": (
+            Figure,
+            "english",
+            (Figure.report_id == e.c.report_id) & (Figure.relevance == FigureRelevance.RELEVANT),
+        ),
+        "behavior": (Behavior, "english", Behavior.extraction_id == e.c.extraction_id),
+        "technical_detail": (
+            TechnicalDetail,
+            "simple",
+            TechnicalDetail.extraction_id == e.c.extraction_id,
+        ),
+        "mention": (EntityMention, "simple", EntityMention.extraction_id == e.c.extraction_id),
+    }
+    lists = []
+    for kind, (model, config, joined) in in_report.items():
+        terms = _terms(config, words, every)
+        rows = session.execute(
+            select(model.id, e.c.report_id)
+            .join(e, joined)
+            .where(model.search_vector.op("@@")(terms))
+            .order_by(func.ts_rank_cd(model.search_vector, terms).desc(), model.id)
+            .limit(LIST_SIZE)
+        )
+        lists.append([(kind, unit_id, report_id) for unit_id, report_id in rows])
+    if vector is not None:
+        # Keep reading the index until enough rows pass the filters; without
+        # this a narrow filter leaves a nearest-neighbor query nearly empty.
+        session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order"))
+        for kind, model, column in (
+            ("section", ReportSection, Embedding.report_section_id),
+            ("behavior", Behavior, Embedding.behavior_id),
+        ):
+            rows = session.execute(
+                select(model.id, e.c.report_id)
+                .join(Embedding, column == model.id)
+                .join(e, in_report[kind][2])
+                .where(Embedding.model_id == vector.model_id)
+                .order_by(Embedding.embedding.cosine_distance(vector.vector))
+                .limit(LIST_SIZE)
+            )
+            lists.append([(kind, unit_id, report_id) for unit_id, report_id in rows])
+    return lists
+
+
+def fuse(lists: list[list[tuple[str, int, int]]]) -> dict[int, list[tuple[float, str, int]]]:
+    """Reciprocal rank fusion. For each report, its units as (score, kind,
+    ID), best first. The nearest vectors are always a list, however far
+    they are, so a search with words ranks reports; it does not exclude
+    any that the filters allow."""
+    scores: dict[tuple[str, int], float] = {}
+    report_of: dict[tuple[str, int], int] = {}
+    for ranked in lists:
+        for rank, (kind, unit_id, report_id) in enumerate(ranked, start=1):
+            scores[kind, unit_id] = scores.get((kind, unit_id), 0.0) + 1.0 / (RRF_K + rank)
+            report_of[kind, unit_id] = report_id
+    by_report: dict[int, list[tuple[float, str, int]]] = {}
+    for (kind, unit_id), score in scores.items():
+        by_report.setdefault(report_of[kind, unit_id], []).append((score, kind, unit_id))
+    for units in by_report.values():
+        # Stable: of two units with one score, the one from the earlier list
+        # stays first, and the full-text lists come before the vector lists.
+        units.sort(key=lambda unit: -unit[0])
+    return by_report
+
+
+def _cut(value: str | None) -> str:
+    value = value or ""
+    return value if len(value) <= MAX_SNIPPET_CHARACTERS else value[:MAX_SNIPPET_CHARACTERS] + "…"
+
+
+def _snippets(session: Session, units: set[tuple[str, int]], words: str) -> dict[Any, Snippet]:
+    def ids(kind: str) -> list[int]:
+        return [unit_id for unit_kind, unit_id in units if unit_kind == kind]
+
+    out: dict[Any, Snippet] = {}
+    headline = func.ts_headline(
+        "english",
+        func.left(ReportSection.text, MAX_HEADLINE_SOURCE),
+        _terms("english", words),
+        HEADLINE,
+    )
+    for row in session.execute(
+        select(
+            ReportSection.id,
+            ReportSection.heading,
+            ReportSection.start_line,
+            ReportSection.end_line,
+            headline,
+        ).where(ReportSection.id.in_(ids("section")))
+    ):
+        out["section", row[0]] = Snippet(
+            "section", row[0], _cut(row[4]), heading=row[1], start_line=row[2], end_line=row[3]
+        )
+    # A behavior is cited where its first source is.
+    first = (
+        select(BehaviorSource.start_line, BehaviorSource.end_line, BehaviorSource.figure_id)
+        .where(BehaviorSource.behavior_id == Behavior.id)
+        .order_by(BehaviorSource.id)
+        .limit(1)
+        .lateral()
+    )
+    for row in session.execute(
+        select(
+            Behavior.id,
+            Behavior.statement,
+            first.c.start_line,
+            first.c.end_line,
+            first.c.figure_id,
+            Behavior.ordinal,
+            Behavior.extraction_id,
+        )
+        .outerjoin(first, text("true"))
+        .where(Behavior.id.in_(ids("behavior")))
+    ):
+        out["behavior", row[0]] = Snippet(
+            "behavior",
+            row[0],
+            _cut(row[1]),
+            start_line=row[2],
+            end_line=row[3],
+            figure_id=row[4],
+            behavior_ordinal=row[5],
+            extraction_id=row[6],
+        )
+    for detail in session.scalars(
+        select(TechnicalDetail).where(TechnicalDetail.id.in_(ids("technical_detail")))
+    ):
+        out["technical_detail", detail.id] = Snippet(
+            "technical_detail",
+            detail.id,
+            _cut(detail.value),
+            detail_kind=detail.kind,
+            start_line=detail.start_line,
+            end_line=detail.end_line,
+            figure_id=detail.figure_id,
+        )
+    for mention in session.scalars(
+        select(EntityMention).where(EntityMention.id.in_(ids("mention")))
+    ):
+        out["mention", mention.id] = Snippet(
+            "mention",
+            mention.id,
+            _cut(mention.surface_text),
+            detail_kind=mention.entity_kind,
+            start_line=mention.start_line,
+            end_line=mention.end_line,
+            figure_id=mention.figure_id,
+        )
+    for figure in session.scalars(select(Figure).where(Figure.id.in_(ids("figure")))):
+        out["figure", figure.id] = Snippet(
+            "figure",
+            figure.id,
+            _cut(figure.description or figure.caption or figure.ocr_text),
+            heading=figure.caption,
+            start_line=figure.anchor_line,
+            end_line=figure.anchor_line,
+            figure_id=figure.id,
+        )
+    cited = {snippet.figure_id for snippet in out.values()} - {None}
+    if cited:
+        ordinals = dict(
+            session.execute(select(Figure.id, Figure.ordinal).where(Figure.id.in_(cited))).all()
+        )
+        for snippet in out.values():
+            snippet.figure_ordinal = ordinals.get(snippet.figure_id)
+    return out
+
+
+def actor_names(session: Session, report_ids: list[int]) -> dict[int, list[str]]:
+    """The names of the actors linked to each of these reports, in order."""
+    names: dict[int, list[str]] = {}
+    if not report_ids:
+        return names
+    for report_id, name in session.execute(
+        select(Report.id, Entity.name)
+        .join(ReportEntity, ReportEntity.report_id == Report.id)
+        .join(Entity, Entity.id == ReportEntity.entity_id)
+        .where(Report.id.in_(report_ids), *linked((EntityKind.ACTOR,)))
+        .distinct()
+        .order_by(Entity.name)
+    ):
+        names.setdefault(report_id, []).append(name)
+    return names
+
+
+def describe(session: Session, hits: list[Hit]) -> None:
+    """Fill in what a hit says about its report beyond the snippets."""
+    by_id = {hit.report.id: hit for hit in hits}
+    if not by_id:
+        return
+    shown = Report.id.in_(by_id)
+    for report_id, names in actor_names(session, list(by_id)).items():
+        by_id[report_id].actors = names
+    in_cluster = {hit.report.cluster_id for hit in hits} - {None}
+    if in_cluster:
+        names_of = dict(
+            session.execute(
+                select(Cluster.id, Cluster.name).where(Cluster.id.in_(in_cluster))
+            ).all()
+        )
+        for hit in hits:
+            hit.cluster_name = names_of.get(hit.report.cluster_id)
+    for report_id, attack_id in session.execute(
+        select(Report.id, Technique.attack_id)
+        .join(BehaviorTechnique, BehaviorTechnique.extraction_id == Report.active_extraction_id)
+        .join(Technique, Technique.id == BehaviorTechnique.technique_id)
+        .where(shown, BehaviorTechnique.is_active)
+        .distinct()
+        .order_by(Technique.attack_id)
+    ):
+        by_id[report_id].techniques.append(attack_id)
+    counted = {
+        "behaviors": select(Report.id, func.count())
+        .join(Behavior, Behavior.extraction_id == Report.active_extraction_id)
+        .where(shown),
+        "technical_details": select(Report.id, func.count())
+        .join(TechnicalDetail, TechnicalDetail.extraction_id == Report.active_extraction_id)
+        .where(shown),
+        "commands": select(Report.id, func.count())
+        .join(TechnicalDetail, TechnicalDetail.extraction_id == Report.active_extraction_id)
+        .where(shown, TechnicalDetail.kind.in_(COMMAND_KINDS)),
+        "figures": select(Report.id, func.count())
+        .join(Figure, Figure.report_id == Report.id)
+        .where(shown, Figure.relevance == FigureRelevance.RELEVANT),
+    }
+    for hit in hits:
+        hit.counts = dict.fromkeys(counted, 0)
+        # All of them, which the list below may not hold.
+        hit.counts["techniques"] = len(hit.techniques)
+        del hit.actors[MAX_LISTED:], hit.techniques[MAX_LISTED:]
+    for name, query in counted.items():
+        for report_id, number in session.execute(query.group_by(Report.id)):
+            by_id[report_id].counts[name] = number
+
+
+def search(
+    session: Session,
+    *,
+    words: str | None,
+    vector: QueryVector | None,
+    filters: Filters,
+    min_quality: float,
+    limit: int,
+    all_words: bool = False,
+) -> Found:
+    """Reports matching the filters, ranked by how well their content
+    matches `words`. Without words: every report the filters allow, newest
+    first, and no snippets. With `all_words`, only reports with a unit
+    that holds every word; the caller gives no vector then."""
+    allowed = eligible(session, filters)
+    if not words:
+        e = allowed.subquery("eligible")
+        below = session.scalar(select(func.count()).select_from(e).where(e.c.quality < min_quality))
+        rows = session.execute(
+            select(Report, e.c.quality)
+            .join(e, e.c.report_id == Report.id)
+            .where(e.c.quality >= min_quality)
+            .order_by(PUBLISHED.desc(), Report.id.desc())
+            .limit(limit + 1)
+        ).all()
+        hits = [Hit(report, quality, None, []) for report, quality in rows[:limit]]
+        describe(session, hits)
+        return Found(
+            hits,
+            below or 0,
+            has_more=len(rows) > limit,
+            unmatched=[] if rows or below else unmatched(session, filters),
+        )
+
+    by_report = fuse(_ranked_lists(session, allowed, words, vector, every=all_words))
+    totals = {
+        report_id: sum(score for score, _, _ in units[:SNIPPETS])
+        for report_id, units in by_report.items()
+    }
+    rows = session.execute(select(Report, QUALITY).where(Report.id.in_(totals))).all()
+    rows.sort(key=lambda row: (-totals[row[0].id], -row[0].id))
+    kept = [(report, quality) for report, quality in rows if quality >= min_quality]
+    top = kept[:limit]
+    wanted = {
+        (kind, unit_id) for report, _ in top for _, kind, unit_id in by_report[report.id][:SNIPPETS]
+    }
+    snippets = _snippets(session, wanted, words)
+    hits = [
+        Hit(
+            report,
+            quality,
+            round(totals[report.id], 6),
+            [
+                snippets[kind, unit_id]
+                for _, kind, unit_id in by_report[report.id][:SNIPPETS]
+                if (kind, unit_id) in snippets
+            ],
+        )
+        for report, quality in top
+    ]
+    describe(session, hits)
+    return Found(
+        hits,
+        len(rows) - len(kept),
+        has_more=len(kept) > limit,
+        unmatched=[] if rows else unmatched(session, filters),
+    )
+
+
+def filter_values(session: Session) -> dict[str, list[str]]:
+    """The publishers and platforms a search can filter on: those of the
+    reports that are searched. Values that differ only in case are one
+    value, and the commonest spelling is listed. A filter matches every
+    value that has its words in it (`has_words`), so one listed value can
+    find reports listed under others too."""
+
+    def distinct(column: Any, *where: ColumnElement[bool]) -> list[str]:
+        return list(
+            session.scalars(
+                select(func.mode().within_group(column))
+                .where(Report.active_extraction_id.is_not(None), column.is_not(None), *where)
+                .group_by(func.lower(column))
+                .order_by(func.lower(column))
+                .limit(MAX_VALUES_LISTED)
+            )
+        )
+
+    return {
+        "publishers": distinct(Report.publisher),
+        "platforms": distinct(
+            TechnicalDetail.platform, TechnicalDetail.extraction_id == Report.active_extraction_id
+        ),
+    }

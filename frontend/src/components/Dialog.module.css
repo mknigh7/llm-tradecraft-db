@@ -1,0 +1,76 @@
+/* A dialog as the artboards draw it: over a dark backdrop, in the middle,
+   with a title, an optional line under it, the content, and the buttons
+   at the right of its foot. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--overlay);
+}
+
+.dialog {
+  position: fixed;
+  z-index: 21;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% - 2 * var(--space-8));
+  max-height: calc(100% - 2 * var(--space-8));
+  overflow: auto;
+  padding: var(--space-10);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.w520 {
+  max-width: var(--dialog-narrow);
+}
+
+.w560 {
+  max-width: var(--dialog);
+}
+
+.w600 {
+  max-width: var(--dialog-wide);
+}
+
+.w640 {
+  max-width: var(--dialog-wider);
+}
+
+/* The two behavior pickers of Campaign. */
+.w680 {
+  max-width: var(--dialog-widest);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-h3);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.description {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+/* A title with something before it on its line (the technique panel). */
+.marked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}

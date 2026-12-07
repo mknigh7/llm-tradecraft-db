@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 2000px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 32px">
+
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">Error states</h1>
+<p style="margin: 4px 0 0; max-width: 88ch; color: #A9B2BF">A reference sheet, not a page of the product. Every refused request carries a code and a message. Each page shows the message in one of five places, chosen by what failed. The left column says when; the right shows what the operator sees.</p>
+</div>
+
+<section aria-labelledby="er-a" style="display: flex; flex-direction: column; gap: 12px">
+<div>
+<h2 id="er-a" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">1 · Notice at the top of the page</h2>
+<p style="margin: 4px 0 0; max-width: 88ch; color: #C9D1DB">The request can simply be sent again, and what is on the page is still worth reading. The page stays as it was, says it may be out of date, and tries again without being asked. Nothing the operator typed is lost.</p>
+</div>
+<div>
+<sc-for list="{{notices}}" as="e" hint-placeholder-count="4">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-start; padding: 14px 0; border-top: 1px solid #1E2530">
+<div style="flex: 0 1 250px; min-width: 200px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 500; color: #F2F4F7">{{e.when}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{e.code}}</span>
+<span style="font-size: 13px; color: #A9B2BF">{{e.note}}</span>
+</div>
+<div style="flex: 1 1 560px; min-width: 0">
+<div role="status" style="padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; border: 1px solid #5A4520; border-radius: 8px; background: #2A2213">
+<span style="flex: 1 1 360px; color: #F6BD6B"><strong style="color: #FFFFFF">{{e.head}}</strong> {{e.text}}</span>
+<button type="button" onClick="{{e.retry}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #F6BD6B; border-radius: 8px; background: transparent; color: #F6BD6B; font: inherit; font-weight: 500; cursor: pointer">{{e.action}}</button>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="er-b" style="display: flex; flex-direction: column; gap: 12px">
+<div>
+<h2 id="er-b" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">2 · Message beside the control</h2>
+<p style="margin: 4px 0 0; max-width: 88ch; color: #C9D1DB">An action was refused. The message appears next to the button that was pressed, and the rest of the page stays usable. A dialog stays open with its message inside it.</p>
+</div>
+<div>
+<sc-for list="{{inlines}}" as="e" hint-placeholder-count="4">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-start; padding: 14px 0; border-top: 1px solid #1E2530">
+<div style="flex: 0 1 250px; min-width: 200px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 500; color: #F2F4F7">{{e.when}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{e.code}}</span>
+<span style="font-size: 13px; color: #A9B2BF">{{e.note}}</span>
+</div>
+<div style="flex: 1 1 560px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<span style="font-size: 13px; color: #A9B2BF">{{e.where}}</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">{{e.control}}</button>
+<span role="alert" style="flex: 1 1 320px; color: #FF9A8F">{{e.text}}</span>
+</div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="er-c" style="display: flex; flex-direction: column; gap: 12px">
+<div>
+<h2 id="er-c" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">3 · Message under the field</h2>
+<p style="margin: 4px 0 0; max-width: 88ch; color: #C9D1DB">The service names the fields it refused. Each message goes under its field. A refusal that names no field goes beside the button of the form.</p>
+</div>
+<div>
+<sc-for list="{{forms}}" as="e" hint-placeholder-count="2">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-start; padding: 14px 0; border-top: 1px solid #1E2530">
+<div style="flex: 0 1 250px; min-width: 200px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 500; color: #F2F4F7">{{e.when}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{e.code}}</span>
+<span style="font-size: 13px; color: #A9B2BF">{{e.note}}</span>
+</div>
+<div style="flex: 1 1 560px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<span style="font-size: 13px; color: #A9B2BF">{{e.where}}</span>
+<sc-for list="{{e.fields}}" as="f" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #C9D1DB">{{f.label}}</span>
+<span style="min-height: 44px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; border: 1px solid {{f.border}}; border-radius: 8px; background: #0E1116; color: #FFFFFF">{{f.value}}</span>
+<span role="alert" style="color: #FF9A8F">{{f.error}}</span>
+</div>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<span role="alert" style="flex: 1 1 320px; color: #FF9A8F">{{e.formError}}</span>
+<button type="button" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">{{e.control}}</button>
+</div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="er-d" style="display: flex; flex-direction: column; gap: 12px">
+<div>
+<h2 id="er-d" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">4 · The whole page</h2>
+<p style="margin: 4px 0 0; max-width: 88ch; color: #C9D1DB">The page has nothing to show: what it was asked for does not exist, this key may not read it, or the first load failed. The navigation stays.</p>
+</div>
+<div>
+<sc-for list="{{fulls}}" as="e" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-start; padding: 14px 0; border-top: 1px solid #1E2530">
+<div style="flex: 0 1 250px; min-width: 200px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 500; color: #F2F4F7">{{e.when}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{e.code}}</span>
+<span style="font-size: 13px; color: #A9B2BF">{{e.note}}</span>
+</div>
+<div style="flex: 1 1 560px; min-width: 0">
+<div style="padding: 40px 24px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+<h3 style="margin: 0; font-size: 20px; font-weight: 600; color: #FFFFFF">{{e.head}}</h3>
+<p style="margin: 0; max-width: 60ch; color: #C9D1DB">{{e.text}}</p>
+<div style="margin-top: 6px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
+<a href="{{e.href}}" style="min-height: 44px; padding: 0 20px; display: flex; align-items: center; border-radius: 8px; background: {{accent}}; color: #14100A; font-weight: 600; text-decoration: none">{{e.action}}</a>
+<sc-if value="{{e.second}}" hint-placeholder-val="{{false}}">
+<a href="{{e.secondHref}}" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border: 1px solid #3A4352; border-radius: 8px; color: #E6E9EE; font-weight: 500; text-decoration: none">{{e.second}}</a>
+</sc-if>
+</div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="er-e" style="display: flex; flex-direction: column; gap: 12px">
+<div>
+<h2 id="er-e" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">5 · Back to the key page</h2>
+<p style="margin: 4px 0 0; max-width: 88ch; color: #C9D1DB">The service no longer accepts the key. Every page then opens the key page, which says so and asks for a key. A draft that was not saved stays in its tab.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 14px 0; border-top: 1px solid #1E2530">
+<div style="flex: 0 1 250px; min-width: 200px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 500; color: #F2F4F7">The key is refused</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">401 · unauthenticated</span>
+<span style="font-size: 13px; color: #A9B2BF">Expired, revoked or unknown: the service does not say which.</span>
+</div>
+<a href="KeyEntry.dc.html" style="min-height: 44px; display: flex; align-items: center">Open the key page, "key stopped working" state</a>
+</div>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const tried = st.tried || {};
+const n = (k, when, code, note, head, text) => ({ when, code, note, head, text: tried[k] ? 'Trying again now.' : text, action: tried[k] ? 'Trying' : 'Try again now', retry: () => this.setState({ tried: Object.assign({}, tried, { [k]: true }) }) });
+return {
+accent,
+notices: [
+n('rate', 'Too many requests', '429 · rate_limited', 'The answer says how long to wait. The limit is 300 requests a minute for each key.', 'Too many requests.', 'This key has reached its request limit. The page tries again in 20 seconds. What you see may be out of date.'),
+n('down', 'The service is not available', '503 · unavailable', 'The database could not be reached.', 'The service is not available.', 'Nothing was changed. What you see was loaded earlier. The page tries again every 15 seconds.'),
+n('net', 'No answer at all', 'no status', 'The browser could not reach the service.', 'No connection to the service.', 'Nothing was changed. What you see was loaded earlier. The page tries again every 15 seconds.'),
+n('boom', 'Something failed in the service', '500 · internal', 'The service logs the cause; the answer does not carry it.', 'The service could not answer.', 'This is a fault in the service, not in what you did. If it happens again, tell whoever runs it and give the time.')
+],
+inlines: [
+{ when: 'The state does not allow it', code: '409 · conflict', note: 'The message from the service is shown as sent.', where: 'Jobs · job #429', control: 'Retry', text: 'Job #431 is the newer job for this report. Only the newest job can be retried.' },
+{ when: 'The key may not do this', code: '403 · forbidden', note: 'Controls a role cannot use are hidden, so this shows only when the key was changed elsewhere.', where: 'Report · evidence panel', control: 'Mark verified', text: 'This key is not allowed to do that. An operator key is needed.' },
+{ when: 'What the action refers to is gone', code: '404 · not_found', note: 'Someone else removed it.', where: 'Campaign · linked reports', control: 'Unlink', text: 'This report is no longer there. Reload the page to see the campaign as it is now.' },
+{ when: 'The file is too large, or arrived too slowly', code: '413 · too_large, 408 · timeout', note: 'Upload only.', where: 'Add a report · upload a file', control: 'Add report', text: 'The file is larger than the service accepts. Nothing was stored.' }
+],
+forms: [
+{ when: 'Fields are named', code: '422 · invalid_request, with fields', note: 'One message for each field named.', where: 'New campaign', control: 'Create campaign', formError: '', fields: [
+{ label: 'Name', value: 'November 2026 · Mail tenant takeover', border: '#FF9A8F', error: 'Another campaign has that name.' },
+{ label: 'Period end', value: '2026-10-27', border: '#FF9A8F', error: 'The period end is before the period start.' }
+] },
+{ when: 'No field is named', code: '422 · invalid_request', note: 'The content breaks a rule that belongs to no single field.', where: 'Review queue · confirm text', control: 'Confirm text', formError: 'The text holds a line the service does not accept. Line 212 contains a control character.', fields: [] }
+],
+fulls: [
+{ when: 'The page\'s subject does not exist', code: '404 · not_found', note: 'A deleted report, or a mistyped address.', head: 'Report 184 was not found', text: 'It may have been deleted. Briefs that drew on it keep their content and mark the lost references.', action: 'All reports', href: 'SearchLedger.dc.html', second: '', secondHref: '#' },
+{ when: 'This key may not read the page', code: '403 · forbidden', note: 'The navigation hides the page for this role; this is the page opened by its address.', head: 'This key cannot open Jobs', text: 'Jobs are for operator keys. The key in use is a reader key.', action: 'All reports', href: 'SearchLedger.dc.html', second: 'Use a different key', secondHref: 'KeyEntry.dc.html' },
+{ when: 'The first load failed', code: '429, 503, 500 or no status', note: 'There is nothing loaded earlier to keep showing.', head: 'The page could not be loaded', text: 'The service is not available. Nothing was changed. The page tries again every 15 seconds.', action: 'Try again now', href: '#', second: '', secondHref: '#' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

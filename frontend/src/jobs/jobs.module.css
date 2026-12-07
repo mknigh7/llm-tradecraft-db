@@ -1,0 +1,496 @@
+/* Jobs, as the canvas's Jobs artboard draws it: the heading with the way
+   to the releases, the State filter, and two columns, the list and the
+   job shown. */
+
+/* Where the notices of the job shown stand: at the top of the page. */
+.slot {
+  display: contents;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-10);
+}
+
+.about {
+  flex: 1 1 420px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-h1);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.lead {
+  margin: var(--space-2) 0 0;
+  max-width: 76ch;
+  color: var(--text-muted);
+}
+
+/* A link drawn as a button: its 44px are inside its border. */
+.toAttack {
+  min-height: var(--control-bordered);
+  padding: 0 var(--space-8);
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.toAttack:hover {
+  color: var(--text);
+}
+
+/* The State filter, and at the row's other end the Kind filter. */
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-10);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.kindLabel {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-chip);
+  color: var(--text-muted);
+}
+
+.kindSelect {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  color-scheme: dark;
+  font: inherit;
+}
+
+.filter {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.filter.on {
+  border-color: var(--accent);
+  background: var(--chip);
+  color: var(--text-strong);
+}
+
+.filterCount {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-10);
+}
+
+.listPart {
+  flex: 1 1 440px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.overline {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-chip);
+  color: var(--text-muted);
+}
+
+.list {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.row {
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-5) var(--space-9) var(--space-5) 17px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-8);
+  border-bottom: 1px solid var(--line-soft);
+  border-left: 3px solid transparent;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.row:hover {
+  color: var(--text);
+}
+
+.row[aria-current="true"] {
+  border-left-color: var(--accent);
+  background: var(--panel-raised);
+}
+
+/* The ring inside the row: the list cuts off what is outside it. */
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.rowNames {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.rowId {
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-muted);
+}
+
+.rowKind {
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+}
+
+.rowAbout {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+  overflow-wrap: anywhere;
+}
+
+.rowState {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.row .rowChip,
+.failure .code {
+  padding: var(--space-1) var(--space-4);
+}
+
+.rowWhen {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.none {
+  margin: 0;
+  padding: var(--space-10) var(--space-9);
+  color: var(--text-muted);
+}
+
+.listNote {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.every {
+  align-self: flex-start;
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--size-m);
+}
+
+/* The job shown. Its basis is the artboard's 520px with its border. */
+.job {
+  flex: 1.3 1 522px;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.job:focus {
+  outline: none;
+}
+
+.job:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.reading {
+  padding: var(--space-9) var(--space-10);
+}
+
+.head {
+  padding: var(--space-9) var(--space-10);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.headLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--size-h2);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.raw {
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-muted);
+}
+
+.what {
+  margin: var(--space-5) 0 0;
+  max-width: 72ch;
+  color: var(--text-secondary);
+}
+
+.failure {
+  padding: var(--space-8) var(--space-10);
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.failureText {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--text-value);
+  overflow-wrap: anywhere;
+}
+
+.small {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.smallPlain {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.stale {
+  margin: var(--space-8) var(--space-10) 0;
+  padding: var(--space-6) var(--space-8);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+  color: var(--amber);
+}
+
+.report {
+  padding: var(--space-8) var(--space-10);
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.reportLink {
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.reportLink:hover {
+  color: var(--text-value);
+}
+
+.reportNote {
+  margin-top: calc(-1 * var(--space-3));
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.noReport {
+  margin: var(--space-3) 0 0;
+  color: var(--text-secondary);
+}
+
+.part {
+  padding: var(--space-8) var(--space-10);
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fact {
+  padding: 7px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-8);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.factKey {
+  flex: 0 0 150px;
+  color: var(--text-muted);
+}
+
+.factValue {
+  margin: 0;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.factText {
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-value);
+  overflow-wrap: anywhere;
+}
+
+.factNote {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.sumNotice {
+  padding: var(--space-5) var(--space-7);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+  color: var(--amber);
+}
+
+.overline.warnHead {
+  margin-top: var(--space-4);
+}
+
+.warnings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.warning {
+  padding: var(--space-4) var(--space-6);
+  background: var(--page);
+  border-left: 2px solid var(--amber);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: var(--size-s);
+  color: var(--text-value);
+  overflow-wrap: anywhere;
+}
+
+.noWarnings {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.actions {
+  padding: var(--space-8) var(--space-10) var(--space-9);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* The artboard's primary button here is narrower than the shared one. */
+.buttons .retry {
+  padding: 0 var(--space-8);
+}
+
+.buttons .retry:disabled {
+  cursor: not-allowed;
+}
+
+/* The cancel dialog: 480 wide, with the artboard's corners and spacing. */
+.cancelDialog.cancelDialog {
+  max-width: 480px;
+  border-radius: var(--radius-dialog);
+  gap: var(--space-6);
+}
+
+.dialogText {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.dialogNote {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.dialogFoot {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}

@@ -1,0 +1,365 @@
+/* Confirm text (the canvas's ReviewText artboard). The page is wider
+   than the others: 1392px with its gutters inside. */
+.page {
+  flex-grow: 1;
+  width: 100%;
+  max-width: var(--page-width-wide);
+  margin: 0 auto;
+  padding: var(--space-9) var(--page-gutter) var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.alone {
+  display: grid;
+  grid-template-columns: 0 minmax(0, 1fr);
+  align-items: start;
+}
+
+.pane {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* The editor's pane. While the Preview stands alone (`.alone`) it is in
+   a column of no width, with no height, not seen and not reached by Tab
+   or a reader. Only what does not make its box anew differs between the
+   two: Firefox forgets what Undo goes back through otherwise. */
+.editor,
+.away {
+  overflow: hidden;
+}
+
+.away {
+  height: 0;
+  border-width: 0;
+  visibility: hidden;
+}
+
+.paneHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-8);
+  border-bottom: 1px solid var(--line);
+}
+
+.paneTitle {
+  margin: 0;
+  flex-grow: 1;
+  font-size: var(--size-m);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.paneNote {
+  font-weight: var(--weight-regular);
+  color: var(--text-muted);
+}
+
+/* A control of a pane's heading that stands alone when there is no
+   button beside it: the heading keeps the height of one. */
+.paneHead:not(:has(button, a)) {
+  min-height: calc(var(--control) + 2 * var(--space-2) + 1px);
+}
+
+.download {
+  min-height: var(--control);
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--size-m);
+  cursor: pointer;
+}
+
+.download:hover {
+  color: var(--accent-hover);
+}
+
+.quiet {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--size-m);
+  cursor: pointer;
+}
+
+/* "Close editor": the way back to the Preview alone. */
+.close {
+  composes: quiet;
+  color: var(--accent);
+  font-weight: var(--weight-medium);
+}
+
+.close:hover {
+  color: var(--accent-hover);
+}
+
+/* "Edit text", with its pencil. */
+.edit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* The two buttons that choose what stands beside the editor. */
+.sides {
+  flex-grow: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  margin-left: calc(-1 * var(--space-4));
+}
+
+.side,
+.sideOn {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--size-m);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.sideOn {
+  border-bottom-color: var(--accent);
+  color: var(--text-strong);
+}
+
+.sideNote {
+  padding: 0 var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.note {
+  margin: 0;
+  padding: var(--space-5) var(--space-8);
+  border-bottom: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.said {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+}
+
+/* What a download came to, with no sentence before it. */
+.saidAlone {
+  color: var(--text-secondary);
+}
+
+.box {
+  box-sizing: border-box;
+  overflow: auto;
+  display: flex;
+  padding: var(--space-6) 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  line-height: 22px;
+}
+
+.converted {
+  height: 617px;
+}
+
+/* The text area is as high as its lines (`rows`), so that the box
+   scrolls it and its numbers together; a short text fills the box. */
+.draft {
+  height: 660px;
+  align-items: flex-start;
+}
+
+.gutter {
+  flex: none;
+  width: 52px;
+  padding-right: var(--space-6);
+  text-align: right;
+  color: var(--text-placeholder);
+  white-space: pre;
+  user-select: none;
+}
+
+/* The line of the match Find is on. */
+.found {
+  color: var(--accent);
+  font-weight: var(--weight-bold);
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--space-8) 0 0;
+  color: var(--text-secondary);
+  font: inherit;
+  line-height: 22px;
+  white-space: pre;
+}
+
+.inPlace {
+  flex: 1 1 auto;
+  padding: 0 var(--space-8);
+  font-family: var(--font);
+}
+
+.area {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 636px;
+  margin: 0;
+  padding: 0 var(--space-8) 0 0;
+  border: 0;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  line-height: 22px;
+  white-space: pre;
+}
+
+.find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-8);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--size-m);
+}
+
+.findField {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font: inherit;
+}
+
+.findCount {
+  min-width: 96px;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.preview {
+  max-height: 660px;
+  overflow: auto;
+  padding: var(--space-6) var(--space-8);
+}
+
+/* The Preview alone: a column to read, as long as its text. */
+.reading {
+  padding: var(--space-10) var(--space-8) 40px;
+  font-size: var(--size-l);
+}
+
+.reading > * {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* In the bar at the foot of the window (review.module.css). */
+.state {
+  flex: 1 1 320px;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.problem {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  padding: var(--space-5) var(--space-7);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+}
+
+.problemText {
+  flex: 1 1 360px;
+  color: var(--amber);
+  overflow-wrap: anywhere;
+}
+
+.strong {
+  color: var(--text-strong);
+}
+
+.load {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--amber);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+/* The dialog that asks before the text is frozen: this artboard's
+   corners, spacing and shadow. */
+.dialog {
+  border-radius: var(--radius-dialog);
+  gap: var(--space-7);
+  box-shadow: var(--shadow-dialog);
+}
+
+.dialogText {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.dialogList {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+}
+
+.dialogFoot {
+  margin-top: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}

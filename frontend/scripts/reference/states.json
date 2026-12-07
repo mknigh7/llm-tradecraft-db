@@ -1,0 +1,1579 @@
+[
+  {
+    "artboard": "SearchLedger",
+    "name": "state ready",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Ready"
+      }
+    ]
+  },
+  {
+    "artboard": "SearchLedger",
+    "name": "state waiting",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Waiting on you"
+      }
+    ]
+  },
+  {
+    "artboard": "SearchLedger",
+    "name": "state running",
+    "steps": [
+      {
+        "role": "button",
+        "name": "In progress"
+      }
+    ]
+  },
+  {
+    "artboard": "SearchLedger",
+    "name": "state failed",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Failed"
+      }
+    ]
+  },
+  {
+    "artboard": "SearchLedger",
+    "name": "platform chosen",
+    "props": {
+      "picker": "platform"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Windows"
+      },
+      {
+        "role": "button",
+        "name": "Linux"
+      }
+    ]
+  },
+  {
+    "artboard": "SearchLedger",
+    "name": "platform limit refused",
+    "props": {
+      "picker": "platform",
+      "atValueLimit": true
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Windows"
+      }
+    ]
+  },
+  {
+    "artboard": "SearchLedger",
+    "name": "actor found by alias",
+    "props": {
+      "picker": "actor"
+    },
+    "steps": [
+      {
+        "selector": "#fp-q",
+        "fill": "bear"
+      },
+      {
+        "role": "button",
+        "name": "Find"
+      },
+      {
+        "role": "button",
+        "name": "APT29",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "SearchLedger",
+    "name": "tag of one key",
+    "props": {
+      "picker": "tag"
+    },
+    "steps": [
+      {
+        "selector": "#fp-q",
+        "fill": "sector"
+      },
+      {
+        "role": "button",
+        "name": "Find"
+      },
+      {
+        "role": "button",
+        "name": "sector:finance"
+      }
+    ]
+  },
+  {
+    "artboard": "SearchLedger",
+    "name": "publisher chosen",
+    "props": {
+      "picker": "publisher"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Sample Publisher Two"
+      }
+    ]
+  },
+  {
+    "artboard": "SearchResults",
+    "name": "searched again",
+    "props": {
+      "state": "words only"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Search again"
+      }
+    ]
+  },
+  {
+    "artboard": "SearchResults",
+    "name": "shown up to 50",
+    "props": {
+      "state": "at the limit"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Show up to 50"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "report details",
+    "props": {
+      "startWithPanelOpen": false
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Report details"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "report details remapped",
+    "props": {
+      "startWithPanelOpen": false,
+      "mappings": "remapped to 20.1"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Report details"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "report details current",
+    "props": {
+      "startWithPanelOpen": false,
+      "mappings": "made against 20.1"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Report details"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "filter inferred",
+    "props": {
+      "startWithPanelOpen": false
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Inferred"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "filter not verified",
+    "props": {
+      "startWithPanelOpen": false
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Not verified"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "mapping to check",
+    "props": {
+      "startWithPanelOpen": false,
+      "mappings": "remapped to 20.1"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Show them"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "next behavior",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Next behavior"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "more actions",
+    "props": {
+      "startWithPanelOpen": false
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "More actions"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "panel closed remapped",
+    "props": {
+      "startWithPanelOpen": false,
+      "mappings": "remapped to 20.1"
+    },
+    "steps": []
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "override score",
+    "props": {
+      "startWithPanelOpen": false
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Report details"
+      },
+      {
+        "role": "button",
+        "name": "Override score"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "cluster picker",
+    "props": {
+      "startWithPanelOpen": false
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Report details"
+      },
+      {
+        "role": "button",
+        "name": "Change cluster"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "tag form refused",
+    "props": {
+      "startWithPanelOpen": false
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Report details"
+      },
+      {
+        "role": "button",
+        "name": "Add tag"
+      },
+      {
+        "role": "button",
+        "name": "Add tag"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "unlink asked",
+    "props": {
+      "startWithPanelOpen": false,
+      "linkDialog": "open with links"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Unlink",
+        "nth": 1
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "linked",
+    "props": {
+      "startWithPanelOpen": false,
+      "linkDialog": "open"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Link to November 2026 \u00b7 Mail tenant takeover"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "past campaigns",
+    "props": {
+      "startWithPanelOpen": false,
+      "linkDialog": "open"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Show completed and cancelled campaigns (4)"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "flagged mapping",
+    "props": {
+      "mappings": "remapped to 20.1"
+    },
+    "steps": []
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "mapping queued",
+    "props": {
+      "startWithPanelOpen": false,
+      "mappingDialog": "open"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Queue mapping run"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportDetail",
+    "name": "extraction queued",
+    "props": {
+      "startWithPanelOpen": false,
+      "dialog": "re-run extraction"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Queue extraction"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportText",
+    "name": "citations hidden",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Citations shown"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportText",
+    "name": "another line chosen",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Line 24, cited by behavior B1"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportText",
+    "name": "card closed by its button",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Close"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportFigures",
+    "name": "viewer opened from a card",
+    "props": {
+      "startWithViewerOpen": false
+    },
+    "steps": [
+      {
+        "text": "Staging host directory listing"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportFigures",
+    "name": "viewer next figure",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Next figure"
+      }
+    ]
+  },
+  {
+    "artboard": "ReportFigures",
+    "name": "viewer on a figure not relevant",
+    "props": {
+      "startWithViewerOpen": false
+    },
+    "steps": [
+      {
+        "text": "Publisher logo"
+      }
+    ]
+  },
+  {
+    "artboard": "AddReport",
+    "name": "upload a file",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Upload a file"
+      }
+    ]
+  },
+  {
+    "artboard": "AddReport",
+    "name": "added",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Add report"
+      }
+    ]
+  },
+  {
+    "artboard": "AddReport",
+    "name": "add another",
+    "props": {
+      "startOn": "submitted"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Add another"
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewQueue",
+    "name": "show drafts",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Text to confirm 4"
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewQueue",
+    "name": "show figures",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Figures to select 2"
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewQueue",
+    "name": "show names",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Names to resolve 11"
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewQueue",
+    "name": "show failed",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Failed 1"
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewQueue",
+    "name": "new actor",
+    "steps": [
+      {
+        "selector": "role=button[name=\"New actor\"] >> nth=0"
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewQueue",
+    "name": "pick existing",
+    "steps": [
+      {
+        "selector": "role=button[name=\"Pick existing\u2026\"] >> nth=1"
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewQueue",
+    "name": "decided",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Is Volt Typhoon"
+      },
+      {
+        "selector": "role=button[name=\"Reject\"] >> nth=2"
+      },
+      {
+        "selector": "role=button[name=\"New tool\"] >> nth=0"
+      },
+      {
+        "role": "button",
+        "name": "Create tool"
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewQueue",
+    "name": "retried",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Retry"
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewText",
+    "name": "confirmed",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Confirm text\u2026"
+      },
+      {
+        "role": "button",
+        "name": "Confirm and freeze"
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewFigures",
+    "name": "a figure kept, one dropped, one kept against the suggestion",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 0
+      },
+      {
+        "role": "button",
+        "name": "Drop",
+        "nth": 1
+      },
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 4
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewFigures",
+    "name": "every figure decided",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 0
+      },
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 1
+      },
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 2
+      },
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 3
+      },
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 5
+      },
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 6
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewFigures",
+    "name": "confirmed",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 0
+      },
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 1
+      },
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 2
+      },
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 3
+      },
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 5
+      },
+      {
+        "role": "button",
+        "name": "Keep",
+        "nth": 6
+      },
+      {
+        "role": "button",
+        "name": "Confirm selection \u00b7 describe 6 figures"
+      }
+    ]
+  },
+  {
+    "artboard": "ReviewFigures",
+    "name": "viewer keeps its figure",
+    "props": {
+      "startWithViewerOpen": true
+    },
+    "steps": [
+      {
+        "selector": "[role=dialog] button[aria-pressed]",
+        "nth": 0
+      }
+    ]
+  },
+  {
+    "artboard": "Campaigns",
+    "name": "filter completed",
+    "steps": [
+      {
+        "selector": "[aria-label='Filter by status'] button",
+        "nth": 3
+      }
+    ]
+  },
+  {
+    "artboard": "Campaigns",
+    "name": "filter cancelled",
+    "steps": [
+      {
+        "selector": "[aria-label='Filter by status'] button",
+        "nth": 4
+      }
+    ]
+  },
+  {
+    "artboard": "Campaigns",
+    "name": "new refused no name",
+    "props": {
+      "startWithDialogOpen": true
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Create campaign"
+      }
+    ]
+  },
+  {
+    "artboard": "Campaigns",
+    "name": "new refused no dates",
+    "props": {
+      "startWithDialogOpen": true
+    },
+    "steps": [
+      {
+        "selector": "#cl-name",
+        "fill": "January 2027 \u00b7 Backup deletion"
+      },
+      {
+        "role": "button",
+        "name": "Create campaign"
+      }
+    ]
+  },
+  {
+    "artboard": "Campaigns",
+    "name": "new refused name in use",
+    "props": {
+      "startWithDialogOpen": true
+    },
+    "steps": [
+      {
+        "selector": "#cl-name",
+        "fill": "November 2026 \u00b7 Mail tenant takeover"
+      },
+      {
+        "role": "button",
+        "name": "Create campaign"
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "only superseded",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Show only superseded"
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "third card open",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Show behaviors"
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "draft queued",
+    "props": {
+      "openOnLoad": "draft"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Draft from 3 reports"
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "draft one left out",
+    "props": {
+      "openOnLoad": "draft"
+    },
+    "steps": [
+      {
+        "selector": "[aria-label='Source reports'] button",
+        "nth": 2
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "draft none included",
+    "props": {
+      "openOnLoad": "draft"
+    },
+    "steps": [
+      {
+        "selector": "[aria-label='Source reports'] button",
+        "nth": 0
+      },
+      {
+        "selector": "[aria-label='Source reports'] button",
+        "nth": 1
+      },
+      {
+        "selector": "[aria-label='Source reports'] button",
+        "nth": 2
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "failed draft retried",
+    "props": {
+      "draftJob": "failed: model declined"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Retry the job"
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "edit refused no name",
+    "props": {
+      "openOnLoad": "edit"
+    },
+    "steps": [
+      {
+        "selector": "#ce-name",
+        "fill": ""
+      },
+      {
+        "role": "button",
+        "name": "Save campaign"
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "edit status completed",
+    "props": {
+      "openOnLoad": "edit"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "completed"
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "edit saved",
+    "props": {
+      "openOnLoad": "edit"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "completed"
+      },
+      {
+        "role": "button",
+        "name": "Save campaign"
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "link report two selected",
+    "props": {
+      "openOnLoad": "linkReport"
+    },
+    "steps": [
+      {
+        "selector": "[aria-label='Reports'] button",
+        "nth": 0
+      },
+      {
+        "selector": "[aria-label='Reports'] button",
+        "nth": 1
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "link report linked",
+    "props": {
+      "openOnLoad": "linkReport"
+    },
+    "steps": [
+      {
+        "selector": "[aria-label='Reports'] button",
+        "nth": 0
+      },
+      {
+        "role": "button",
+        "name": "Link 1 report"
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "link behaviors two selected",
+    "props": {
+      "openOnLoad": "linkBehaviors"
+    },
+    "steps": [
+      {
+        "selector": "[aria-label='Behaviors'] button",
+        "nth": 0
+      },
+      {
+        "selector": "[aria-label='Behaviors'] button",
+        "nth": 3
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "replace selected",
+    "props": {
+      "openOnLoad": "replace"
+    },
+    "steps": [
+      {
+        "selector": "[aria-label='Current behaviors'] button",
+        "nth": 1
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "replaced",
+    "props": {
+      "openOnLoad": "replace"
+    },
+    "steps": [
+      {
+        "selector": "[aria-label='Current behaviors'] button",
+        "nth": 1
+      },
+      {
+        "role": "button",
+        "name": "Replace link"
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "unlink report asked",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Unlink report and its behaviors",
+        "nth": 0
+      }
+    ]
+  },
+  {
+    "artboard": "Campaign",
+    "name": "behavior unlinked",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Unlink",
+        "nth": 0
+      }
+    ]
+  },
+  {
+    "artboard": "Brief",
+    "name": "tag priority open",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Briefs tagged priority:high"
+      }
+    ]
+  },
+  {
+    "artboard": "Brief",
+    "name": "tag status open",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Briefs tagged status:reviewed"
+      }
+    ]
+  },
+  {
+    "artboard": "Brief",
+    "name": "tag opened and closed",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Briefs tagged priority:high"
+      },
+      {
+        "role": "button",
+        "name": "Briefs tagged priority:high"
+      }
+    ]
+  },
+  {
+    "artboard": "Brief",
+    "name": "cited lines hidden",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Hide cited lines",
+        "nth": 0,
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Brief",
+    "name": "second step cited",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Show cited lines",
+        "nth": 0,
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Brief",
+    "name": "copied",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Copy as Markdown"
+      }
+    ]
+  },
+  {
+    "artboard": "Brief",
+    "name": "saved",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Download .md"
+      }
+    ]
+  },
+  {
+    "artboard": "Brief",
+    "name": "deleted source, tag open",
+    "props": {
+      "sourceReportDeleted": true
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Briefs tagged status:reviewed"
+      }
+    ]
+  },
+  {
+    "artboard": "Entities",
+    "name": "alias empty refused",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Add alias"
+      }
+    ]
+  },
+  {
+    "artboard": "Entities",
+    "name": "alias clash",
+    "steps": [
+      {
+        "role": "textbox",
+        "name": "New alias",
+        "fill": "Octo Tempest"
+      },
+      {
+        "role": "button",
+        "name": "Add alias"
+      }
+    ]
+  },
+  {
+    "artboard": "Entities",
+    "name": "alias added",
+    "steps": [
+      {
+        "role": "textbox",
+        "name": "New alias",
+        "fill": "Blue Kitsune Two"
+      },
+      {
+        "role": "button",
+        "name": "Add alias"
+      }
+    ]
+  },
+  {
+    "artboard": "Entities",
+    "name": "search",
+    "steps": [
+      {
+        "role": "searchbox",
+        "name": "Find by name or alias",
+        "fill": "bear"
+      },
+      {
+        "role": "button",
+        "name": "Find"
+      }
+    ]
+  },
+  {
+    "artboard": "Entities",
+    "name": "search nothing",
+    "steps": [
+      {
+        "role": "searchbox",
+        "name": "Find by name or alias",
+        "fill": "zzz"
+      },
+      {
+        "role": "button",
+        "name": "Find"
+      }
+    ]
+  },
+  {
+    "artboard": "Entities",
+    "name": "second row",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Scattered Spider",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Entities",
+    "name": "operator-made actor",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Cluster Amber",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Entities",
+    "name": "no reports",
+    "steps": [
+      {
+        "role": "button",
+        "name": "FIN7",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Clusters",
+    "name": "new open",
+    "steps": [
+      {
+        "role": "button",
+        "name": "New cluster"
+      }
+    ]
+  },
+  {
+    "artboard": "Clusters",
+    "name": "new empty refused",
+    "steps": [
+      {
+        "role": "button",
+        "name": "New cluster"
+      },
+      {
+        "role": "button",
+        "name": "Create cluster"
+      }
+    ]
+  },
+  {
+    "artboard": "Clusters",
+    "name": "new name clash",
+    "steps": [
+      {
+        "role": "button",
+        "name": "New cluster"
+      },
+      {
+        "role": "textbox",
+        "name": "Name of the new cluster",
+        "fill": "Mail tenant consent phishing"
+      },
+      {
+        "role": "button",
+        "name": "Create cluster"
+      }
+    ]
+  },
+  {
+    "artboard": "Clusters",
+    "name": "created",
+    "steps": [
+      {
+        "role": "button",
+        "name": "New cluster"
+      },
+      {
+        "role": "textbox",
+        "name": "Name of the new cluster",
+        "fill": "Edge device access"
+      },
+      {
+        "role": "button",
+        "name": "Create cluster"
+      }
+    ]
+  },
+  {
+    "artboard": "Clusters",
+    "name": "second cluster",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Mail tenant consent phishing",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Clusters",
+    "name": "empty cluster",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Hypervisor ransomware",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Clusters",
+    "name": "finding",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Find"
+      }
+    ]
+  },
+  {
+    "artboard": "Clusters",
+    "name": "removed",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Remove Build pipeline compromise (mirror copy) from the cluster"
+      }
+    ]
+  },
+  {
+    "artboard": "Clusters",
+    "name": "moved",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Find"
+      },
+      {
+        "role": "button",
+        "name": "Move here"
+      }
+    ]
+  },
+  {
+    "artboard": "Jobs",
+    "name": "filter failed",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Failed",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Jobs",
+    "name": "filter cancelled",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Cancelled",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Jobs",
+    "name": "queued import",
+    "steps": [
+      {
+        "role": "button",
+        "name": "#430",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Jobs",
+    "name": "waiting to retry",
+    "steps": [
+      {
+        "role": "button",
+        "name": "#429",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Jobs",
+    "name": "stale heartbeat",
+    "steps": [
+      {
+        "role": "button",
+        "name": "#428",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Jobs",
+    "name": "failed job",
+    "steps": [
+      {
+        "role": "button",
+        "name": "#427",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Jobs",
+    "name": "retry blocked",
+    "steps": [
+      {
+        "role": "button",
+        "name": "#423",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Jobs",
+    "name": "succeeded remap",
+    "steps": [
+      {
+        "role": "button",
+        "name": "#425",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Jobs",
+    "name": "import with one warning",
+    "steps": [
+      {
+        "role": "button",
+        "name": "#403",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Jobs",
+    "name": "import with warnings",
+    "steps": [
+      {
+        "role": "button",
+        "name": "#402",
+        "exact": false
+      }
+    ]
+  },
+  {
+    "artboard": "Jobs",
+    "name": "cancelled",
+    "props": {
+      "openOnLoad": "cancel"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Cancel job",
+        "nth": 1
+      }
+    ]
+  },
+  {
+    "artboard": "Jobs",
+    "name": "retried",
+    "steps": [
+      {
+        "role": "button",
+        "name": "#427",
+        "exact": false
+      },
+      {
+        "role": "button",
+        "name": "Retry as a new job"
+      }
+    ]
+  },
+  {
+    "artboard": "AttackReleases",
+    "name": "import empty refused",
+    "props": {
+      "openOnLoad": "import"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Queue import"
+      }
+    ]
+  },
+  {
+    "artboard": "AttackReleases",
+    "name": "import bad version",
+    "props": {
+      "openOnLoad": "import"
+    },
+    "steps": [
+      {
+        "role": "textbox",
+        "name": "Version number",
+        "fill": "20"
+      },
+      {
+        "role": "button",
+        "name": "Queue import"
+      }
+    ]
+  },
+  {
+    "artboard": "AttackReleases",
+    "name": "import already imported",
+    "props": {
+      "openOnLoad": "import"
+    },
+    "steps": [
+      {
+        "role": "textbox",
+        "name": "Version number",
+        "fill": "18.1"
+      },
+      {
+        "role": "button",
+        "name": "Queue import"
+      }
+    ]
+  },
+  {
+    "artboard": "AttackReleases",
+    "name": "import queued",
+    "props": {
+      "openOnLoad": "import"
+    },
+    "steps": [
+      {
+        "role": "textbox",
+        "name": "Version number",
+        "fill": "19.0"
+      },
+      {
+        "role": "button",
+        "name": "Queue import"
+      }
+    ]
+  },
+  {
+    "artboard": "AttackReleases",
+    "name": "made current",
+    "steps": [
+      {
+        "role": "button",
+        "name": "Make current",
+        "nth": 0
+      },
+      {
+        "role": "button",
+        "name": "Make 20.1 current"
+      }
+    ]
+  },
+  {
+    "artboard": "AttackReleases",
+    "name": "remap queued",
+    "props": {
+      "mappingsState": "18.1 is behind 20.1"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Remap to 20.1"
+      },
+      {
+        "role": "button",
+        "name": "Queue remap"
+      }
+    ]
+  },
+  {
+    "artboard": "AttackReleases",
+    "name": "remap asked again",
+    "props": {
+      "mappingsState": "18.1 is behind 20.1"
+    },
+    "steps": [
+      {
+        "role": "button",
+        "name": "Remap to 20.1"
+      },
+      {
+        "role": "button",
+        "name": "Queue remap"
+      },
+      {
+        "role": "button",
+        "name": "Queue the remap again"
+      }
+    ]
+  }
+]

@@ -1,0 +1,296 @@
+/* Feeds, as the Feeds artboard draws it. */
+
+/* The heading with its sentence, and "Add feed" at the right. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-10);
+}
+
+.intro {
+  flex: 1 1 420px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-h1);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.lead {
+  margin: var(--space-2) 0 0;
+  max-width: 80ch;
+  color: var(--text-muted);
+}
+
+a.add {
+  padding: 0 18px;
+}
+
+/* The filter and the period counted. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-10);
+}
+
+.toldHead {
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+/* The list: its label and legend, the table, the totals. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.listHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-10);
+}
+
+.label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-chip);
+  color: var(--text-muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-8);
+  color: var(--text-secondary);
+  font-size: var(--size-m);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+.table {
+  min-width: 1180px;
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns:
+    minmax(250px, 2.2fr) 80px minmax(200px, 1.5fr) 92px 84px 104px minmax(160px, 1fr)
+    88px;
+  column-gap: var(--space-8);
+  align-items: center;
+}
+
+.head {
+  padding: 0 var(--space-9);
+  border-bottom: 1px solid var(--line);
+  background: var(--header);
+}
+
+.row {
+  padding: var(--space-4) var(--space-9) var(--space-6);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.column {
+  min-width: 0;
+}
+
+.sort,
+.plain {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-chip);
+}
+
+.sort {
+  padding: 0;
+  gap: var(--space-3);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sorted {
+  color: var(--text-strong);
+}
+
+.mark {
+  color: var(--accent);
+}
+
+/* A feed's name, its kind and its host. */
+.feed {
+  min-width: 0;
+}
+
+.name {
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+  text-decoration: none;
+}
+
+.name:hover {
+  color: var(--text-value);
+}
+
+.name.off,
+.name.off:hover {
+  color: var(--text-muted);
+}
+
+.about {
+  margin-top: -6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.kind {
+  padding: 1px 7px;
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  background: var(--chip);
+  color: var(--text-secondary);
+}
+
+.host {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  overflow-wrap: anywhere;
+}
+
+.number {
+  font-family: var(--font-mono);
+  color: var(--text-value);
+}
+
+/* Reports made: the number, the bar, the split. */
+.reports {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.made {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.count {
+  flex: 0 0 26px;
+  font-family: var(--font-mono);
+  font-weight: var(--weight-medium);
+  color: var(--text-strong);
+}
+
+.track {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 12px;
+}
+
+.bar {
+  display: block;
+}
+
+.auto {
+  fill: var(--series-auto);
+}
+
+.review {
+  fill: var(--series-review);
+}
+
+/* The 2px between the two colours: the panel showing through. */
+.gap {
+  fill: var(--panel);
+}
+
+.split {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.last {
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+}
+
+/* How the reading stands: the chip and its note. */
+.reading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.chip {
+  padding: 2px var(--space-4);
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.enabled {
+  min-width: 0;
+}
+
+.word {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: var(--size-m);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-10) var(--space-9);
+  color: var(--text-muted);
+}
+
+.foot {
+  margin: 0;
+  max-width: 100ch;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}

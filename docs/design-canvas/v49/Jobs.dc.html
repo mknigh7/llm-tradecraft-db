@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jobs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 1160px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+
+<section aria-label="Jobs" style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px">
+<div style="flex: 1 1 420px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">Jobs</h1>
+<p style="margin: 4px 0 0; max-width: 76ch; color: #A9B2BF">The background work behind each report: fetching, figure capture, extraction, mapping and indexing, plus brief drafting and ATT&amp;CK imports and remaps. Times are UTC.</p>
+</div>
+<a href="AttackReleases.dc.html" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border: 1px solid #3A4352; border-radius: 8px; color: #E6E9EE; font-weight: 500; text-decoration: none">ATT&amp;CK releases</a>
+</section>
+
+<div role="group" aria-label="State" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="6">
+<button type="button" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="min-height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 1px solid {{f.border}}; border-radius: 8px; background: {{f.bg}}; color: {{f.fg}}; font: inherit; font-weight: 500; cursor: pointer">{{f.label}}<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{f.n}}</span></button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section aria-labelledby="jb-list" style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<h2 id="jb-list" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">{{listLabel}}</h2>
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px; overflow: hidden">
+<sc-for list="{{rows}}" as="j" hint-placeholder-count="8">
+<button type="button" onClick="{{j.pick}}" aria-pressed="{{j.pressed}}" style="width: 100%; min-height: 64px; box-sizing: border-box; padding: 10px 20px 10px 17px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; text-align: left; border: 0; border-bottom: 1px solid #1E2530; border-left: 3px solid {{j.edge}}; background: {{j.bg}}; color: #E6E9EE; font: inherit; cursor: pointer">
+<span style="flex: 1 1 220px; min-width: 0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A9B2BF">#{{j.id}}</span> <span style="font-weight: 600; color: #F2F4F7">{{j.kindLabel}}</span><span style="display: block; color: #A9B2BF; font-size: 13px">{{j.about}}</span></span>
+<span style="flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span style="padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: {{j.chipBg}}; color: {{j.chipFg}}">{{j.chip}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{j.when}}</span></span>
+</button>
+</sc-for>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 24px 20px; color: #A9B2BF">{{noRows}}</p>
+</sc-if>
+</div>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">Newest first. A job is deleted together with its report.</p>
+</section>
+
+<sc-if value="{{has}}" hint-placeholder-val="{{true}}">
+<article aria-labelledby="jb-name" style="flex: 1.3 1 520px; min-width: 0; background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+
+<div style="padding: 20px 24px; border-bottom: 1px solid #1E2530">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<h2 id="jb-name" style="margin: 0; font-size: 20px; font-weight: 600; color: #FFFFFF">Job #{{d.id}} · {{d.kindLabel}}</h2>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: {{d.chipBg}}; color: {{d.chipFg}}">{{d.chip}}</span>
+</div>
+<div style="margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A9B2BF">kind {{d.kind}} · state {{d.state}}</div>
+<p style="margin: 10px 0 0; max-width: 72ch; color: #C9D1DB">{{d.what}}</p>
+</div>
+
+<sc-if value="{{d.error}}" hint-placeholder-val="{{false}}">
+<section aria-labelledby="jb-err" style="padding: 16px 24px; border-bottom: 1px solid #1E2530; display: flex; flex-direction: column; gap: 6px">
+<h3 id="jb-err" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">{{d.errHead}}</h3>
+<div><span style="padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #2D1614; color: #FF9A8F">{{d.errCode}}</span></div>
+<p style="margin: 0; max-width: 72ch; color: #F2F4F7">{{d.error}}</p>
+<sc-if value="{{d.errNote}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; max-width: 72ch; color: #A9B2BF; font-size: 13px">{{d.errNote}}</p>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{d.stale}}" hint-placeholder-val="{{false}}">
+<div role="status" style="margin: 16px 24px 0; padding: 12px 16px; background: #2A2213; border: 1px solid #5A4520; border-radius: 8px; color: #F6BD6B">{{d.stale}}</div>
+</sc-if>
+
+<section aria-labelledby="jb-rep" style="padding: 16px 24px; border-bottom: 1px solid #1E2530; display: flex; flex-direction: column; gap: 2px">
+<h3 id="jb-rep" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">Report</h3>
+<sc-if value="{{d.hasReport}}" hint-placeholder-val="{{true}}">
+<div>
+<a href="ReportDetail.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: #F2F4F7; text-decoration: none">{{d.report}}</a>
+<div style="margin-top: -6px; color: #A9B2BF; font-size: 13px">{{d.reportNote}}</div>
+</div>
+</sc-if>
+<sc-if value="{{d.noReport}}" hint-placeholder-val="{{false}}">
+<p style="margin: 6px 0 0; color: #C9D1DB">None. This kind of job works on no single report.</p>
+</sc-if>
+</section>
+
+<section aria-labelledby="jb-time" style="padding: 16px 24px; border-bottom: 1px solid #1E2530; display: flex; flex-direction: column; gap: 8px">
+<h3 id="jb-time" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">Progress</h3>
+<dl style="margin: 0; display: flex; flex-direction: column">
+<sc-for list="{{d.facts}}" as="t" hint-placeholder-count="6">
+<div style="padding: 7px 0; display: flex; flex-wrap: wrap; gap: 2px 16px; border-bottom: 1px solid #1E2530">
+<dt style="flex: 0 0 150px; color: #A9B2BF">{{t.k}}</dt>
+<dd style="margin: 0; flex: 1 1 220px; min-width: 0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F2F4F7">{{t.v}}</span><span style="color: #A9B2BF; font-size: 13px"> {{t.note}}</span></dd>
+</div>
+</sc-for>
+</dl>
+</section>
+
+<sc-if value="{{d.hasSummary}}" hint-placeholder-val="{{false}}">
+<section aria-labelledby="jb-sum" style="padding: 16px 24px; border-bottom: 1px solid #1E2530; display: flex; flex-direction: column; gap: 8px">
+<h3 id="jb-sum" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">What the import stored</h3>
+<sc-if value="{{d.sumNotice}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding: 10px 14px; background: #2A2213; border: 1px solid #5A4520; border-radius: 8px; color: #F6BD6B">{{d.sumNotice}}</div>
+</sc-if>
+<dl style="margin: 0; display: flex; flex-direction: column">
+<sc-for list="{{d.sumFacts}}" as="s" hint-placeholder-count="5">
+<div style="padding: 7px 0; display: flex; flex-wrap: wrap; gap: 2px 16px; border-bottom: 1px solid #1E2530">
+<dt style="flex: 0 0 150px; color: #A9B2BF">{{s.k}}</dt>
+<dd style="margin: 0; flex: 1 1 220px; min-width: 0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F2F4F7">{{s.v}}</span><span style="color: #A9B2BF; font-size: 13px"> {{s.note}}</span></dd>
+</div>
+</sc-for>
+</dl>
+<h3 id="jb-warn" style="margin: 8px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">{{d.warnHead}}</h3>
+<sc-if value="{{d.hasWarnings}}" hint-placeholder-val="{{true}}">
+<p style="margin: 0; max-width: 72ch; color: #A9B2BF; font-size: 13px">The import succeeded, and left these out or changed them. Each line is the service's own text and names an entity or an alias.</p>
+<ul aria-labelledby="jb-warn" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{d.warnings}}" as="w" hint-placeholder-count="3">
+<li style="padding: 8px 12px; background: #0E1116; border-left: 2px solid #F6BD6B; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #F2F4F7; overflow-wrap: anywhere">{{w}}</li>
+</sc-for>
+</ul>
+<sc-if value="{{d.warnMore}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">{{d.warnMore}}</p>
+</sc-if>
+</sc-if>
+<sc-if value="{{d.noWarnings}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; color: #C9D1DB">None. Nothing was skipped or changed.</p>
+</sc-if>
+</section>
+</sc-if>
+
+<section aria-label="Actions" style="padding: 16px 24px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-if value="{{d.canCancel}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{askCancel}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Cancel job</button>
+</sc-if>
+<sc-if value="{{d.canRetry}}" hint-placeholder-val="{{false}}">
+<button type="button" onClick="{{retry}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Retry as a new job</button>
+</sc-if>
+<sc-if value="{{d.retryBlocked}}" hint-placeholder-val="{{false}}">
+<button type="button" disabled="" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #2B323D; color: #A9B2BF; font: inherit; font-weight: 600; cursor: not-allowed">Retry as a new job</button>
+</sc-if>
+</div>
+<p style="margin: 0; max-width: 72ch; color: #A9B2BF; font-size: 13px">{{d.actionNote}}</p>
+</section>
+
+</article>
+</sc-if>
+
+</div>
+</main>
+
+<sc-if value="{{dlgCancel}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(5,7,10,0.72)">
+<div role="dialog" aria-modal="true" aria-labelledby="jb-dc" style="width: 100%; max-width: 480px; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 12px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="jb-dc" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Cancel job #{{d.id}}?</h2>
+<p style="margin: 0; color: #C9D1DB">{{d.cancelEffect}}</p>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">A job that is already running may work for a few seconds more, but nothing it produces is stored. You can retry a cancelled job later.</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px">
+<button type="button" onClick="{{closeDlg}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Keep the job</button>
+<button type="button" onClick="{{doCancel}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #FF9A8F; border-radius: 8px; background: transparent; color: #FF9A8F; font: inherit; font-weight: 600; cursor: pointer">Cancel job</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"openOnLoad":{"editor":"select","default":"none","options":["none","cancel"]},"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const D = '2026-11-11 ';
+
+const KIND = {
+ingest: ['Ingest', 'Downloads the document, keeps a snapshot and converts it to text for review.'],
+figure_capture: ['Figure capture', 'Finds the images the confirmed text refers to, downloads them and normalizes them for selection.'],
+figure_enrichment: ['Figure enrichment', 'Describes and transcribes each figure the operator selected.'],
+extraction: ['Extraction', 'Reads the confirmed text and its figures and produces behaviors with cited lines.'],
+normalization: ['Normalization', 'Stores behaviors, technical details and entity mentions as rows.'],
+technique_mapping: ['Technique mapping', 'Maps behaviors to techniques of the current ATT&CK release.'],
+entity_resolution: ['Entity resolution', 'Links names that match an alias exactly; the rest go to the review queue.'],
+quality_scoring: ['Quality scoring', 'Scores the report.'],
+indexing: ['Indexing', 'Builds the search index entries and embeddings for the report.'],
+brief_draft: ['Brief drafting', 'Drafts a new brief version for a campaign from its linked behaviors.'],
+embedding_backfill: ['Embedding backfill', 'Embeds what ready reports lack under the embedding model now configured, 20 reports to a job. A full job queues the next.'],
+attack_import: ['ATT&CK import', 'Downloads one Enterprise ATT&CK release and stores its techniques.'],
+attack_remap: ['ATT&CK remap', 'Carries the technique mappings of one ready report over to a newer ATT&CK release, without a model.']
+};
+const RUNS_IN = { ingest: 'ingesting', figure_capture: 'capturing figures' };
+const ERR = {
+network: 'A network request failed.',
+conversion_empty: 'The document has no text that could be extracted. A page built by JavaScript or a scanned PDF gives this result.',
+rate_limited: 'A provider asked for requests to slow down.',
+timeout: 'The job ran past its time limit and was stopped.',
+attack_already_imported: 'That ATT&CK release is already imported.',
+model_refused: 'The model declined to answer.'
+};
+const TRANSIENT = { network: 1, rate_limited: 1 };
+
+const base = [
+{ id: 431, kind: 'extraction', state: 'running', report: 'Phishing kit targets identity provider sign-in pages', rstate: 'enriching', attempts: 1, created: '14:36:02', runAfter: '14:36:02', started: '14:36:04', beat: '14:39:49' },
+{ id: 430, kind: 'attack_import', ver: '19.0', state: 'queued', attempts: 0, created: '14:35:20', runAfter: '14:35:20' },
+{ id: 429, kind: 'ingest', state: 'queued', report: 'Report 58, no title yet', rstate: 'ingesting', attempts: 1, err: 'network', created: '14:33:41', runAfter: '14:40:25', started: '14:39:20' },
+{ id: 428, kind: 'figure_capture', state: 'running', report: 'Edge device access to utility networks', rstate: 'capturing figures', attempts: 1, created: '14:31:08', runAfter: '14:31:08', started: '14:31:10', beat: '14:37:05', stale: true },
+{ id: 427, kind: 'ingest', state: 'failed', report: 'Report 57, no title yet', rstate: 'failed', attempts: 1, err: 'conversion_empty', created: '14:20:15', runAfter: '14:20:15', started: '14:20:16', finished: '14:20:31' },
+{ id: 426, kind: 'technique_mapping', state: 'failed', report: 'Supply chain implant in build pipelines', rstate: 'ready', attempts: 3, err: 'rate_limited', created: '13:48:00', runAfter: '14:04:12', started: '14:04:13', finished: '14:04:40' },
+{ id: 425, kind: 'attack_remap', ver: '20.1', state: 'succeeded', report: 'OAuth application abuse in mail tenants', rstate: 'ready', attempts: 1, created: '13:30:10', runAfter: '13:30:10', started: '13:30:11', finished: '13:31:02' },
+{ id: 424, kind: 'brief_draft', camp: 'December 2026 · Build pipeline implant', state: 'failed', attempts: 1, err: 'model_refused', created: '13:11:40', runAfter: '13:11:40', started: '13:11:41', finished: '13:11:44' },
+{ id: 423, kind: 'ingest', state: 'failed', report: 'Report 58, no title yet', rstate: 'ingesting', attempts: 3, err: 'timeout', created: '13:02:27', runAfter: '13:20:44', started: '13:20:45', finished: '13:30:45', newer: 429 },
+{ id: 422, kind: 'brief_draft', camp: 'November 2026 · Mail tenant takeover', state: 'succeeded', attempts: 1, created: '12:51:09', runAfter: '12:51:09', started: '12:51:10', finished: '12:53:37' },
+{ id: 421, kind: 'extraction', state: 'cancelled', report: 'Help-desk impersonation leads to remote tool installs', rstate: 'failed', attempts: 1, created: '11:40:02', runAfter: '11:40:02', started: '11:40:03', finished: '11:42:19' },
+{ id: 420, kind: 'embedding_backfill', state: 'succeeded', attempts: 1, created: '10:15:30', runAfter: '10:15:30', started: '10:15:31', finished: '10:15:52' },
+{ id: 419, kind: 'attack_import', ver: '18.1', state: 'failed', attempts: 1, err: 'attack_already_imported', created: '09:02:11', runAfter: '09:02:11', started: '09:02:12', finished: '09:02:25' },
+{ id: 403, kind: 'attack_import', ver: '19.1', state: 'succeeded', attempts: 1, day: '2026-11-10 ', created: '17:04:30', runAfter: '17:04:30', started: '17:04:31', finished: '17:05:12',
+sum: { techniques: 890, seeded: false, total: 1, warnings: ['entities not seeded: ATT&CK 20.1 is newer and already imported'] } },
+{ id: 402, kind: 'attack_import', ver: '20.1', state: 'succeeded', attempts: 1, day: '2026-11-10 ', created: '16:41:02', runAfter: '16:41:02', started: '16:41:03', finished: '16:42:20',
+sum: { techniques: 898, seeded: true, created: 14, updated: 163, added: 37, removed: 2, total: 4, warnings: ["alias 'Sample Alias A' is shared by Sample Group One, Sample Group Two; not added to Sample Group One", "alias 'Sample Alias A' is shared by Sample Group One, Sample Group Two; not added to Sample Group Two", "alias 'Sample Tool B' of Sample Tool A is the name of Sample Tool B; not added", "alias 'Sample Loader' of Sample Malware C is the name of Sample Loader; not added"] } }
+];
+
+const added = st.added || [];
+const patch = st.patch || {};
+const jobs = [...added, ...base].map((j) => ({ ...j, ...(patch[j.id] || {}) }));
+const maxId = jobs.reduce((m, j) => Math.max(m, j.id), 0);
+
+const filter = st.filter || 'all';
+const shown = jobs.filter((j) => filter === 'all' || j.state === filter);
+const cur = shown.find((j) => j.id === st.sel) || shown[0] || null;
+
+const chipOf = (j) => {
+if (j.state === 'queued' && j.err) return ['waiting to retry', '#2A2213', '#F6BD6B'];
+if (j.state === 'queued') return ['queued', '#1E2530', '#C9D1DB'];
+if (j.state === 'running') return ['running', '#16263F', '#8FC0FF'];
+if (j.state === 'succeeded') return ['succeeded', '#12301F', '#7FD6A8'];
+if (j.state === 'failed') return ['failed', '#2D1614', '#FF9A8F'];
+return ['cancelled', '#1E2530', '#A9B2BF'];
+};
+const hm = (t) => (t && t.length >= 5 ? t.slice(0, 5) : t);
+const whenOf = (j) => {
+if (j.state === 'queued') return j.err ? 'not before ' + hm(j.runAfter) : 'created ' + hm(j.created);
+if (j.state === 'running') return 'started ' + hm(j.started);
+return (j.state === 'cancelled' ? 'stopped ' : 'finished ') + hm(j.finished);
+};
+
+const dlg = st.dlg === undefined ? (this.props.openOnLoad && this.props.openOnLoad !== 'none' ? this.props.openOnLoad : '') : st.dlg;
+const active = (j) => j.state === 'queued' || j.state === 'running';
+
+let d = {};
+if (cur) {
+const c = chipOf(cur);
+const done = !active(cur) && cur.state !== 'succeeded';
+const blocked = done && !!cur.newer;
+const ready = cur.rstate === 'ready';
+let reportNote = '';
+if (cur.report) {
+if (active(cur)) reportNote = 'Report state: ' + cur.rstate + '. It can have no other job while this one is queued or running.';
+else if (cur.state === 'succeeded') reportNote = 'Report state: ' + cur.rstate + '.';
+else if (ready) reportNote = 'Report state: ready. It keeps its previous evidence.';
+else if (cur.newer) reportNote = 'Report state: ' + cur.rstate + '. Job #' + cur.newer + ' is the newer job for this report.';
+else reportNote = 'Report state: failed. It stays failed until this job is retried.';
+}
+let actionNote = '';
+if (cur.state === 'succeeded') actionNote = 'Nothing to do. A finished job cannot be cancelled or retried.';
+else if (active(cur)) actionNote = cur.report && !ready ? 'Cancelling marks the report as failed until the job is retried.' : (cur.report ? 'Cancelling leaves the report ready with its previous evidence.' : 'Cancelling stops this job. It can be retried later.');
+else if (blocked) actionNote = 'Only the newest job of a report can be retried. Open job #' + cur.newer + ' instead.';
+else actionNote = 'Retry queues a new job of the same kind with the same inputs. This one stays in the list as history.' + (cur.report && !ready && RUNS_IN[cur.kind] ? ' The report returns to "' + RUNS_IN[cur.kind] + '".' : '');
+
+const at = (t) => (t && t.indexOf(':') > 0 ? (cur.day || D) + t : t);
+const facts = [];
+if (cur.camp) facts.push({ k: 'Campaign', v: cur.camp, note: 'the campaign the brief is drafted for' });
+if (cur.ver) facts.push({ k: 'ATT&CK release', v: cur.ver, note: cur.kind === 'attack_remap' ? 'the release mappings were carried over to' : 'the release to import' });
+facts.push({ k: 'Created', v: at(cur.created), note: '' });
+if (cur.state === 'queued') facts.push({ k: 'Not started before', v: at(cur.runAfter), note: cur.err ? 'the wait before the next attempt' : '' });
+if (cur.started) facts.push({ k: cur.attempts > 1 || cur.state === 'queued' ? 'Latest attempt started' : 'Started', v: at(cur.started), note: '' });
+if (cur.state === 'running') facts.push({ k: 'Last heartbeat', v: at(cur.beat), note: cur.stale ? 'more than 90 seconds ago' : 'workers report every 15 seconds' });
+if (cur.finished) facts.push({ k: cur.state === 'cancelled' ? 'Cancelled' : 'Finished', v: at(cur.finished), note: '' });
+facts.push({ k: 'Attempts started', v: String(cur.attempts), note: cur.state === 'queued' && !cur.err ? 'not picked up by a worker yet' : (cur.state === 'running' ? 'the current one included' : '') });
+
+const sum = cur.state === 'succeeded' ? cur.sum : null;
+const sumFacts = [];
+if (sum) {
+sumFacts.push({ k: 'Techniques', v: String(sum.techniques), note: 'stored for ATT&CK ' + cur.ver });
+if (sum.seeded) {
+sumFacts.push({ k: 'Entities', v: sum.created + ' created · ' + sum.updated + ' updated', note: 'actors, tools and malware from the release' });
+sumFacts.push({ k: 'Aliases', v: sum.added + ' added · ' + sum.removed + ' removed', note: '' });
+} else sumFacts.push({ k: 'Entities', v: 'not seeded', note: 'entities come from the newest release only, so this import left them as they were' });
+}
+d = {
+hasSummary: !!sum, sumFacts,
+sumNotice: sum && sum.total ? (sum.total === 1 ? 'This import succeeded with 1 warning.' : 'This import succeeded with ' + sum.total + ' warnings.') : '',
+warnHead: sum ? 'Warnings · ' + sum.total : '', hasWarnings: !!(sum && sum.total), noWarnings: !!(sum && !sum.total),
+warnings: sum ? sum.warnings : [],
+warnMore: sum && sum.total > sum.warnings.length ? 'The first ' + sum.warnings.length + ' of ' + sum.total + '. The service returns no more than 100.' : '',
+id: cur.id, kind: cur.kind, state: cur.state, kindLabel: KIND[cur.kind][0], what: KIND[cur.kind][1],
+chip: c[0], chipBg: c[1], chipFg: c[2],
+error: cur.err ? ERR[cur.err] : '',
+errCode: cur.err || '',
+errHead: cur.state === 'queued' ? 'Latest failure, will be tried again' : 'Why it failed',
+errNote: !cur.err ? '' : (cur.state === 'queued' ? 'This kind of failure usually passes. The wait doubles after each attempt, up to 15 minutes.' : (TRANSIENT[cur.err] ? 'It was retried automatically until its attempts ran out.' : 'This kind of failure is not retried automatically.')),
+stale: cur.stale && cur.state === 'running' ? 'No heartbeat for more than 90 seconds. Another worker may take this job over; if its attempts are used up it fails instead.' : '',
+hasReport: !!cur.report, noReport: !cur.report, report: cur.report || '', reportNote,
+facts,
+canCancel: active(cur), canRetry: done && !blocked, retryBlocked: blocked,
+actionNote,
+cancelEffect: cur.report && !ready ? 'The report "' + cur.report + '" becomes failed and waits for a retry.' : (cur.report ? 'The report "' + cur.report + '" stays ready with its previous evidence.' : 'This job works on no report, so nothing else changes.')
+};
+}
+
+const select = (id) => this.setState({ sel: id, dlg: '' });
+const states = ['all', 'queued', 'running', 'failed', 'succeeded', 'cancelled'];
+const label = { all: 'All', queued: 'Queued', running: 'Running', failed: 'Failed', succeeded: 'Succeeded', cancelled: 'Cancelled' };
+
+const doCancel = () => {
+if (!cur || !active(cur)) { this.setState({ dlg: '' }); return; }
+const p = { state: 'cancelled', finished: 'just now', stale: false };
+if (cur.report && cur.rstate !== 'ready') p.rstate = 'failed';
+this.setState({ dlg: '', filter: 'all', sel: cur.id, patch: { ...patch, [cur.id]: { ...(patch[cur.id] || {}), ...p } } });
+};
+const retry = () => {
+if (!cur || active(cur) || cur.state === 'succeeded' || cur.newer) return;
+const id = maxId + 1;
+const nj = { id, kind: cur.kind, ver: cur.ver, state: 'queued', attempts: 0, created: 'just now', runAfter: 'just now', report: cur.report, rstate: cur.report ? (cur.rstate === 'ready' ? 'ready' : (RUNS_IN[cur.kind] || 'enriching')) : undefined, isNew: true };
+const p = cur.report ? { newer: id, rstate: nj.rstate } : {};
+this.setState({ added: [nj, ...added], patch: { ...patch, [cur.id]: { ...(patch[cur.id] || {}), ...p } }, filter: 'all', sel: id });
+};
+
+return {
+accent,
+filters: states.map((s) => {
+const on = s === filter;
+return {
+label: label[s], n: s === 'all' ? jobs.length : jobs.filter((j) => j.state === s).length,
+pressed: on ? 'true' : 'false',
+border: on ? accent : '#3A4352', bg: on ? '#1E2530' : 'transparent', fg: on ? '#FFFFFF' : '#C9D1DB',
+pick: () => this.setState({ filter: s })
+};
+}),
+listLabel: filter === 'all' ? 'All jobs' : label[filter] + ' jobs',
+rows: shown.map((j) => {
+const on = cur && j.id === cur.id;
+const c = chipOf(j);
+return {
+id: j.id, kindLabel: KIND[j.kind][0], about: j.report ? (j.kind === 'attack_remap' ? j.report + ' · ATT&CK ' + j.ver : j.report) : (j.camp || (j.ver ? 'ATT&CK ' + j.ver + (j.state === 'succeeded' && j.sum && j.sum.total ? ' · ' + j.sum.total + (j.sum.total === 1 ? ' warning' : ' warnings') : '') : 'no report')),
+chip: c[0], chipBg: c[1], chipFg: c[2],
+when: j.isNew ? 'created just now' : (j.finished === 'just now' ? 'stopped just now' : whenOf(j)),
+pressed: on ? 'true' : 'false', edge: on ? accent : 'transparent', bg: on ? '#1B212B' : 'transparent',
+pick: () => select(j.id)
+};
+}),
+noRows: shown.length ? '' : 'No job is ' + filter + ' right now.',
+has: !!cur,
+d,
+askCancel: () => this.setState({ dlg: 'cancel' }),
+closeDlg: () => this.setState({ dlg: '', verErr: '' }),
+doCancel, retry,
+dlgCancel: dlg === 'cancel' && !!cur && active(cur),
+verErr: st.verErr || '',
+verBorder: st.verErr ? '#FF9A8F' : '#3A4352'
+};
+}
+}
+</script>
+</body>
+</html>

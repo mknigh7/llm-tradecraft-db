@@ -1,0 +1,158 @@
+/* The key page, from the canvas's KeyEntry artboard. */
+.main {
+  flex-grow: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 72px var(--space-8) 56px;
+}
+
+.column {
+  width: 100%;
+  max-width: var(--page-narrow);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+}
+
+.panel {
+  padding: var(--space-11);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--size-h1-small);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.lead {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.problem {
+  padding: var(--space-5) var(--space-7);
+  border: 1px solid var(--red-line);
+  border-radius: var(--radius);
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+}
+
+.input {
+  min-height: var(--control);
+  width: 100%;
+  padding: 0 var(--space-6);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+}
+
+.kept {
+  margin: 0;
+  font-size: var(--size-m);
+  color: var(--text-muted);
+}
+
+.facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-3) var(--space-8);
+}
+
+.facts dt {
+  color: var(--text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--text-value);
+  overflow-wrap: anywhere;
+}
+
+.prefix {
+  font-family: var(--font-mono);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.roles {
+  padding: var(--space-9) var(--space-11);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rolesHead {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.role {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-8);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.roleName {
+  flex: 0 0 96px;
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-value);
+}
+
+.roleText {
+  flex: 1 1 300px;
+  color: var(--text-secondary);
+  font-size: var(--size-m);
+}
+
+/* The foot of the key dialog: as the artboards' dialogs have it. */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+.checking {
+  margin: 0;
+  color: var(--text-secondary);
+}

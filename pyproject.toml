@@ -1,0 +1,55 @@
+[project]
+name = "llm-tradecraft-db"
+version = "0.1.0"
+description = "LLM-enhanced cyber threat intelligence store for adversary emulation"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "curl-cffi>=0.17.0",
+    "fastapi>=0.162.0",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.6",
+    "pydantic-settings>=2.16.2",
+    "reportpdf>=0.3.0",
+    "sqlalchemy>=2.0",
+    "trafilatura>=2.3.1",
+    "uvicorn>=0.30",
+]
+
+[project.scripts]
+llm-tradecraft-admin = "llm_tradecraft_db.cli:main"
+llm-tradecraft-worker = "llm_tradecraft_db.jobs.worker:main"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.16.0",
+    "llm-tradecraft-cli",
+    "pytest>=9.2.0",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.17.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.26,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.uv]
+# reportpdf is our own PDF converter, a separate project released on PyPI.
+# Where uv is set to wait some days before it takes a new release
+# (`exclude-newer`), that wait does not apply to it.
+exclude-newer-package = { reportpdf = false }
+
+[tool.uv.workspace]
+members = ["cli"]
+
+[tool.uv.sources]
+llm-tradecraft-cli = { workspace = true }

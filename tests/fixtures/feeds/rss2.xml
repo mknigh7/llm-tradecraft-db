@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Vendor Labs</title>
+    <link>https://vendor.example/</link>
+    <description>Research from Vendor Labs</description>
+    <item>
+      <title>Older post about a loader</title>
+      <link>https://vendor.example/blog/a</link>
+      <guid isPermaLink="false">vendor-post-1</guid>
+      <pubDate>Mon, 09 Nov 2026 08:30:00 GMT</pubDate>
+      <description>A plain summary of the loader.</description>
+    </item>
+    <item>
+      <title>A post with a relative link and no guid</title>
+      <link>/blog/b</link>
+      <pubDate>Wed, 11 Nov 2026 14:00:00 +0100</pubDate>
+      <description>The second summary.</description>
+    </item>
+    <item>
+      <title><![CDATA[Operation Example: scheduled tasks & "sideloading"]]></title>
+      <link>https://vendor.example/blog/c?utm_source=rss</link>
+      <guid>https://vendor.example/blog/c</guid>
+      <pubDate>Tue, 10 Nov 2026 09:15:00 GMT</pubDate>
+      <description><![CDATA[<p>The actor ran <code>schtasks</code> to <b>persist</b>.</p><script>alert(1)</script><img src="https://vendor.example/x.png"/>]]></description>
+    </item>
+  </channel>
+</rss>

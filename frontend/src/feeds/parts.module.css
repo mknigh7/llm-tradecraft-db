@@ -1,0 +1,160 @@
+/* What the feed pages share, as the Feeds and Feed artboards draw it. */
+
+/* The switch: a 36 by 20 track with a 16px knob, and its word. */
+.switch {
+  min-height: var(--control);
+  padding: 0 var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--size-m);
+  cursor: pointer;
+}
+
+.switch[aria-disabled="true"] {
+  cursor: default;
+}
+
+.framed {
+  padding: 0 var(--space-8);
+  gap: var(--space-5);
+  border: 1px solid var(--line-control);
+  color: var(--text);
+  font-size: inherit;
+  font-weight: var(--weight-medium);
+}
+
+.track {
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--line-control);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.knob {
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--text-muted);
+}
+
+.switch[aria-checked="true"] .track {
+  background: var(--green);
+  justify-content: flex-end;
+}
+
+.switch[aria-checked="true"] .knob {
+  background: var(--page);
+}
+
+/* The period counted: two buttons in one well. */
+.periods {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.period {
+  min-height: 36px;
+  padding: 0 var(--space-7);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.period[aria-pressed="true"] {
+  background: var(--chip-strong);
+  color: var(--text-strong);
+}
+
+/* The filter chips, each with its count. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.filter {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.filter[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--chip);
+  color: var(--text-strong);
+}
+
+.filterCount {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+/* A legend's entry. */
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.colour {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.auto {
+  background: var(--series-auto);
+}
+
+.review {
+  background: var(--series-review);
+}
+
+.none {
+  background: var(--series-none);
+}
+
+/* The two notices. */
+.intake {
+  padding: var(--space-6) var(--space-8);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+  color: var(--amber);
+}
+
+.told {
+  padding: var(--space-6) var(--space-8);
+  background: var(--panel);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  color: var(--text);
+}

@@ -1,0 +1,249 @@
+/* Reports, as the SearchLedger artboard draws it. */
+.page {
+  width: 100%;
+  max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: 36px var(--page-gutter) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-11);
+}
+
+/* "Add report", in the header. The canvas draws it as a link, whose 44px
+   are inside its border; its buttons have theirs outside. */
+.add {
+  min-height: var(--control-bordered);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.add:hover {
+  color: var(--text);
+}
+
+/* The search box, the filter chips and the open picker. */
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.searchLabel {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.searchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.searchInput {
+  flex: 1 1 320px;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: var(--size-xl);
+}
+
+.searchButton {
+  min-height: 56px;
+  padding: 0 var(--space-10);
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+/* "Waiting on an operator": four numbers. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-8);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 18px var(--space-9);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text);
+}
+
+.card:hover {
+  color: var(--text);
+}
+
+.number {
+  font-family: var(--font-mono);
+  font-size: var(--size-display);
+  font-weight: var(--weight-medium);
+  color: var(--accent);
+}
+
+.failed {
+  color: var(--red-strong);
+}
+
+.cardTitle {
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.cardText {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+/* The inventory: its heading row, the table, the line under it. */
+.inventory {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.inventoryHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-9);
+}
+
+.heading {
+  margin: 0;
+  flex-grow: 1;
+  font-size: var(--size-body);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+}
+
+/* The title-or-publisher filter. The artboard draws none; it is drawn as
+   the report search field of the Campaign artboard. */
+.find {
+  flex: 0 1 280px;
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font: inherit;
+}
+
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.state {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--size-m);
+  cursor: pointer;
+}
+
+.stateOn {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.table {
+  min-width: 760px;
+}
+
+/* The artboard gives the first and the last column 20px on both sides. */
+table.table th:first-child,
+table.table td:first-child,
+table.table th:last-child,
+table.table td:last-child {
+  padding-left: var(--space-9);
+  padding-right: var(--space-9);
+}
+
+.title {
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  color: var(--text-value);
+}
+
+.title:hover {
+  color: var(--text-value);
+}
+
+.publisher {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.stateCell {
+  white-space: nowrap;
+}
+
+/* The artboard draws the state chip as a block in its line. */
+.stateCell span {
+  display: inline-block;
+}
+
+.none {
+  color: var(--text-muted);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-9);
+}
+
+.showing {
+  margin: 0;
+  flex-grow: 1;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  font-size: var(--size-s);
+}
+
+/* "Newest reports" and "Older reports". The artboard draws no paging. */
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-8);
+}
+
+.pageLink {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}

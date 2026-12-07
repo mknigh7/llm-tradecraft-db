@@ -1,0 +1,12 @@
+# What the proxy's image is built from: the frontend's source and the
+# proxy's configuration. Everything else stays out, the host's own
+# node_modules and build among it: the image makes its own.
+*
+!frontend
+!deploy/Caddyfile
+!deploy/proxy-entrypoint.sh
+frontend/node_modules
+frontend/dist
+frontend/test-results
+frontend/e2e
+frontend/playwright.config.ts

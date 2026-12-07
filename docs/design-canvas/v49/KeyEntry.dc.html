@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>API key</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center">
+<span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></span>
+</div>
+</header>
+
+<main style="flex-grow: 1; display: flex; align-items: flex-start; justify-content: center; padding: 72px 16px 56px">
+<div style="width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 20px">
+
+<sc-if value="{{entering}}" hint-placeholder-val="{{true}}">
+<section aria-labelledby="ke-h" style="padding: 28px; background: #161B22; border: 1px solid #262D38; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<h1 id="ke-h" style="margin: 0; font-size: 22px; font-weight: 600; color: #FFFFFF">{{heading}}</h1>
+<p style="margin: 0; color: #C9D1DB">{{lead}}</p>
+<sc-if value="{{hasProblem}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="padding: 10px 14px; border: 1px solid #6B2B2B; border-radius: 8px; background: #2A1517; color: #FF9A8F">{{problem}}</div>
+</sc-if>
+<label for="ke-key" style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D1DB">API key
+<input id="ke-key" type="password" autocomplete="off" spellcheck="false" placeholder="ltdb_…" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-family: 'JetBrains Mono', monospace">
+</label>
+<button type="button" onClick="{{submit}}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Continue</button>
+<p style="margin: 0; font-size: 13px; color: #A9B2BF">The key is kept for this browser session only and is sent with every request. Closing the tab removes it. An operator creates keys with the admin command or the keys API; this page cannot.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{accepted}}" hint-placeholder-val="{{false}}">
+<section aria-labelledby="ke-ok" style="padding: 28px; background: #161B22; border: 1px solid #262D38; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<h1 id="ke-ok" style="margin: 0; font-size: 22px; font-weight: 600; color: #FFFFFF">Key accepted</h1>
+<dl style="margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px">
+<dt style="color: #A9B2BF">Name</dt><dd style="margin: 0; color: #F2F4F7">{{k.name}}</dd>
+<dt style="color: #A9B2BF">Prefix</dt><dd style="margin: 0; color: #F2F4F7; font-family: 'JetBrains Mono', monospace">{{k.prefix}}</dd>
+<dt style="color: #A9B2BF">Role</dt><dd style="margin: 0"><span style="padding: 3px 10px; border-radius: 4px; background: {{k.bg}}; color: {{k.fg}}; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{k.role}}</span></dd>
+<dt style="color: #A9B2BF">Expires</dt><dd style="margin: 0; color: #F2F4F7">{{k.expires}}</dd>
+</dl>
+<p style="margin: 0; color: #C9D1DB">{{k.can}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="SearchLedger.dc.html" style="min-height: 44px; padding: 0 20px; display: flex; align-items: center; border-radius: 8px; background: {{accent}}; color: #14100A; font-weight: 600; text-decoration: none">Continue to reports</a>
+<button type="button" onClick="{{reset}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Use a different key</button>
+</div>
+</section>
+</sc-if>
+
+<section aria-labelledby="ke-roles" style="padding: 20px 28px; border: 1px solid #262D38; border-radius: 10px; display: flex; flex-direction: column; gap: 8px">
+<h2 id="ke-roles" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">What each role sees</h2>
+<sc-for list="{{roles}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 6px 0; border-top: 1px solid #1E2530">
+<span style="flex: 0 0 96px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F2F4F7">{{r.role}}</span>
+<span style="flex: 1 1 300px; color: #C9D1DB; font-size: 13px">{{r.text}}</span>
+</div>
+</sc-for>
+</section>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"state":{"editor":"select","default":"first visit","options":["first visit","key refused","too many attempts","key stopped working","accepted: operator","accepted: submitter","accepted: reader"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const view = st.view || (this.props.state ?? 'first visit');
+const role = view.indexOf('accepted: ') === 0 ? view.slice(10) : '';
+const keys = {
+operator: { name: 'Sample operator one', prefix: 'ltdb_7f3a91c2', role: 'operator', bg: '#12301F', fg: '#7FD6A8', expires: '2027-01-31', can: 'This key can do everything: review, linking, campaigns, briefs, jobs and deletion.' },
+submitter: { name: 'Sample feed', prefix: 'ltdb_02be44a0', role: 'submitter', bg: '#16263F', fg: '#8FC0FF', expires: 'no expiry', can: 'This key can read everything and add reports. The review queue, linking, jobs and every other change are hidden.' },
+reader: { name: 'Sample reader', prefix: 'ltdb_c41d0e77', role: 'reader', bg: '#1E2530', fg: '#C9D1DB', expires: '2026-12-31', can: 'This key can read: search, reports, evidence, figures, entities, campaigns and briefs. Add report and every other change are hidden.' }
+};
+const problems = {
+'key refused': 'That key was not accepted. The service gives no further reason, whether a key is mistyped, expired or revoked.',
+'too many attempts': 'Too many failed attempts from this address. Wait five minutes, then try again.'
+};
+return {
+accent: this.props.accent ?? '#F2A33A',
+entering: !role, accepted: !!role,
+heading: view === 'key stopped working' ? 'Enter your API key again' : 'Enter your API key',
+lead: view === 'key stopped working' ? 'The service no longer accepts the key this session was using. Nothing you had saved is lost. A draft you were editing and had not saved is still in its tab.' : 'Every page of this service needs a key. Paste yours to start.',
+hasProblem: !!problems[view], problem: problems[view] || '',
+submit: () => this.setState({ view: 'accepted: operator' }),
+reset: () => this.setState({ view: 'first visit' }),
+k: keys[role] || {},
+roles: [
+{ role: 'reader', text: 'Search and read reports, their text, evidence and figures, techniques, entities, clusters, campaigns and briefs. The text and figures of a report can be read once its text is confirmed, before it is ready.' },
+{ role: 'submitter', text: 'Everything a reader sees, plus Add report and the job of a report it added.' },
+{ role: 'operator', text: 'Everything: the review queue, linking, campaigns, briefs, the Jobs page, ATT&CK releases, deletion.' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

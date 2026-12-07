@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search ledger</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+</style>
+</helmet>
+<div style="min-height: 1080px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="#" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="#" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+<a href="AddReport.dc.html" style="min-height: 44px; padding: 0 18px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer; display: flex; align-items: center; text-decoration: none">Add report</a>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 36px 24px 48px; display: flex; flex-direction: column; gap: 28px">
+
+<sc-if value="{{hasNotice}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; background: #2A2213; border: 1px solid #5A4520; border-radius: 8px">
+<span style="flex: 1 1 360px; color: #F6BD6B"><strong style="color: #FFFFFF">{{noticeHead}}</strong> {{noticeText}}</span>
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 1px solid #F6BD6B; border-radius: 8px; background: transparent; color: #F6BD6B; font: inherit; font-weight: 500; cursor: pointer">{{noticeAction}}</button>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<label for="sl-q" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Search the text, behaviors, technical details and figures of 196 ready reports</label>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<input id="sl-q" type="search" placeholder="process injection that avoids CreateRemoteThread" style="flex: 1 1 320px; min-height: 56px; box-sizing: border-box; padding: 0 18px; border: 1px solid #3A4352; border-radius: 8px; background: #161B22; color: #FFFFFF; font: inherit; font-size: 17px">
+<a href="SearchResults.dc.html" style="min-height: 56px; padding: 0 24px; display: flex; align-items: center; border-radius: 8px; background: {{accent}}; color: #14100A; font-weight: 600; text-decoration: none">Search</a>
+</div>
+<div role="group" aria-label="Search filters" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="10">
+<span style="display: inline-flex; align-items: stretch; border: 1px solid {{c.edge}}; border-radius: 22px; background: {{c.bg}}">
+<button type="button" onClick="{{c.open}}" aria-pressed="{{c.pressed}}" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: transparent; color: {{c.fg}}; font: inherit; font-size: 13px; cursor: pointer">{{c.label}}</button>
+<sc-if value="{{c.set}}" hint-placeholder-val="{{false}}">
+<button type="button" onClick="{{c.remove}}" aria-label="{{c.removeAria}}" style="min-height: 44px; min-width: 44px; padding: 0; border: 0; border-left: 1px solid {{c.edge}}; border-radius: 0 22px 22px 0; background: transparent; color: {{c.fg}}; font: inherit; font-size: 13px; cursor: pointer">✕</button>
+</sc-if>
+</span>
+</sc-for>
+</div>
+<sc-if value="{{pickOpen}}" hint-placeholder-val="{{false}}">
+<section aria-label="{{pick.title}}" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; background: #161B22; border: 1px solid #3A4352; border-radius: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px">
+<h2 style="margin: 0; flex: 1 1 320px; font-size: 14px; font-weight: 600; color: #FFFFFF">{{pick.title}}</h2>
+<button type="button" onClick="{{pick.clear}}" style="min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer">Clear this filter</button>
+<button type="button" onClick="{{closePick}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Close</button>
+</div>
+<p style="margin: 0; max-width: 88ch; color: #A9B2BF; font-size: 13px">{{pick.note}}</p>
+<sc-if value="{{pick.isDates}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px">
+<label for="fp-from" style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D1DB">From
+<input id="fp-from" type="date" value="{{pick.from}}" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; color-scheme: dark">
+</label>
+<label for="fp-to" style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D1DB">To
+<input id="fp-to" type="date" value="{{pick.to}}" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; color-scheme: dark">
+</label>
+<button type="button" onClick="{{pick.apply}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Apply</button>
+</div>
+</sc-if>
+<sc-if value="{{pick.isFind}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px">
+<label for="fp-q" style="flex: 0 1 320px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D1DB">{{pick.findLabel}}
+<input id="fp-q" type="search" value="{{pick.q}}" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit">
+</label>
+<button type="button" onClick="{{pick.find}}" style="min-height: 44px; padding: 0 18px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Find</button>
+<sc-if value="{{pick.q}}" hint-placeholder-val="{{false}}">
+<button type="button" onClick="{{pick.showAll}}" style="min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer">Show all</button>
+</sc-if>
+<span style="min-height: 44px; display: flex; align-items: center; color: #A9B2BF; font-size: 13px">{{pick.count}}</span>
+</div>
+</sc-if>
+<sc-if value="{{pick.limitNote}}" hint-placeholder-val="{{false}}">
+<div style="color: {{pick.limitFg}}; font-size: 13px">{{pick.limitNote}}</div>
+</sc-if>
+<sc-if value="{{pick.err}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="color: #FF9A8F">{{pick.err}}</div>
+</sc-if>
+<div role="group" aria-label="{{pick.title}}" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{pick.values}}" as="v" hint-placeholder-count="6">
+<button type="button" onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" style="min-height: 44px; padding: 0 14px; border: 1px solid {{v.edge}}; border-radius: 8px; background: {{v.bg}}; color: {{v.fg}}; font: inherit; font-size: 13px; cursor: pointer">{{v.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{pickChanged}}" hint-placeholder-val="{{false}}"><span role="status" style="color: #A9B2BF; font-size: 13px">{{sampleNote}}</span></sc-if>
+</section>
+</sc-if>
+</div>
+
+<section aria-label="Waiting on an operator" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<a href="ReviewQueue.dc.html" style="display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; text-decoration: none; color: #E6E9EE">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 500; color: {{accent}}">4</span>
+<span style="font-weight: 600; color: #FFFFFF">Drafts to review</span>
+<span style="color: #A9B2BF; font-size: 13px">Confirming freezes the text and its line numbers.</span>
+</a>
+<a href="ReviewQueue.dc.html" style="display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; text-decoration: none; color: #E6E9EE">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 500; color: {{accent}}">2</span>
+<span style="font-weight: 600; color: #FFFFFF">Figure selections</span>
+<span style="color: #A9B2BF; font-size: 13px">Pick which images are worth describing.</span>
+</a>
+<a href="ReviewQueue.dc.html" style="display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; text-decoration: none; color: #E6E9EE">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 500; color: {{accent}}">11</span>
+<span style="font-weight: 600; color: #FFFFFF">Unresolved mentions</span>
+<span style="color: #A9B2BF; font-size: 13px">Names that matched no alias exactly.</span>
+</a>
+<a href="ReviewQueue.dc.html" style="display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; text-decoration: none; color: #E6E9EE">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 500; color: #FF8A8A">1</span>
+<span style="font-weight: 600; color: #FFFFFF">Failed job</span>
+<span style="color: #A9B2BF; font-size: 13px">Extraction stopped; retry or inspect.</span>
+</a>
+</section>
+
+<section aria-label="Reports" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px">
+<h1 style="margin: 0; font-size: 14px; font-weight: 500; color: #A9B2BF; flex-grow: 1">Report inventory · newest first</h1>
+<div role="group" aria-label="State" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{states}}" as="c" hint-placeholder-count="4">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="min-height: 44px; padding: 0 14px; border: 1px solid {{c.border}}; border-radius: 22px; background: transparent; color: {{c.color}}; font: inherit; font-size: 13px; cursor: pointer">{{c.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px; overflow-x: auto">
+<table style="width: 100%; min-width: 760px; border-collapse: collapse; text-align: left">
+<thead>
+<tr style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF; text-transform: uppercase; letter-spacing: 0.06em">
+<th scope="col" style="padding: 12px 20px; font-weight: 500; border-bottom: 1px solid #262D38">Report</th>
+<th scope="col" style="padding: 12px 12px; font-weight: 500; border-bottom: 1px solid #262D38">Published</th>
+<th scope="col" style="padding: 12px 12px; font-weight: 500; border-bottom: 1px solid #262D38">Actors</th>
+<th scope="col" style="padding: 12px 12px; font-weight: 500; border-bottom: 1px solid #262D38; text-align: right">Quality</th>
+<th scope="col" style="padding: 12px 20px; font-weight: 500; border-bottom: 1px solid #262D38">State</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{reports}}" as="r" hint-placeholder-count="7">
+<tr>
+<td style="padding: 14px 20px; border-bottom: 1px solid #1E2530">
+<a href="ReportDetail.dc.html" style="font-weight: 500; text-decoration: none; color: #F2F4F7">{{r.title}}</a>
+<div style="color: #A9B2BF; font-size: 13px">{{r.publisher}}</div>
+</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #1E2530; font-family: 'JetBrains Mono', monospace; font-size: 13px; white-space: nowrap; color: #C9D1DB">{{r.date}}</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #1E2530">{{r.actors}}</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #1E2530; font-family: 'JetBrains Mono', monospace; font-size: 13px; text-align: right; color: #C9D1DB">{{r.quality}}</td>
+<td style="padding: 14px 20px; border-bottom: 1px solid #1E2530; white-space: nowrap">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; background: {{r.bg}}; color: {{r.fg}}">{{r.state}}</span>
+</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; color: #A9B2BF; font-size: 12.5px">Showing {{shown}} of {{of}} · ATT&amp;CK Enterprise 20.1 (current)</p>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"picker":{"editor":"select","default":"closed","options":["closed","platform","technique","published","actor","tool","publisher","tag","cluster","quality","verified"]},"atValueLimit":{"editor":"boolean","default":false},"notice":{"editor":"select","default":"none","options":["none","too many requests","service unavailable"]},"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+filterVals(accent, init, sampleNote) {
+const st = this.state || {};
+const f = Object.assign({ platforms: [], publisher: '', actors: [], tools: [], techniques: [], tags: [], cluster: '', quality: '', verified: '', from: '', to: '' }, init, st.f || {});
+const open = st.pick !== undefined ? st.pick : ((this.props.picker ?? 'closed') === 'closed' ? '' : this.props.picker);
+const set = (patch, extra) => this.setState(Object.assign({ f: Object.assign({}, f, patch), changed: true, ferr: '' }, extra || {}));
+const read = (e, id) => {
+let box = null;
+try { box = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('section') : null; } catch (x) { box = null; }
+let el = box ? box.querySelector('#' + id) : null;
+if (!el && typeof document !== 'undefined') el = document.getElementById(id);
+return el && el.value ? String(el.value).trim() : '';
+};
+const LISTS = {
+platforms: ['Entra ID', 'ESXi', 'Linux', 'macOS', 'network devices', 'Windows'],
+publisher: ['Sample Publisher One', 'Sample Publisher Two', 'Sample Publisher Three', 'Sample Publisher Four', 'Sample Publisher Five', 'Sample Publisher Six'],
+actors: ['APT29', 'Cluster Amber', 'FIN7', 'Lazarus Group', 'Scattered Spider', 'Volt Typhoon'],
+tools: ['BlackCat', 'certutil', 'Cobalt Strike', 'Evilginx', 'Mimikatz', 'QakBot', 'ScreenConnect', 'SUNBURST'],
+tags: ['priority', 'priority:high', 'sector', 'sector:finance', 'sector:telecom', 'status:reviewed'],
+cluster: ['Build pipeline intrusions', 'Mail tenant consent phishing', 'Hypervisor ransomware, autumn 2026'],
+quality: ['0', '0.30', '0.50', '0.70', '0.90'],
+verified: ['with', 'without']
+};
+const ALIAS = { APT29: ['Cozy Bear', 'Midnight Blizzard'], 'Lazarus Group': ['Hidden Cobra'], 'Scattered Spider': ['UNC3944', 'Roasted 0ktapus'], 'Volt Typhoon': ['Vanguard Panda', 'Insidious Taurus'], BlackCat: ['ALPHV'], QakBot: ['Qbot'], SUNBURST: ['Solorigate'], Evilginx: ['Evilginx2', 'Evilginx3'] };
+const VL = { with: 'With a verified behavior', without: 'Without a verified behavior' };
+const MAX = 20;
+const full = !!this.props.atValueLimit;
+const fq = st.fq || {};
+const q = (fq[open] || '').toLowerCase();
+const FULL = 'A filter takes at most ' + MAX + ' values. Remove one to add another.';
+const TL = [['T1055', 'Process Injection', '', ''], ['T1055.001', 'Dynamic-link Library Injection', 'Process Injection', ''], ['T1055.003', 'Thread Execution Hijacking', 'Process Injection', ''], ['T1055.012', 'Process Hollowing', 'Process Injection', ''], ['T1059', 'Command and Scripting Interpreter', '', ''], ['T1059.001', 'PowerShell', 'Command and Scripting Interpreter', ''], ['T1059.004', 'Unix Shell', 'Command and Scripting Interpreter', ''], ['T1072', 'Software Deployment Tools', '', 'deprecated'], ['T1078', 'Valid Accounts', '', 'revoked'], ['T1195', 'Supply Chain Compromise', '', ''], ['T1195.002', 'Compromise Software Supply Chain', 'Supply Chain Compromise', ''], ['T1566', 'Phishing', '', '']];
+const QL = { '0': '0 · every report', '0.30': '0.30 · the default' };
+const TAGL = { priority: 'priority · any value', sector: 'sector · any value' };
+const val = (label, on, pick) => ({ label, pressed: on ? 'true' : 'false', edge: on ? accent : '#3A4352', bg: on ? '#1E2530' : 'transparent', fg: on ? '#FFFFFF' : '#C9D1DB', pick });
+const atMax = (key) => full || f[key].length >= MAX;
+const hit = (key, v) => {
+if (!q) return '';
+if (key === 'tags') return v === q || v.indexOf(q + ':') === 0 ? v : null;
+if (v.toLowerCase().indexOf(q) >= 0) return '';
+const al = (ALIAS[v] || []).find((a) => a.toLowerCase().indexOf(q) >= 0);
+return al ? ' · alias ' + al : null;
+};
+const multi = (key, lab) => LISTS[key].map((v) => {
+const on = f[key].indexOf(v) >= 0;
+const h = hit(key, v);
+if (h === null && !on) return null;
+const b = val((lab && lab[v] ? lab[v] : v) + (h && key !== 'tags' ? h : ''), on, () => { if (!on && atMax(key)) { this.setState({ ferr: FULL }); return; } set({ [key]: on ? f[key].filter((x) => x !== v) : f[key].concat([v]) }); });
+if (!on && atMax(key)) b.fg = '#8892A0';
+return b;
+}).filter(Boolean);
+const lim = (key) => ({ limitNote: atMax(key) ? 'This filter has ' + MAX + ' values, the most it takes. Remove one to add another.' : 'Up to ' + MAX + ' values.', limitFg: atMax(key) ? '#F6BD6B' : '#A9B2BF' });
+const finder = (key, label) => ({ isFind: true, findLabel: label, q: fq[open] || '', count: q ? 'Found for "' + (fq[open] || '') + '"; what is chosen stays listed.' : 'The newest are listed. Find one that is not here by searching.',
+find: (e) => this.setState({ fq: Object.assign({}, fq, { [open]: read(e, 'fp-q') }), ferr: '' }),
+showAll: () => this.setState({ fq: Object.assign({}, fq, { [open]: '' }), ferr: '' }) });
+const single = (key, lab) => LISTS[key].map((v) => { const on = f[key] === v; return val(lab && lab[v] ? lab[v] : v, on, () => set({ [key]: on ? '' : v })); });
+const ALL = ' With several chosen, a report must have all of them.';
+const P = {
+platform: { title: 'Platform', note: 'The platforms named in the technical details of the reports that are searched, as the reports write them. A filter matches a whole value, ignoring case.' + ALL, values: multi('platforms'), clear: { platforms: [] }, ...lim('platforms') },
+publisher: { title: 'Publisher', note: 'The publishers of the reports that are searched. A filter matches the whole name, ignoring case. One publisher at a time.', values: single('publisher'), clear: { publisher: '' } },
+actor: { title: 'Actor', note: 'Actors from the entity list. A report matches when a name in it was linked to the actor, under any of its aliases.' + ALL, values: multi('actors'), clear: { actors: [] }, ...lim('actors'), ...finder('actors', 'Find an actor by name or alias') },
+tool: { title: 'Tool', note: 'Tools and malware from the entity list. A report matches when a name in it was linked to the entity, under any of its aliases.' + ALL, values: multi('tools'), clear: { tools: [] }, ...lim('tools'), ...finder('tools', 'Find a tool or malware by name or alias') },
+tag: { title: 'Tag', note: 'The tags in use on reports. A key by itself matches any value, and a report with the key and no value.' + ALL, values: multi('tags', TAGL), clear: { tags: [] }, ...lim('tags'), ...finder('tags', 'Show the tags of one key (the whole key)') },
+cluster: { title: 'Cluster', note: 'Reports in one cluster.', values: single('cluster'), clear: { cluster: '' } },
+quality: { title: 'Quality', note: 'The lowest quality score to return. With none chosen the service uses its default, 0.30, and says how many reports fell below it.', values: single('quality', QL), clear: { quality: '' } },
+verified: { title: 'Verified', note: 'A report with at least one behavior an operator has verified, or a report with none.', values: single('verified', VL), clear: { verified: '' } },
+published: { title: 'Published', note: 'By publish date, or by the date the report was added when it has no publish date. Either end can be left empty.', values: [], isDates: true, from: f.from, to: f.to, clear: { from: '', to: '' },
+apply: (e) => { const a = read(e, 'fp-from'); const b = read(e, 'fp-to'); if (a && b && b < a) { this.setState({ ferr: 'The end date is before the start date.' }); return; } set({ from: a, to: b }); } },
+technique: { title: 'Technique', note: 'Techniques of the current ATT&CK release, 20.1. A search matches a part of the ID or of the name, and lists a technique with its sub-techniques. A chosen technique includes its sub-techniques, so choosing both changes nothing.' + ALL, clear: { techniques: [] }, ...lim('techniques'), ...finder('techniques', 'Find a technique by ID or name'),
+count: q ? 'Found for "' + (fq[open] || '') + '", in the order of their IDs; what is chosen stays listed.' : 'Search to list techniques. What is chosen is shown.',
+values: TL.map((r) => {
+const on = f.techniques.indexOf(r[0]) >= 0;
+const found = q && (r[0].toLowerCase().indexOf(q) >= 0 || r[1].toLowerCase().indexOf(q) >= 0 || r[2].toLowerCase().indexOf(q) >= 0);
+if (!on && !found) return null;
+const b = val(r[0] + ' ' + r[1] + (r[2] ? ' · under ' + r[2] : '') + (r[3] ? ' · ' + r[3] + ' in 20.1' : ''), on, () => { if (!on && atMax('techniques')) { this.setState({ ferr: FULL }); return; } set({ techniques: on ? f.techniques.filter((x) => x !== r[0]) : f.techniques.concat([r[0]]) }); });
+if (!on && atMax('techniques')) b.fg = '#8892A0';
+return b;
+}).filter(Boolean) }
+};
+const cur = P[open];
+const and = (list) => list.join(' and ');
+const chip = (key, label, on) => ({ set: on, remove: () => set(P[key].clear, { pick: open === key ? '' : open }), removeAria: 'Remove the filter ' + label, label, pressed: on ? 'true' : 'false', edge: on ? accent : (open === key ? '#C9D1DB' : '#3A4352'), fg: on ? accent : (open === key ? '#FFFFFF' : '#A9B2BF'), bg: open === key ? '#1E2530' : 'transparent', open: () => this.setState({ pick: open === key ? '' : key, ferr: '' }) });
+const chips = [
+chip('platform', f.platforms.length ? 'Platform: ' + and(f.platforms) : 'Platform', f.platforms.length > 0),
+chip('technique', f.techniques.length === 1 ? 'Technique: ' + f.techniques[0] + ' and sub-techniques' : (f.techniques.length ? 'Technique: ' + and(f.techniques) + ', with sub-techniques' : 'Technique'), f.techniques.length > 0),
+chip('published', f.from && f.to ? 'Published: ' + f.from + ' to ' + f.to : (f.from ? 'Published: from ' + f.from : (f.to ? 'Published: until ' + f.to : 'Published')), !!(f.from || f.to)),
+chip('actor', f.actors.length ? 'Actor: ' + and(f.actors) : 'Actor', f.actors.length > 0),
+chip('tool', f.tools.length ? 'Tool: ' + and(f.tools) : 'Tool', f.tools.length > 0),
+chip('publisher', f.publisher ? 'Publisher: ' + f.publisher : 'Publisher', !!f.publisher),
+chip('tag', f.tags.length ? 'Tag: ' + and(f.tags) : 'Tag', f.tags.length > 0),
+chip('cluster', f.cluster ? 'Cluster: ' + f.cluster : 'Cluster', !!f.cluster),
+chip('quality', f.quality ? 'Quality ≥ ' + f.quality : 'Quality ≥', !!f.quality),
+chip('verified', f.verified ? 'Verified: ' + VL[f.verified].toLowerCase() : 'Verified', !!f.verified)
+];
+return {
+chips, pickOpen: !!cur, pickChanged: !!st.changed, sampleNote,
+closePick: () => this.setState({ pick: '', ferr: '' }),
+pick: cur ? { title: cur.title, note: cur.note, values: cur.values, isDates: !!cur.isDates, isIds: !!cur.isIds, isFind: !!cur.isFind, findLabel: cur.findLabel || '', q: cur.q || '', count: cur.count || '', find: cur.find || (() => {}), showAll: cur.showAll || (() => {}), limitNote: cur.limitNote || '', limitFg: cur.limitFg || '#A9B2BF', from: cur.from || '', to: cur.to || '', err: st.ferr || '', apply: cur.apply || (() => {}), clear: () => set(cur.clear) } : { title: '', note: '', values: [], isDates: false, isIds: false, isFind: false, findLabel: '', q: '', count: '', find: () => {}, showAll: () => {}, limitNote: '', limitFg: '#A9B2BF', from: '', to: '', err: '', apply: () => {}, clear: () => {} }
+};
+}
+renderVals() {
+const S = {
+ready: { state: 'ready', bg: '#12301F', fg: '#7FD6A8' },
+review: { state: 'awaiting review', bg: '#2A2213', fg: '#F6BD6B' },
+figures: { state: 'figure selection', bg: '#2A2213', fg: '#F6BD6B' },
+enriching: { state: 'enriching', bg: '#16263F', fg: '#8FC0FF' },
+ingesting: { state: 'ingesting', bg: '#1E2530', fg: '#C9D1DB' },
+failed: { state: 'failed', bg: '#3A1618', fg: '#FFA3A3' }
+};
+const rows = [
+['Loader chain abuses signed drivers to disable EDR', 'Sample Publisher One', '2026-11-06', 'FIN7', 'T1068 · T1562.001 · T1055.004', '—', 'review'],
+['Edge device persistence in telecom networks', 'Sample Publisher Two', '2026-11-04', 'Volt Typhoon', 'T1190 · T1505.003 · T1003.003', '0.82', 'ready'],
+['Help desk social engineering to cloud takeover', 'Sample Publisher Three', '2026-11-03', 'Scattered Spider', 'T1566.004 · T1621 · T1078.004', '0.74', 'ready'],
+['OAuth application abuse in mail tenants', 'Sample Publisher One', '2026-10-30', 'APT29', '—', '—', 'figures'],
+['Ransomware affiliate playbook: hypervisor targeting', 'Sample Publisher Four', '2026-10-28', 'Unresolved (2)', 'T1486 · T1021.004', '—', 'enriching'],
+['Living-off-the-land lateral movement survey', 'Sample Publisher Two', '2026-10-27', '—', '—', '—', 'failed'],
+['Supply chain implant in build pipelines', 'Sample Publisher Five', '2026-10-22', 'Lazarus Group', 'T1195.002 · T1059.006 · T1027', '0.91', 'ready']
+];
+const accent = this.props.accent ?? '#F2A33A';
+const inv = (this.state || {}).inv || 'all';
+const F = this.filterVals(accent, {}, 'Sample data: the list below does not change. Search opens the sample results.');
+const groups = { all: null, ready: ['ready'], waiting: ['review', 'figures'], running: ['enriching', 'ingesting'], failed: ['failed'] };
+const totals = { all: '212 reports', ready: '196 ready reports', waiting: '6 reports waiting on you', running: '9 reports in progress', failed: '1 failed report' };
+const shownRows = rows.filter((r) => !groups[inv] || groups[inv].indexOf(r[6]) >= 0);
+const notice = this.props.notice ?? 'none';
+const sc = (id, label) => ({ label, pressed: inv === id ? 'true' : 'false', border: inv === id ? accent : '#3A4352', color: inv === id ? accent : '#A9B2BF', pick: () => this.setState({ inv: id }) });
+return {
+accent,
+...F,
+states: [sc('all', 'All'), sc('ready', 'Ready'), sc('waiting', 'Waiting on you'), sc('running', 'In progress'), sc('failed', 'Failed')],
+shown: shownRows.length, of: totals[inv],
+hasNotice: notice !== 'none',
+noticeHead: notice === 'too many requests' ? 'Too many requests.' : 'The service is not available.',
+noticeText: notice === 'too many requests' ? 'This key has reached its request limit. The page tries again in 20 seconds; what you see may be out of date.' : 'The page could not reach the database. Nothing was changed. What you see was loaded earlier.',
+noticeAction: 'Try again now',
+reports: shownRows.map((r) => Object.assign({ title: r[0], publisher: r[1], date: r[2], actors: r[3], techniques: r[4], quality: r[5] }, S[r[6]]))
+};
+}
+}
+</script>
+</body>
+</html>

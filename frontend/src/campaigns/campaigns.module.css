@@ -1,0 +1,171 @@
+/* Campaigns, as the Campaigns artboard draws it. */
+
+/* The heading with its sentence, and "New campaign" at the right. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-12);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-h1);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.lead {
+  margin: var(--space-2) 0 0;
+  max-width: 72ch;
+  color: var(--text-muted);
+}
+
+button.new {
+  padding: 0 18px;
+}
+
+/* The status filter. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.filter {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.filter[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--chip);
+  color: var(--text-strong);
+}
+
+.filterCount {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+/* The table in its panel. */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table thead tr {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-chip);
+  color: var(--text-muted);
+}
+
+.table th {
+  padding: var(--space-6) var(--space-8);
+  font-weight: var(--weight-medium);
+  border-bottom: 1px solid var(--line);
+}
+
+.table th:first-child {
+  padding: var(--space-6) var(--space-9);
+}
+
+.table th:last-child {
+  padding: var(--space-6) var(--space-9) var(--space-6) var(--space-8);
+}
+
+.table td {
+  padding: 18px var(--space-8);
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+}
+
+.table .right {
+  text-align: right;
+}
+
+.table td.campaign {
+  padding: var(--space-3) var(--space-9);
+}
+
+.name {
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+  text-decoration: none;
+}
+
+.name:hover {
+  color: var(--text-value);
+}
+
+.objective {
+  margin: calc(-1 * var(--space-3)) 0 var(--space-4);
+  max-width: 56ch;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.table td.period {
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.table td.status {
+  padding: var(--space-8) var(--space-8);
+}
+
+.table td.number {
+  text-align: right;
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+.table td.briefs {
+  padding: 18px var(--space-9) 18px var(--space-8);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.table td.none {
+  color: var(--text-muted);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-10) var(--space-9);
+  color: var(--text-muted);
+}
+
+.note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}

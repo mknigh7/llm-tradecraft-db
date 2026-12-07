@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clusters</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 1160px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Clusters</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px">
+<div style="flex: 1 1 480px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">Clusters</h1>
+<p style="margin: 4px 0 0; max-width: 76ch; color: #A9B2BF">Groups of reports that describe the same activity, kept by hand. A report belongs to one cluster at most. Nothing is grouped automatically, and nothing is merged.</p>
+</div>
+<button type="button" onClick="{{toggleNew}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">New cluster</button>
+</div>
+
+<sc-if value="{{newOpen}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; padding: 16px 20px; background: #161B22; border: 1px solid #3A4352; border-radius: 8px">
+<label for="cl-new" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D1DB">Name of the new cluster
+<input id="cl-new" type="text" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid {{newBorder}}; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit">
+</label>
+<button type="button" onClick="{{create}}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Create cluster</button>
+<button type="button" onClick="{{toggleNew}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Cancel</button>
+<sc-if value="{{newErr}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="flex: 1 1 100%; order: 1; color: #FF9A8F">{{newErr}}</div>
+</sc-if>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<nav aria-label="Clusters" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<sc-for list="{{clusters}}" as="c" hint-placeholder-count="4">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="min-height: 56px; padding: 10px 16px; border: 0; border-left: 3px solid {{c.edge}}; border-bottom: 1px solid #1E2530; background: {{c.bg}}; color: #F2F4F7; font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 500">{{c.name}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{c.count}}</span>
+</button>
+</sc-for>
+<span style="padding: 10px 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{listNote}}</span>
+</nav>
+
+<section aria-label="{{sel.name}}" style="flex: 3 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<div style="padding: 20px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+<h2 style="margin: 0; flex: 1 1 320px; font-size: 20px; font-weight: 600; color: #FFFFFF">{{sel.name}}</h2>
+<button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Rename</button>
+</div>
+<label for="cl-notes" style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D1DB">Notes, including where the reports disagree
+<textarea id="cl-notes" rows="4" style="box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #F2F4F7; font: inherit; line-height: 1.5; resize: vertical">{{sel.notes}}</textarea>
+</label>
+<button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer; align-self: flex-start">Save notes</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Reports in this cluster · {{sel.n}}</h3>
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<sc-for list="{{members}}" as="m" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 16px; border-bottom: 1px solid #1E2530">
+<span style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column"><a href="ReportDetail.dc.html" style="font-weight: 500; text-decoration: none; color: #F2F4F7">{{m.title}}</a><span style="font-size: 13px; color: #A9B2BF">{{m.meta}}</span></span>
+<button type="button" onClick="{{m.remove}}" aria-label="{{m.aria}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Remove</button>
+</div>
+</sc-for>
+<sc-if value="{{noMembers}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 14px 16px; color: #A9B2BF">No reports yet. Find one below to add it.</p>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px">
+<label for="cl-find" style="font-size: 13px; color: #C9D1DB">Add a report, found by title</label>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<input id="cl-find" type="search" placeholder="pipeline" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; flex: 1 1 240px; width: auto">
+<button type="button" onClick="{{find}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Find</button>
+</div>
+<sc-for list="{{found}}" as="f" hint-placeholder-count="2">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 0; border-top: 1px solid #1E2530">
+<span style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column"><span style="color: #F2F4F7">{{f.title}}</span><span style="font-size: 13px; color: {{f.fg}}">{{f.meta}}</span></span>
+<button type="button" onClick="{{f.add}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">{{f.label}}</button>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px">
+<h3 style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Evidence side by side</h3>
+<span style="font-size: 13px; color: #A9B2BF">{{mergedNote}}</span>
+</div>
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<sc-for list="{{merged}}" as="b" hint-placeholder-count="3">
+<a href="ReportDetail.dc.html" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-bottom: 1px solid #1E2530; color: #F2F4F7; text-decoration: none">
+<span>{{b.statement}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{b.source}}</span>
+</a>
+</sc-for>
+<sc-if value="{{mergedMore}}" hint-placeholder-val="{{true}}">
+<button type="button" style="min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: {{accent}}; font: inherit; font-weight: 600; text-align: left; cursor: pointer">{{mergedMore}}</button>
+</sc-if>
+</div>
+</div>
+
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const R = {
+r184: ['Supply chain implant in build pipelines', 'Sample Publisher Five · 2026-10-22'],
+r171: ['Build pipeline compromise (mirror copy)', 'Sample Publisher Six · 2026-10-24'],
+r160: ['Signed update abused after maintainer account takeover', 'Sample Publisher Two · 2026-10-18'],
+r140: ['OAuth application abuse in mail tenants', 'Sample Publisher One · 2026-10-30'],
+r133: ['Phishing kit targets identity provider sign-in pages', 'Sample Publisher Five · 2026-10-12'],
+r120: ['Dependency confusion in internal package feeds', 'Sample Publisher Three · 2026-09-29'],
+r118: ['CI runner tokens harvested from pipeline logs', 'Sample Publisher Four · 2026-09-21']
+};
+const base = [
+{ id: 'k1', name: 'Build pipeline intrusions', notes: 'Publisher Five and Publisher Two describe the same intrusion. They disagree on initial access: a reused password (Five) against a stolen session token (Two). Publisher Six is a mirror of Five with the same content.', members: ['r184', 'r171', 'r160'] },
+{ id: 'k2', name: 'Mail tenant consent phishing', notes: 'Same lure pages and application name in both reports.', members: ['r140', 'r133'] },
+{ id: 'k3', name: 'Hypervisor ransomware, autumn 2026', notes: '', members: [] }
+].concat(st.added || []);
+const mem = st.mem || {};
+const clusters0 = base.map((c) => Object.assign({}, c, { members: mem[c.id] || c.members }));
+const selId = st.sel || 'k1';
+const cur = clusters0.find((c) => c.id === selId) || clusters0[0];
+const owner = (rid) => clusters0.find((c) => c.members.indexOf(rid) >= 0);
+const setMem = (cid, list, extra) => Object.assign({}, mem, extra || {}, { [cid]: list });
+const members = cur.members.map((rid) => ({ title: R[rid][0], meta: R[rid][1], aria: 'Remove ' + R[rid][0] + ' from the cluster', remove: () => this.setState({ mem: setMem(cur.id, cur.members.filter((x) => x !== rid)) }) }));
+const found = st.finding ? ['r120', 'r118', 'r140'].filter((rid) => cur.members.indexOf(rid) < 0).map((rid) => {
+const o = owner(rid);
+return {
+title: R[rid][0],
+meta: o ? R[rid][1] + ' · now in "' + o.name + '"; adding it here moves it' : R[rid][1] + ' · in no cluster',
+fg: o ? '#F6BD6B' : '#A9B2BF',
+label: o ? 'Move here' : 'Add',
+add: () => this.setState({ mem: setMem(cur.id, cur.members.concat([rid]), o ? { [o.id]: o.members.filter((x) => x !== rid) } : {}) })
+};
+}) : [];
+const n = cur.members.length;
+return {
+accent,
+clusters: clusters0.map((c) => ({ name: c.name, count: c.members.length === 1 ? '1 report' : c.members.length + ' reports', pressed: c.id === cur.id ? 'true' : 'false', edge: c.id === cur.id ? accent : 'transparent', bg: c.id === cur.id ? '#1B212B' : 'transparent', pick: () => this.setState({ sel: c.id, finding: false }) })),
+listNote: clusters0.length + ' clusters',
+sel: { name: cur.name, notes: cur.notes, n },
+members, noMembers: n === 0,
+found, find: () => this.setState({ finding: true }),
+newOpen: !!st.newOpen,
+toggleNew: () => this.setState({ newOpen: !st.newOpen, newErr: '' }),
+newErr: st.newErr || '', newBorder: st.newErr ? '#FF9A8F' : '#3A4352',
+create: (e) => {
+let el = null;
+try { const box = e && e.currentTarget && e.currentTarget.parentNode; el = box && box.querySelector ? box.querySelector('#cl-new') : null; } catch (x) { el = null; }
+if (!el && typeof document !== 'undefined') el = document.getElementById('cl-new');
+const name = el && el.value ? String(el.value).trim() : '';
+if (!name) { this.setState({ newErr: 'Give the cluster a name.' }); return; }
+if (clusters0.some((c) => c.name.toLowerCase() === name.toLowerCase())) { this.setState({ newErr: 'Another cluster has that name.' }); return; }
+const id = 'n' + ((st.added || []).length + 1);
+this.setState({ added: (st.added || []).concat([{ id, name, notes: '', members: [] }]), sel: id, newOpen: false, newErr: '', finding: false });
+},
+mergedNote: n ? 'The active behaviors and technical details of the ' + (n === 1 ? 'one report' : n + ' reports') + ', each with the report it is from. Nothing is merged or stored.' : 'Empty until the cluster has a report.',
+merged: n ? cur.members.slice(0, 3).map((rid, i) => ({ statement: ['A maintainer account for a build dependency is taken over and a new package version is published from it.', 'The build agent installs the modified dependency and runs its setup script with the pipeline credentials.', 'Signing credentials on the build host are used to sign the modified release.'][i], source: R[rid][0] + ' · behavior · cited lines' })) : [],
+mergedMore: n ? 'Show all ' + (n * 19) + ' behaviors and ' + (n * 8) + ' technical details' : ''
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[project]
+name = "llm-tradecraft-cli"
+version = "0.1.0"
+description = "Command-line client for the llm-tradecraft-db API"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+ltdb = "llm_tradecraft_cli.main:run"
+
+[build-system]
+requires = ["uv_build>=0.9.26,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+# Runs on workstations with an older Python than the server's.
+target-version = "py311"

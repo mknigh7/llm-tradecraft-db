@@ -1,0 +1,219 @@
+/* The search filter chips and their pickers, as the SearchLedger and
+   SearchResults artboards draw them. */
+
+/* The row of chips. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+/* A chip: its name or its value, and "✕" once it is set. */
+.chip {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.chipOpen {
+  border-color: var(--text-secondary);
+  background: var(--chip);
+  color: var(--text-strong);
+}
+
+.chipSet {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.chipMain {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--size-m);
+  cursor: pointer;
+}
+
+.chipRemove {
+  min-height: var(--control);
+  min-width: var(--control);
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--accent);
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--size-m);
+  cursor: pointer;
+}
+
+/* The picker that is open, under the chips. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-8) var(--space-9);
+  background: var(--panel);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+}
+
+/* The panel takes the focus when it opens, so that it is announced and
+   Escape closes it; it shows no ring of its own for that. */
+.panel:focus {
+  outline: none;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.title {
+  margin: 0;
+  flex: 1 1 320px;
+  font-size: var(--size-body);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.clear {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.close {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.note {
+  margin: 0;
+  max-width: 88ch;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+/* The date fields with "Apply", and a find field with its line. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4) var(--space-6);
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+}
+
+.dateInput {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font: inherit;
+  color-scheme: dark;
+}
+
+.apply {
+  min-height: var(--control);
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.find {
+  flex: 0 1 320px;
+}
+
+.count {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.limit {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.limitFull {
+  color: var(--amber);
+}
+
+.refusal {
+  color: var(--red);
+}
+
+/* The values of a filter: one button each, pressed when chosen. */
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.value {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--size-m);
+  cursor: pointer;
+}
+
+.valueOn {
+  border-color: var(--accent);
+  background: var(--chip);
+  color: var(--text-strong);
+}
+
+/* A value that cannot be added: the filter holds all it takes. */
+.valueOver {
+  color: var(--text-placeholder);
+}
+
+/* What a list says in place of its values: that it is being read. */
+.wait {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}

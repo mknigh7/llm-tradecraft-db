@@ -1,0 +1,48 @@
+# Dependabot version updates, weekly. Minor and patch updates come as one
+# grouped pull request for each package manager; a new major version comes
+# as a pull request of its own. Security updates are separate, switched on
+# in the repository's settings, and are not held back by the waiting time
+# below.
+#
+# Container images are left out on purpose: they are named by a moving
+# tag of one major version (PostgreSQL 17, Node 24, Caddy 2), and a new
+# major version of PostgreSQL needs its data moved by hand.
+version: 2
+updates:
+  # Python: the service and the command-line client, one lock file.
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # The frontend.
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      frontend:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # A new Playwright brings new browsers, which draw the baseline
+      # pictures differently. It is updated on purpose, with the
+      # baselines written again (frontend/README.md).
+      - dependency-name: "@playwright/test"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      # The types follow the major version of Node that the proxy's image
+      # builds with (deploy/proxy.Dockerfile).
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major

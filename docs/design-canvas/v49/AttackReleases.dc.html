@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ATT&amp;CK releases</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 1100px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+
+<section aria-label="ATT&amp;CK releases" style="margin-top: -12px; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px">
+<div style="flex: 1 1 420px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">ATT&amp;CK releases</h1>
+<p style="margin: 4px 0 0; max-width: 76ch; color: #A9B2BF">The Enterprise ATT&amp;CK releases stored here. Techniques are kept per release, and every mapping records the release it was made against. Times are UTC.</p>
+</div>
+<button type="button" onClick="{{openImport}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Import a release</button>
+</section>
+
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding: 12px 16px; border: 1px solid #1F5237; border-radius: 8px; background: #12301F; color: #7FD6A8">{{done}}</div>
+</sc-if>
+
+<sc-for list="{{queued}}" as="q" hint-placeholder-count="0">
+<div role="status" style="padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; border: 1px solid #262D38; border-radius: 8px; background: #16263F; color: #C9D1DB">
+<span style="flex: 1 1 420px">Import of ATT&amp;CK <span style="font-family: 'JetBrains Mono', monospace; color: #FFFFFF">{{q.version}}</span> is queued as job #{{q.job}}. {{q.after}}</span>
+<a href="Jobs.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #8FC0FF">Open the job</a>
+</div>
+</sc-for>
+
+<section aria-labelledby="ar-cur" style="padding: 20px 24px; background: #161B22; border: 1px solid #262D38; border-left: 3px solid {{accent}}; border-radius: 8px; display: flex; flex-direction: column; gap: 6px">
+<h2 id="ar-cur" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">Current release</h2>
+<sc-if value="{{hasCurrent}}" hint-placeholder-val="{{true}}">
+<p style="margin: 0; font-size: 20px; font-weight: 600; color: #FFFFFF">ATT&amp;CK <span style="font-family: 'JetBrains Mono', monospace">{{current}}</span></p>
+<p style="margin: 0; max-width: 84ch; color: #C9D1DB">New technique mappings are made against this release, and technique filters in search are read against it. Mappings already made keep the release they were made with until they are remapped or mapping is run again.</p>
+</sc-if>
+<sc-if value="{{noCurrent}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 20px; font-weight: 600; color: #FFFFFF">None yet</p>
+<p style="margin: 0; max-width: 84ch; color: #C9D1DB">Technique mapping has no release to map against until one is imported. The first release imported becomes the current one.</p>
+</sc-if>
+</section>
+
+<sc-if value="{{hasCurrent}}" hint-placeholder-val="{{true}}">
+<section aria-labelledby="ar-remap" style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="ar-remap" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">Mappings on other releases</h2>
+<div style="padding: 16px 24px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{remapQueued}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; border: 1px solid #262D38; border-radius: 8px; background: #16263F; color: #C9D1DB">
+<span style="flex: 1 1 420px">{{remapQueued}}</span>
+<sc-if value="{{canRemapAgain}}" hint-placeholder-val="{{false}}">
+<button type="button" onClick="{{remapAgain}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #8FC0FF; border-radius: 8px; background: transparent; color: #8FC0FF; font: inherit; font-weight: 600; cursor: pointer">Queue the remap again</button>
+</sc-if>
+<sc-if value="{{againNote}}" hint-placeholder-val="{{false}}">
+<span style="min-height: 44px; display: flex; align-items: center; color: #C9D1DB">{{againNote}}</span>
+</sc-if>
+<a href="Jobs.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #8FC0FF">Open Jobs</a>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div style="flex: 1 1 520px; display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; color: #F2F4F7; font-weight: 500">{{behindHead}}</p>
+<p style="margin: 0; max-width: 92ch; color: #A9B2BF; font-size: 13px">{{behindText}}</p>
+</div>
+<sc-if value="{{canRemap}}" hint-placeholder-val="{{false}}">
+<button type="button" onClick="{{openRemap}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Remap to {{current}}</button>
+</sc-if>
+</div>
+
+<sc-if value="{{showResult}}" hint-placeholder-val="{{false}}">
+<div style="padding-top: 14px; border-top: 1px solid #262D38; display: flex; flex-direction: column; gap: 12px">
+<h3 style="margin: 6px 0 0; font-size: 14px; font-weight: 600; color: #F2F4F7">Reports with mappings to check · 9</h3>
+<p style="margin: -8px 0 0; max-width: 92ch; color: #A9B2BF; font-size: 13px">The remap could not carry these mappings over cleanly, so it marked them. A report leaves this list when its marked mappings are marked as checked on the report page, or when technique mapping is re-run on it.</p>
+<div style="border: 1px solid #262D38; border-radius: 8px; overflow: hidden">
+<sc-for list="{{toCheck}}" as="c" hint-placeholder-count="4">
+<div style="padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; border-bottom: 1px solid #1E2530; background: #0E1116">
+<span style="flex: 1 1 360px; min-width: 0"><a href="ReportDetail.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-weight: 500">{{c.title}}</a><span style="display: block; margin-top: -8px; font-size: 13px; color: #A9B2BF">{{c.meta}}</span></span>
+<span style="flex: 0 1 300px; display: flex; flex-wrap: wrap; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+<sc-for list="{{c.techs}}" as="t" hint-placeholder-count="1">
+<span style="padding: 3px 8px; border-radius: 4px; background: #2A2213; color: #F6BD6B">{{t.id}}</span>
+</sc-for>
+</span>
+<span style="flex: 0 0 90px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F6BD6B">{{c.count}}</span>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #A9B2BF">Showing 4 of 9 reports</p>
+</div>
+</sc-if>
+
+</div>
+</section>
+</sc-if>
+
+<section aria-labelledby="ar-list" style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="ar-list" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">{{listLabel}}</h2>
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px; overflow: hidden">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<article aria-label="ATT&amp;CK {{r.version}}" style="padding: 16px 24px 16px 21px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; border-bottom: 1px solid #1E2530; border-left: 3px solid {{r.edge}}; background: {{r.bg}}">
+<div style="flex: 0 0 150px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px">
+<h3 style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 500; color: #FFFFFF">{{r.version}}</h3>
+<sc-if value="{{r.isCurrent}}" hint-placeholder-val="{{false}}">
+<span style="padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #2A2213; color: #F6BD6B">current</span>
+</sc-if>
+</div>
+<dl style="flex: 1 1 560px; min-width: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 24px">
+<div style="flex: 0 0 104px"><dt style="font-size: 12px; color: #A9B2BF">Released</dt><dd style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #E6E9EE">{{r.released}}</dd></div>
+<div style="flex: 0 0 88px"><dt style="font-size: 12px; color: #A9B2BF">Techniques</dt><dd style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #E6E9EE">{{r.techniques}}</dd></div>
+<div style="flex: 0 0 112px"><dt style="font-size: 12px; color: #A9B2BF">Reports mapped</dt><dd style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #E6E9EE">{{r.reports}}</dd></div>
+<div style="flex: 0 0 140px"><dt style="font-size: 12px; color: #A9B2BF">Imported</dt><dd style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #E6E9EE">{{r.imported}}</dd></div>
+<div style="flex: 0 0 110px"><dt style="font-size: 12px; color: #A9B2BF">Import job</dt><dd style="margin: 0; color: #E6E9EE">
+<sc-if value="{{r.job}}" hint-placeholder-val="{{true}}"><a href="Jobs.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; font-family: 'JetBrains Mono', monospace; font-size: 13px">#{{r.job}}</a></sc-if>
+<sc-if value="{{r.noJob}}" hint-placeholder-val="{{false}}"><span style="color: #C9D1DB">none, admin command</span></sc-if>
+</dd></div>
+<div style="flex: 0 0 150px"><dt style="font-size: 12px; color: #A9B2BF">Import warnings</dt><dd style="margin: 0; color: #E6E9EE">
+<sc-if value="{{r.warn}}" hint-placeholder-val="{{false}}"><a href="Jobs.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; color: #F6BD6B; font-size: 13px">{{r.warn}}</a></sc-if>
+<sc-if value="{{r.noWarn}}" hint-placeholder-val="{{true}}"><span style="color: #C9D1DB; font-size: 13px">{{r.noWarn}}</span></sc-if>
+</dd></div>
+<div style="flex: 1 1 130px"><dt style="font-size: 12px; color: #A9B2BF">Detection text and data sources</dt><dd style="margin: 0; color: {{r.detFg}}">{{r.det}}</dd></div>
+</dl>
+<div style="flex: 0 0 150px; display: flex; justify-content: flex-end">
+<sc-if value="{{r.canMake}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{r.ask}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Make current</button>
+</sc-if>
+<sc-if value="{{r.isCurrent}}" hint-placeholder-val="{{false}}">
+<span style="color: #A9B2BF; font-size: 13px">In use for new mappings</span>
+</sc-if>
+</div>
+</article>
+</sc-for>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{false}}">
+<div style="padding: 32px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
+<p style="margin: 0; color: #C9D1DB">No ATT&amp;CK release is imported.</p>
+<button type="button" onClick="{{openImport}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Import a release</button>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{anyNoDet}}" hint-placeholder-val="{{true}}">
+<p style="margin: 0; max-width: 100ch; color: #A9B2BF; font-size: 13px">Not loaded: from ATT&amp;CK 18 on, detection text and data sources are separate detection strategy objects, which are not imported. Technique lookups against those releases return neither.</p>
+</sc-if>
+</section>
+
+<section aria-labelledby="ar-how" style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="ar-how" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">What an import does</h2>
+<ul style="margin: 0; padding: 0 0 0 20px; max-width: 100ch; color: #C9D1DB; display: flex; flex-direction: column; gap: 4px">
+<li>A release is imported once. Its techniques are not changed afterwards.</li>
+<li>Actors, tools and malware on the Entities page are seeded from the newest release imported. An older release imported later adds techniques only.</li>
+<li>Only Enterprise ATT&amp;CK is accepted. ICS and Mobile are refused.</li>
+<li>Importing from a local file is done with the admin command, <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">llm-tradecraft-admin attack import --file</span>.</li>
+</ul>
+</section>
+
+</main>
+
+<sc-if value="{{dlgCurrent}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(5,7,10,0.72)">
+<div role="dialog" aria-modal="true" aria-labelledby="ar-dc" style="width: 100%; max-width: 520px; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 12px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="ar-dc" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Make ATT&amp;CK {{target}} the current release?</h2>
+<p style="margin: 0; color: #C9D1DB">New technique mappings will be made against {{target}}, and technique filters in search will be read against it. {{replaces}}</p>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">Mappings already made are not changed by this. Afterwards you can remap them to {{target}} from this page, or re-run technique mapping on a single report. You can switch back at any time.</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px">
+<button type="button" onClick="{{closeDlg}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Keep {{current}}</button>
+<button type="button" onClick="{{doCurrent}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Make {{target}} current</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{dlgImport}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(5,7,10,0.72)">
+<div role="dialog" aria-modal="true" aria-labelledby="ar-di" style="width: 100%; max-width: 520px; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 12px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="ar-di" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Import an ATT&amp;CK release</h2>
+<p style="margin: 0; color: #C9D1DB">Queues a job that downloads one Enterprise ATT&amp;CK release and stores its techniques. The release appears in the list when the job succeeds.</p>
+<label for="ar-ver" style="font-weight: 500; color: #F2F4F7">Version number</label>
+<input id="ar-ver" type="text" inputmode="decimal" placeholder="for example 20.1" style="margin-top: -6px; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid {{verBorder}}; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-family: 'JetBrains Mono', monospace">
+<sc-if value="{{verErr}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="color: #FF9A8F">{{verErr}}</div>
+</sc-if>
+<label style="min-height: 44px; display: flex; align-items: center; gap: 10px; color: #E6E9EE; cursor: pointer">
+<input id="ar-cur-box" type="checkbox" style="width: 18px; height: 18px; margin: 0; accent-color: {{accent}}">
+Make it the current release when the import finishes
+</label>
+<p style="margin: -6px 0 0; color: #A9B2BF; font-size: 13px">{{curHint}}</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px">
+<button type="button" onClick="{{closeDlg}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Close</button>
+<button type="button" onClick="{{doImport}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Queue import</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{dlgRemap}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(5,7,10,0.72)">
+<div role="dialog" aria-modal="true" aria-labelledby="ar-dr" style="width: 100%; max-width: 580px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 12px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="ar-dr" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Remap {{behindN}} reports to ATT&amp;CK {{current}}?</h2>
+<p style="margin: 0; color: #C9D1DB">Carries the mappings made against {{behindRel}} over to {{current}}, following the changes ATT&amp;CK itself records between releases. No model is used.</p>
+<ul style="margin: 0; padding: 0 0 0 20px; color: #C9D1DB; display: flex; flex-direction: column; gap: 4px">
+<li>A technique that is in use in {{current}} is carried over as it is.</li>
+<li>A revoked technique is replaced by the technique ATT&amp;CK names as its replacement.</li>
+<li>A deprecated technique, or a revoked one with no usable replacement, is carried over under its own ID and marked for a check.</li>
+<li>A technique that is not in {{current}} at all keeps its {{behindRel}} mapping, marked for a check.</li>
+<li>Two mappings of one behavior that end at the same technique become one, marked for a check.</li>
+<li>The replaced mappings are kept for the record. Behaviors, verified marks and campaign links are not touched.</li>
+<li>One job is queued for each report. A report that has a queued or running job is left out; queue the remap again later to pick it up. Reports already remapped are not queued twice.</li>
+</ul>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">To have the model map a report against {{current}} from scratch instead, re-run technique mapping on that report's page.</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px">
+<button type="button" onClick="{{closeDlg}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Not now</button>
+<button type="button" onClick="{{doRemap}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Queue remap</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"openOnLoad":{"editor":"select","default":"none","options":["none","import","make current","remap"]},"mappingsState":{"editor":"select","default":"all on 18.1","options":["all on 18.1","18.1 is behind 20.1","remapped to 20.1"]},"noReleases":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const empty = !!this.props.noReleases;
+
+const base = empty ? [] : [
+{ version: '20.1', released: '2026-11-04', techniques: 898, imported: '2026-11-10 16:42', job: 402, warn: 4 },
+{ version: '19.1', released: '2026-05-06', techniques: 890, imported: '2026-11-10 17:05', job: 403, warn: 1, warnNote: 'entities not seeded' },
+{ version: '18.1', released: '2025-11-18', techniques: 882, imported: '2026-11-09 11:05', job: 0 },
+{ version: '16.1', released: '2024-11-12', techniques: 844, imported: '2026-11-09 10:58', job: 0 }
+];
+const mode = this.props.mappingsState ?? 'all on 18.1';
+const current = empty ? '' : (st.current || (mode === 'all on 18.1' ? '18.1' : '20.1'));
+const onRel = mode === 'remapped to 20.1' ? '20.1' : '18.1';
+const num = (v) => { const a = String(v).split('.'); return Number(a[0]) * 10000 + Number(a[1] || 0); };
+const behind = !empty && !!current && onRel !== current;
+const forward = behind && num(current) > num(onRel);
+const remapJobs = st.remapFor === current ? 211 : 0;
+const remapBusy = remapJobs ? 3 : 0;
+const queued = st.queued || [];
+const open = this.props.openOnLoad ?? 'none';
+const dlg = st.dlg !== undefined ? st.dlg : (open === 'import' ? 'import' : (open === 'make current' && !empty ? 'current' : (open === 'remap' ? 'remap' : '')));
+const target = st.target || (base.find((r) => r.version !== current) || {}).version || '';
+
+const doCurrent = () => {
+if (!target) return;
+this.setState({ current: target, dlg: '', done: 'ATT&CK ' + target + ' is now the current release.' });
+};
+const doImport = (e) => {
+let box = null; let el = null; let on = false;
+try { box = e.currentTarget.closest('[role=dialog]'); el = box.querySelector('input[type=text]'); on = !!box.querySelector('input[type=checkbox]').checked; } catch (x) { el = null; }
+if (!el && typeof document !== 'undefined') {
+el = document.getElementById('ar-ver');
+const c = document.getElementById('ar-cur-box');
+on = !!(c && c.checked);
+}
+const v = el && el.value ? String(el.value).trim() : '';
+if (!v) { this.setState({ dlg: 'import', verErr: 'Enter a version number.' }); return; }
+if (!/^[0-9]{1,4}\.[0-9]{1,4}$/.test(v)) { this.setState({ dlg: 'import', verErr: 'Use a release number with both parts, such as 20.1.' }); return; }
+if (base.some((r) => r.version === v)) { this.setState({ dlg: 'import', verErr: 'That ATT&CK release is already imported.' }); return; }
+if (queued.some((q) => q.version === v)) { this.setState({ dlg: 'import', verErr: 'An import of that ATT&CK release is already queued.' }); return; }
+const willBeCurrent = on || (!current && !queued.some((q) => q.makeCurrent));
+this.setState({ queued: [...queued, { version: v, job: 432 + queued.length, makeCurrent: willBeCurrent }], dlg: '', verErr: '', done: '' });
+};
+
+return {
+accent,
+current,
+hasCurrent: !!current,
+noCurrent: !current,
+done: st.done || '',
+queued: queued.map((q) => ({
+version: q.version, job: q.job,
+after: q.makeCurrent ? 'It appears below, as the current release, when the job succeeds.' : 'It appears below when the job succeeds.'
+})),
+listLabel: base.length ? 'Imported releases · ' + base.length : 'Imported releases',
+rows: base.map((r) => {
+const isCur = r.version === current;
+const noDet = parseInt(r.version, 10) >= 18;
+return {
+version: r.version, released: r.released || 'unknown', techniques: r.techniques, imported: r.imported,
+reports: r.version === onRel ? '214' : '0',
+job: r.job || '', noJob: !r.job,
+warn: r.job && r.warn ? r.warn + (r.warn === 1 ? ' warning' : ' warnings') + (r.warnNote ? ' · ' + r.warnNote : '') : '',
+noWarn: !r.job ? 'not kept: no import job' : (r.warn ? '' : 'none'),
+det: noDet ? 'Not loaded' : 'Loaded', detFg: noDet ? '#F6BD6B' : '#E6E9EE',
+isCurrent: isCur, canMake: !isCur,
+edge: isCur ? accent : 'transparent', bg: isCur ? '#1B212B' : 'transparent',
+ask: () => this.setState({ dlg: 'current', target: r.version, done: '' })
+};
+}),
+noRows: base.length === 0,
+anyNoDet: base.some((r) => parseInt(r.version, 10) >= 18),
+target,
+replaces: current ? 'ATT&CK ' + current + ' stays imported.' : '',
+openImport: () => this.setState({ dlg: 'import', verErr: '', done: '' }),
+closeDlg: () => this.setState({ dlg: '', verErr: '' }),
+doCurrent, doImport,
+dlgCurrent: dlg === 'current' && !!target && target !== current,
+dlgImport: dlg === 'import',
+dlgRemap: dlg === 'remap' && forward && !remapJobs,
+openRemap: () => this.setState({ dlg: 'remap', done: '' }),
+doRemap: () => this.setState({ dlg: '', remapFor: current }),
+canRemap: forward && !remapJobs,
+canRemapAgain: forward && !!remapJobs && !st.again,
+remapAgain: () => this.setState({ again: true }),
+againNote: st.again ? 'Asked again: no new jobs. The ' + remapBusy + ' reports are still busy.' : '',
+behindN: 214,
+behindRel: onRel,
+remapQueued: remapJobs ? 'Remap to ATT&CK ' + current + ' is queued: one remap job for each of ' + remapJobs + ' reports. Each report moves to ' + current + ' when its job succeeds. ' + remapBusy + ' reports were left out because they had a job queued or running. Queue the remap again when those jobs have finished.' : '',
+behindHead: !behind ? 'All 214 mapped reports are on ATT&CK ' + current + '.' : '214 reports have mappings made against ATT&CK ' + onRel + '.',
+behindText: !behind ? 'Nothing to remap. After another release is made current, the reports still mapped against this one are listed here.' : (forward ? 'A remap carries them over to ' + current + ' without a model: unchanged techniques stay, revoked ones are replaced by their successor, and anything unclear is marked for a check.' : 'ATT&CK ' + onRel + ' is newer than the current release, and a remap only goes forward. To map a report against ' + current + ', re-run technique mapping on that report.'),
+showResult: mode === 'remapped to 20.1',
+stats: [
+{ label: 'Reports remapped', value: '214', fg: '#E6E9EE' },
+{ label: 'Mappings carried over', value: '2,946', fg: '#E6E9EE' },
+{ label: 'Replaced by a successor', value: '61', fg: '#E6E9EE' },
+{ label: 'Marked for a check', value: '14', fg: '#F6BD6B' }
+],
+toCheck: [
+{ title: 'Supply chain implant in build pipelines', meta: 'Sample Publisher Five · published 2026-10-22', techs: [{ id: 'T1072' }], count: '1 to check' },
+{ title: 'Remote management tools in help desk fraud', meta: 'Sample Publisher Two · published 2026-09-30', techs: [{ id: 'T1072' }, { id: 'T1219' }], count: '3 to check' },
+{ title: 'Mail rule persistence after tenant takeover', meta: 'Sample Publisher One · published 2026-09-12', techs: [{ id: 'T1137.005' }], count: '2 to check' },
+{ title: 'Loader campaign against logistics firms', meta: 'Sample Publisher Four · published 2026-08-19', techs: [{ id: 'T1072' }], count: '1 to check' }
+],
+verErr: st.verErr || '',
+verBorder: st.verErr ? '#FF9A8F' : '#3A4352',
+curHint: current ? 'Left unticked, ATT&CK ' + current + ' stays current.' : 'No release is current yet, so this one becomes current either way.'
+};
+}
+}
+</script>
+</body>
+</html>

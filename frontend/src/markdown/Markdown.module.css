@@ -1,0 +1,46 @@
+.markdown {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.markdown table {
+  border-collapse: collapse;
+}
+
+.markdown th,
+.markdown td {
+  border: 1px solid var(--line);
+  padding: 0.25rem 0.5rem;
+}
+
+.markdown pre {
+  background: var(--page);
+  padding: 0.5rem;
+  overflow-x: auto;
+}
+
+.markdown blockquote {
+  margin-left: 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--line);
+  color: var(--text-muted);
+}
+
+.left {
+  text-align: left;
+}
+
+.center {
+  text-align: center;
+}
+
+.right {
+  text-align: right;
+}
+
+.address,
+.unlinked {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}

@@ -1,0 +1,54 @@
+/* The state chip of the artboards: small monospace text on its state's
+   colour. */
+.chip {
+  padding: 3px var(--space-5);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+}
+
+/* The key page draws its role chip in the regular weight. */
+.light {
+  font-weight: var(--weight-regular);
+}
+
+.green {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.amber {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.blue {
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+
+.grey {
+  background: var(--chip);
+  color: var(--text-secondary);
+}
+
+.faint {
+  background: var(--chip);
+  color: var(--text-muted);
+}
+
+.redReport {
+  background: var(--red-bg-chip-alt);
+  color: var(--red-menu);
+}
+
+.redJob {
+  background: var(--red-bg-strong);
+  color: var(--red);
+}
+
+.redDraft {
+  background: var(--red-bg-chip);
+  color: var(--red-soft);
+}

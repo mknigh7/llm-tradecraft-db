@@ -1,0 +1,274 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AddReport.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "D · Add a report",
+      "w": 1440,
+      "x": 0,
+      "y": 2460
+    },
+    "AttackReleases.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "D · ATT&CK releases",
+      "w": 1440,
+      "x": 4560,
+      "y": 7080
+    },
+    "Brief.dc.html": {
+      "expand": "fill",
+      "h": 2100,
+      "is_interactive": true,
+      "title": "D · Campaign, brief",
+      "w": 1440,
+      "x": 3040,
+      "y": 4500
+    },
+    "Campaign.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "D · Campaign",
+      "w": 1440,
+      "x": 1520,
+      "y": 4500
+    },
+    "Campaigns.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "D · Campaigns",
+      "w": 1440,
+      "x": 0,
+      "y": 4500
+    },
+    "Clusters.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "D · Clusters",
+      "w": 1440,
+      "x": 1520,
+      "y": 7080
+    },
+    "Entities.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "D · Entities",
+      "w": 1440,
+      "x": 0,
+      "y": 7080
+    },
+    "Errors.dc.html": {
+      "expand": "fill",
+      "h": 2000,
+      "is_interactive": true,
+      "title": "D · Error states (reference)",
+      "w": 1440,
+      "x": 7600,
+      "y": 7080
+    },
+    "Jobs.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "D · Jobs",
+      "w": 1440,
+      "x": 3040,
+      "y": 7080
+    },
+    "KeyEntry.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "D · API key",
+      "w": 1440,
+      "x": 6080,
+      "y": 7080
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "A · Inventory ledger",
+      "w": 1440,
+      "x": 0,
+      "y": 8800
+    },
+    "PipelineBoard.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "C · Pipeline board",
+      "w": 1440,
+      "x": 3040,
+      "y": 8800
+    },
+    "ReportDetail.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "D · Report detail",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "ReportFigures.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "D · Report detail, Figures tab",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "ReportText.dc.html": {
+      "expand": "fill",
+      "h": 1980,
+      "is_interactive": true,
+      "title": "D · Report detail, Full text tab",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "ReviewFigures.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "D · Review queue, select figures",
+      "w": 1440,
+      "x": 4560,
+      "y": 2460
+    },
+    "ReviewQueue.dc.html": {
+      "expand": "fill",
+      "h": 1560,
+      "is_interactive": true,
+      "title": "D · Review queue",
+      "w": 1440,
+      "x": 1520,
+      "y": 2460
+    },
+    "ReviewText.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "D · Review queue, confirm text",
+      "w": 1440,
+      "x": 3040,
+      "y": 2460
+    },
+    "SearchConsole.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "B · Search console",
+      "w": 1440,
+      "x": 1520,
+      "y": 8800
+    },
+    "SearchLedger.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "D · Reports",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "SearchResults.dc.html": {
+      "expand": "fill",
+      "h": 1900,
+      "is_interactive": true,
+      "title": "D · After a search",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-10T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "reports",
+    "review",
+    "campaigns",
+    "admin",
+    "earlier"
+  ],
+  "notes": {
+    "admin": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Entities, clusters and administration",
+      "w": 240,
+      "x": 0,
+      "y": 6760
+    },
+    "campaigns": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Campaigns and briefs",
+      "w": 240,
+      "x": 0,
+      "y": 4180
+    },
+    "earlier": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Earlier directions for the main page, not adopted",
+      "w": 240,
+      "x": 0,
+      "y": 8480
+    },
+    "reports": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "Reports and search",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "review": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "Adding and reviewing a report",
+      "w": 240,
+      "x": 0,
+      "y": 2140
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "SearchLedger.dc.html",
+    "SearchResults.dc.html",
+    "ReportDetail.dc.html",
+    "ReportText.dc.html",
+    "ReportFigures.dc.html",
+    "AddReport.dc.html",
+    "ReviewQueue.dc.html",
+    "ReviewText.dc.html",
+    "ReviewFigures.dc.html",
+    "Campaigns.dc.html",
+    "Campaign.dc.html",
+    "Brief.dc.html",
+    "Entities.dc.html",
+    "Clusters.dc.html",
+    "Jobs.dc.html",
+    "AttackReleases.dc.html",
+    "KeyEntry.dc.html",
+    "Errors.dc.html",
+    "SearchConsole.dc.html",
+    "PipelineBoard.dc.html"
+  ],
+  "pages": [],
+  "title": "Tradecraft DB frontend"
+}

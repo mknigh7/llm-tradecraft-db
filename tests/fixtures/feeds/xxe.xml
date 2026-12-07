@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rss [
+  <!ENTITY xxe SYSTEM "file://SECRET_PATH">
+]>
+<rss version="2.0">
+  <channel>
+    <title>&xxe;</title>
+    <item>
+      <title>Before &xxe; after</title>
+      <link>https://evil.example/a</link>
+      <guid>evil-1</guid>
+      <description>Summary &xxe; end</description>
+    </item>
+  </channel>
+</rss>

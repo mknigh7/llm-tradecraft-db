@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campaign</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 1240px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+
+<a href="Campaigns.dc.html" style="min-height: 44px; display: flex; align-items: center; align-self: flex-start; text-decoration: none">← Campaigns</a>
+
+<section aria-label="Campaign" style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 32px">
+<div style="flex: 1 1 520px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">{{c.name}}</h1>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; background: {{c.chipBg}}; color: {{c.chipFg}}">{{c.status}}</span>
+</div>
+<div style="margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A9B2BF">{{c.period}}</div>
+<sc-if value="{{c.objective}}" hint-placeholder-val="{{true}}">
+<p style="margin: 10px 0 0; max-width: 72ch; color: #C9D1DB"><span style="color: #A9B2BF">Objective · </span>{{c.objective}}</p>
+</sc-if>
+<sc-if value="{{c.noObjective}}" hint-placeholder-val="{{false}}">
+<p style="margin: 10px 0 0; color: #A9B2BF">No objective written yet.</p>
+</sc-if>
+</div>
+<button type="button" onClick="{{openEdit}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Edit campaign</button>
+</section>
+
+<sc-if value="{{saved}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding: 12px 16px; border: 1px solid #1F5237; border-radius: 8px; background: #12301F; color: #7FD6A8">{{saved}}</div>
+</sc-if>
+
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+<div style="padding: 12px 16px; background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<dt style="color: #A9B2BF; font-size: 13px">{{s.label}}</dt>
+<dd style="margin: 2px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 500; color: {{s.fg}}">{{s.value}}</dd>
+</div>
+</sc-for>
+</dl>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section aria-labelledby="cp-src" style="flex: 1 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px">
+<h2 id="cp-src" style="margin: 0; font-size: 16px; font-weight: 600; color: #FFFFFF">Linked reports and behaviors</h2>
+<button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer" onClick="{{openReportPick}}">Link a report</button>
+</div>
+
+<sc-if value="{{hasSup}}" hint-placeholder-val="{{true}}">
+<div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; background: #2A2213; border: 1px solid #5A4520; border-radius: 8px">
+<div style="flex: 1 1 320px; color: #F6BD6B"><strong style="font-weight: 600">{{supText}}</strong> The report was extracted again, so these links point at the earlier extraction. Re-link them, then draft a new brief.</div>
+<button type="button" onClick="{{toggleSup}}" aria-pressed="{{onlySupPressed}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #8A6A2C; border-radius: 8px; background: {{onlySupBg}}; color: #F6BD6B; font: inherit; font-weight: 600; cursor: pointer">{{onlySupLabel}}</button>
+</div>
+</sc-if>
+
+<sc-for list="{{reports}}" as="r" hint-placeholder-count="3">
+<article style="background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 12px 8px 12px 20px">
+<div style="flex: 1 1 320px; min-width: 0">
+<a href="ReportDetail.dc.html" style="font-weight: 600; color: #F2F4F7; text-decoration: none">{{r.title}}</a>
+<div style="color: #A9B2BF; font-size: 13px">{{r.meta}}</div>
+<div style="color: #A9B2BF; font-size: 13px">{{r.linked}}</div>
+</div>
+<button type="button" onClick="{{r.toggle}}" aria-expanded="{{r.expanded}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer">{{r.caret}}</button>
+</div>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{true}}">
+<ul style="margin: 0; padding: 0; list-style: none; border-top: 1px solid #1E2530">
+<sc-for list="{{r.behaviors}}" as="b" hint-placeholder-count="3">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 12px 8px 12px 17px; border-bottom: 1px solid #1E2530; border-left: 3px solid {{b.edge}}">
+<div style="flex: 1 1 360px; min-width: 0">
+<div style="color: #E6E9EE">{{b.text}}</div>
+<div style="margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">
+<span style="padding: 2px 8px; border-radius: 4px; background: #1E2530; color: #C9D1DB">{{b.tech}}</span>
+<span>{{b.lines}}</span>
+<sc-if value="{{b.sup}}" hint-placeholder-val="{{false}}">
+<span style="padding: 2px 8px; border-radius: 4px; background: #2A2213; color: #F6BD6B">superseded</span>
+</sc-if>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px">
+<sc-if value="{{b.sup}}" hint-placeholder-val="{{false}}">
+<button type="button" onClick="{{b.replace}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #8A6A2C; border-radius: 8px; background: transparent; color: #F6BD6B; font: inherit; font-weight: 600; cursor: pointer">Choose replacement</button>
+</sc-if>
+<button type="button" onClick="{{b.unlink}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #C9D1DB; font: inherit; cursor: pointer">Unlink</button>
+</div>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{r.none}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 12px 20px; border-bottom: 1px solid #1E2530; color: #A9B2BF">{{r.none}}</p>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 8px 4px 8px">
+<button type="button" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer" onClick="{{r.linkMore}}">{{r.linkLabel}}</button>
+<button type="button" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #C9D1DB; font: inherit; cursor: pointer" onClick="{{r.unlinkReport}}">Unlink report and its behaviors</button>
+</div>
+</sc-if>
+</article>
+</sc-for>
+</section>
+
+<aside aria-labelledby="cp-briefs" style="flex: 0 1 400px; min-width: 280px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px">
+<h2 id="cp-briefs" style="margin: 0; font-size: 16px; font-weight: 600; color: #FFFFFF">Emulation briefs</h2>
+<button type="button" onClick="{{openDlg}}" aria-disabled="{{draftBusyAria}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: {{draftBtnBg}}; color: {{draftBtnFg}}; font: inherit; font-weight: 600; cursor: pointer">Draft a brief</button>
+</div>
+<sc-if value="{{draftBusy}}" hint-placeholder-val="{{false}}">
+<p role="status" style="margin: 0; color: #A9B2BF; font-size: 13px">A draft is queued or running for this campaign. Another can be started when it has ended.</p>
+</sc-if>
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<sc-for list="{{briefs}}" as="v" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 20px; border-bottom: 1px solid #1E2530">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px">
+<span style="font-weight: 600; color: #F2F4F7; flex-grow: 1">Version {{v.n}}</span>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; background: {{v.bg}}; color: {{v.fg}}">{{v.state}}</span>
+</div>
+<div style="color: #A9B2BF; font-size: 13px">{{v.when}} · {{v.scope}}</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{v.made}}</div>
+<sc-if value="{{v.flag}}" hint-placeholder-val="{{false}}">
+<div style="color: #F6BD6B; font-size: 13px">{{v.flag}}</div>
+</sc-if>
+<sc-if value="{{v.failed}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="color: #FFB4AB; font-size: 13px">{{v.reason}}</div>
+<div style="color: #A9B2BF; font-size: 13px">{{v.advice}}</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px">
+<button type="button" onClick="{{v.retry}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 600; cursor: pointer">Retry the job</button>
+<a href="Jobs.dc.html" style="min-height: 44px; display: flex; align-items: center; text-decoration: none">Open the job</a>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{v.openable}}" hint-placeholder-val="{{true}}">
+<a href="Brief.dc.html" style="min-height: 44px; display: flex; align-items: center; align-self: flex-start; font-weight: 600; text-decoration: none">Open brief</a>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">Briefs are never overwritten. Each draft is a new version, and older versions keep the content they were drafted with.</p>
+</aside>
+
+</div>
+</main>
+
+<sc-if value="{{editOpen}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="ce-dlg" style="width: 100%; max-width: 560px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h2 id="ce-dlg" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Edit campaign</h2>
+<p style="margin: 4px 0 0; color: #A9B2BF">Linked reports and behaviors are not changed here, and briefs already drafted stay as they were written.</p>
+</div>
+<label for="ce-name" style="display: flex; flex-direction: column; gap: 6px; color: #C9D1DB; font-weight: 500">Name
+<input id="ce-name" type="text" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-weight: 400; border: 1px solid {{nameBorder}}">
+</label>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<label for="ce-start" style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px; color: #C9D1DB; font-weight: 500">Period start
+<input id="ce-start" type="date" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-weight: 400; border: 1px solid {{periodBorder}}; color-scheme: dark">
+</label>
+<label for="ce-end" style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px; color: #C9D1DB; font-weight: 500">Period end
+<input id="ce-end" type="date" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-weight: 400; border: 1px solid {{periodBorder}}; color-scheme: dark">
+</label>
+</div>
+<label for="ce-obj" style="display: flex; flex-direction: column; gap: 6px; color: #C9D1DB; font-weight: 500">Objective <span style="font-weight: 400; color: #A9B2BF; font-size: 13px">Optional. One or two sentences on what the campaign tests.</span>
+<textarea id="ce-obj" rows="4" style="box-sizing: border-box; padding: 10px 14px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-weight: 400; resize: vertical"></textarea>
+</label>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div id="ce-st" style="color: #C9D1DB; font-weight: 500">Status</div>
+<div role="group" aria-labelledby="ce-st" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{statuses}}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="min-height: 44px; padding: 0 14px; border: 1px solid {{o.border}}; border-radius: 8px; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-weight: 500; cursor: pointer">{{o.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">{{statusNote}}</p>
+</div>
+<sc-if value="{{editErr}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="color: #FF9A8F">{{editErr}}</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{closeEdit}}" style="min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: #E6E9EE; font: inherit; cursor: pointer">Discard changes</button>
+<button type="button" onClick="{{saveEdit}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Save campaign</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{dlgOpen}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="cp-dlg" style="width: 100%; max-width: 560px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h2 id="cp-dlg" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Draft brief version {{nextN}}</h2>
+<p style="margin: 4px 0 0; color: #A9B2BF">Choose which linked reports to draft from. All are included unless you leave some out.</p>
+</div>
+<div role="group" aria-label="Source reports" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{sources}}" as="s" hint-placeholder-count="3">
+<button type="button" onClick="{{s.toggle}}" aria-pressed="{{s.pressed}}" style="min-height: 52px; padding: 8px 14px; display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid {{s.border}}; border-radius: 8px; background: #0E1116; color: {{s.fg}}; font: inherit; cursor: pointer">
+<span style="flex: 1 1 auto; min-width: 0">{{s.title}}<span style="display: block; color: #A9B2BF; font-size: 13px">{{s.count}}</span></span>
+<span style="flex: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{s.tagFg}}">{{s.tag}}</span>
+</button>
+</sc-for>
+</div>
+<ul style="margin: 0; padding: 0 0 0 18px; color: #C9D1DB; font-size: 13px; display: flex; flex-direction: column; gap: 4px">
+<li>Only behaviors linked to this campaign are shown to the model, 200 at most. The model writes no citations: each step names its behaviors, and their statements and cited lines are read from the reports.</li>
+<li>The brief will not contain domains, IP addresses, URLs or email addresses; the model is asked for placeholders. Command lines, file paths and registry keys are kept.</li>
+<li>Superseded behaviors are left out. Choose their replacements first if the brief should cover them.</li>
+<li>A draft with a domain, IP address, URL or email address in it is not kept; the job tries up to three times.</li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{closeDlg}}" style="min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: #E6E9EE; font: inherit; cursor: pointer">Cancel</button>
+<button type="button" onClick="{{draft}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: {{draftBg}}; color: {{draftFg}}; font: inherit; font-weight: 600; cursor: pointer">{{draftLabel}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{pkReport}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="cp-pk1" style="width: 100%; max-width: 640px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h2 id="cp-pk1" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Link a report</h2>
+<p style="margin: 4px 0 0; color: #A9B2BF">Linking a report does not link its behaviors. You choose those next, from the report's card.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<input id="cp-q" type="search" aria-label="Search reports" placeholder="Search reports by title or publisher" style="flex: 1 1 280px; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit">
+<button type="button" onClick="{{runSearch}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Search</button>
+</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">{{pk.listLabel}}</div>
+<div role="group" aria-label="Reports" style="margin-top: -8px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{pk.items}}" as="i" hint-placeholder-count="3">
+<button type="button" onClick="{{i.toggle}}" aria-pressed="{{i.pressed}}" style="min-height: 52px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid {{i.border}}; border-radius: 8px; background: #0E1116; color: #E6E9EE; font: inherit; cursor: pointer">
+<span style="flex: 1 1 auto; min-width: 0"><span style="font-weight: 600; color: #F2F4F7">{{i.title}}</span><span style="display: block; color: #A9B2BF; font-size: 13px">{{i.meta}}</span><span style="margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF"><span style="padding: 2px 8px; border-radius: 4px; background: {{i.stBg}}; color: {{i.stFg}}">{{i.status}}</span><span>{{i.count}}</span></span></span>
+<span style="flex: none; min-width: 64px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{accent}}">{{i.tag}}</span>
+</button>
+</sc-for>
+<sc-if value="{{pk.empty}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 16px; border: 1px dashed #3A4352; border-radius: 8px; color: #A9B2BF">{{pk.empty}}</p>
+</sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{closePick}}" style="min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: #E6E9EE; font: inherit; cursor: pointer">Cancel</button>
+<button type="button" onClick="{{pk.confirm}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: {{pk.goBg}}; color: {{pk.goFg}}; font: inherit; font-weight: 600; cursor: pointer">{{pk.goLabel}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{pkBeh}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="cp-pk2" style="width: 100%; max-width: 680px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h2 id="cp-pk2" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Link behaviors</h2>
+<p style="margin: 4px 0 0; color: #A9B2BF">From the current extraction of <span style="color: #E6E9EE">{{pk.title}}</span>, in report order. Behaviors already linked to this campaign are not listed.</p>
+</div>
+<div role="group" aria-label="Behaviors" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{pk.items}}" as="i" hint-placeholder-count="4">
+<button type="button" onClick="{{i.toggle}}" aria-pressed="{{i.pressed}}" style="min-height: 52px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid {{i.border}}; border-radius: 8px; background: #0E1116; color: #E6E9EE; font: inherit; cursor: pointer">
+<span style="flex: 1 1 auto; min-width: 0">{{i.text}}<span style="margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF"><span style="padding: 2px 8px; border-radius: 4px; background: #1E2530; color: #C9D1DB">{{i.tech}}</span><span>{{i.lines}}</span></span></span>
+<span style="flex: none; min-width: 64px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{accent}}">{{i.tag}}</span>
+</button>
+</sc-for>
+<sc-if value="{{pk.empty}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 16px; border: 1px dashed #3A4352; border-radius: 8px; color: #A9B2BF">{{pk.empty}}</p>
+</sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{closePick}}" style="min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: #E6E9EE; font: inherit; cursor: pointer">Cancel</button>
+<button type="button" onClick="{{pk.confirm}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: {{pk.goBg}}; color: {{pk.goFg}}; font: inherit; font-weight: 600; cursor: pointer">{{pk.goLabel}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{pkRep}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="cp-pk3" style="width: 100%; max-width: 680px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="cp-pk3" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Choose a replacement</h2>
+<div style="padding: 12px 14px; background: #2A2213; border: 1px solid #5A4520; border-left: 3px solid #F6BD6B; border-radius: 8px">
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #F6BD6B">Superseded link, from the earlier extraction</div>
+<div style="margin-top: 4px; color: #F2F4F7">{{pk.oldText}}</div>
+<div style="margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #E3C58F">{{pk.oldMeta}}</div>
+</div>
+<p style="margin: 0; color: #A9B2BF">Pick the behavior from the current extraction of <span style="color: #E6E9EE">{{pk.title}}</span> that takes its place. They are listed in report order.</p>
+<div role="group" aria-label="Current behaviors" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{pk.items}}" as="i" hint-placeholder-count="4">
+<button type="button" onClick="{{i.toggle}}" aria-pressed="{{i.pressed}}" style="min-height: 52px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid {{i.border}}; border-radius: 8px; background: #0E1116; color: #E6E9EE; font: inherit; cursor: pointer">
+<span style="flex: 1 1 auto; min-width: 0">{{i.text}}<span style="margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF"><span style="padding: 2px 8px; border-radius: 4px; background: #1E2530; color: #C9D1DB">{{i.tech}}</span><span>{{i.lines}}</span></span></span>
+<span style="flex: none; min-width: 64px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{accent}}">{{i.tag}}</span>
+</button>
+</sc-for>
+<sc-if value="{{pk.empty}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 16px; border: 1px dashed #3A4352; border-radius: 8px; color: #A9B2BF">{{pk.empty}}</p>
+</sc-if>
+</div>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">The superseded link is removed from the campaign. Brief versions already drafted keep it; draft a new version to use the replacement.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{closePick}}" style="min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: #E6E9EE; font: inherit; cursor: pointer">Cancel</button>
+<button type="button" onClick="{{pk.confirm}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: {{pk.goBg}}; color: {{pk.goFg}}; font: inherit; font-weight: 600; cursor: pointer">{{pk.goLabel}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{pkUnlink}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="cp-pk4" style="width: 100%; max-width: 520px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="cp-pk4" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Unlink this report?</h2>
+<p style="margin: 0; color: #C9D1DB"><span style="color: #FFFFFF; font-weight: 600">{{pk.title}}</span> {{pk.body}}</p>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">Brief versions already drafted keep their content.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{closePick}}" style="min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: #E6E9EE; font: inherit; cursor: pointer">Cancel</button>
+<button type="button" onClick="{{pk.confirm}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: {{pk.goBg}}; color: {{pk.goFg}}; font: inherit; font-weight: 600; cursor: pointer">{{pk.goLabel}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"openOnLoad":{"editor":"select","default":"none","options":["none","edit","draft","linkReport","linkBehaviors","replace"]},"draftJob":{"editor":"select","default":"none","options":["none","failed: model declined","failed: indicator rule","failed: links changed"]},"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const onLoad = this.props.openOnLoad ?? 'none';
+const closed = st.closed || { r3: true };
+const link = st.link || {};
+const repOn = st.repOn || {};
+const left = st.left || {};
+const sel = st.sel || {};
+const q = st.q || '';
+const onlySup = !!st.onlySup;
+const queued = !!st.queued;
+const dlgOpen = st.dlg !== undefined ? st.dlg : onLoad === 'draft';
+const camp0 = { name: 'November 2026 · Mail tenant takeover', start: '2026-11-02', end: '2026-11-27', objective: 'Emulate consent phishing and session theft against the mail tenant, then test whether mailbox access through an application token is detected.', status: 'active' };
+const otherNames = ['December 2026 · Remote management tool abuse', 'October 2026 · Ransomware precursor activity', 'September 2026 · Cloud storage exfiltration', 'August 2026 · Supplier VPN access', 'July 2026 · Web shell persistence'];
+const cChip = { planned: ['#16263F', '#8FC0FF'], active: ['#12301F', '#7FD6A8'], completed: ['#1E2530', '#C9D1DB'], cancelled: ['#1E2530', '#A9B2BF'] };
+const camp = st.camp || camp0;
+const editOpen = st.edit !== undefined ? st.edit : (this.props.openOnLoad ?? 'none') === 'edit';
+const draft = st.draft || camp;
+const ceIds = { name: 'ce-name', start: 'ce-start', end: 'ce-end', objective: 'ce-obj' };
+// The form fields are filled by script once the dialog is on the page.
+const ceFill = (v) => {
+if (typeof document === 'undefined') return;
+Object.keys(ceIds).forEach((k) => { const el = document.getElementById(ceIds[k]); if (el && el.value !== (v[k] || '')) el.value = v[k] || ''; });
+};
+const ceLater = (v) => { if (typeof setTimeout !== 'undefined') { setTimeout(() => ceFill(v), 0); setTimeout(() => ceFill(v), 80); } };
+const ceRead = (e) => {
+let box = null;
+try { box = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('[role=dialog]') : null; } catch (x) { box = null; }
+const get = (id) => {
+let el = box ? box.querySelector('#' + id) : null;
+if (!el && typeof document !== 'undefined') el = document.getElementById(id);
+return el && el.value ? String(el.value).trim() : '';
+};
+return { name: get(ceIds.name), start: get(ceIds.start), end: get(ceIds.end), objective: get(ceIds.objective), status: draft.status };
+};
+if (editOpen && !this._ceFilled) { this._ceFilled = true; ceLater(draft); }
+const openEdit = () => { this._ceFilled = true; this.setState({ edit: true, draft: camp, editErr: '', errField: '', saved: '' }); ceLater(camp); };
+const closeEdit = () => this.setState({ edit: false, draft: camp, editErr: '', errField: '' });
+const saveEdit = (e) => {
+const f = ceRead(e);
+let err = ''; let field = '';
+if (!f.name) { err = 'Give the campaign a name.'; field = 'name'; }
+else if (otherNames.some((n) => n.toLowerCase() === f.name.toLowerCase())) { err = 'Another campaign has that name.'; field = 'name'; }
+else if (!f.start || !f.end) { err = 'Set both the period start and the period end.'; field = 'period'; }
+else if (f.end < f.start) { err = 'The period end is before the period start.'; field = 'period'; }
+if (err) { this.setState({ draft: f, editErr: err, errField: field }); ceLater(f); return; }
+const same = ['name', 'start', 'end', 'objective', 'status'].every((k) => (f[k] || '') === (camp[k] || ''));
+this.setState({ camp: f, draft: f, edit: false, editErr: '', errField: '', saved: same ? '' : 'Campaign saved.' });
+};
+const statusNotes = {
+planned: 'Planned: the default for a new campaign.',
+active: 'Active: the campaign is running.',
+completed: 'Completed: the campaign has finished. It stays in the list with its reports, behaviors and briefs.',
+cancelled: 'Cancelled: the campaign was called off. It stays in the list with its reports, behaviors and briefs.'
+};
+const startPick = onLoad === 'linkReport' ? { kind: 'report' } : onLoad === 'linkBehaviors' ? { kind: 'beh', rid: 'r1' } : onLoad === 'replace' ? { kind: 'rep', rid: 'r1', bid: 'b3' } : null;
+const pick = ('pick' in st) ? st.pick : startPick;
+
+const catalog = [
+{ id: 'r1', def: true, status: 'ready', title: 'OAuth application abuse in mail tenants', meta: 'Sample Publisher One · published 2026-10-21', behaviors: [
+{ id: 'b1', def: true, text: 'Registers a multi-tenant OAuth application and sends consent links so the victim grants mail read access.', tech: 'T1528 · Steal Application Access Token', lines: 'lines 41–52' },
+{ id: 'n3', text: 'Enumerates directory roles and group membership with the granted token.', tech: 'T1087.004 · Cloud Account', lines: 'lines 60–68' },
+{ id: 'b2', def: true, text: 'Adds a credential to an existing service principal to keep access after the user password is reset.', tech: 'T1098.001 · Additional Cloud Credentials', lines: 'lines 77–85' },
+{ id: 'b3', def: true, sup: true, text: 'Reads mailboxes through the mail API with the granted application token, filtering on finance keywords.', tech: 'T1114.002 · Remote Email Collection', lines: 'lines 96–108' },
+{ id: 'n1', text: 'Reads mailboxes through the mail API with the application token, searching for invoice and payment keywords.', tech: 'T1114.002 · Remote Email Collection', lines: 'lines 98–111' },
+{ id: 'b4', def: true, sup: true, text: 'Creates an inbox rule that moves replies from the finance team to a rarely viewed folder.', tech: 'T1564.008 · Email Hiding Rules', lines: 'lines 112–119' },
+{ id: 'n2', text: 'Creates an inbox rule that moves replies from the finance team to the RSS Subscriptions folder.', tech: 'T1564.008 · Email Hiding Rules', lines: 'lines 115–121' },
+{ id: 'n4', text: 'Sends internal phishing mail from the compromised mailbox to finance contacts.', tech: 'T1534 · Internal Spearphishing', lines: 'lines 126–134' }
+] },
+{ id: 'r2', def: true, status: 'ready', title: 'Phishing kit targets identity provider sign-in pages', meta: 'Sample Publisher Five · published 2026-10-30', behaviors: [
+{ id: 'n5', text: 'Places the sign-in page behind a redirect that checks the visitor user agent before showing it.', tech: 'T1566.002 · Spearphishing Link', lines: 'lines 18–26' },
+{ id: 'b5', def: true, text: 'Sends a link to a reverse-proxy sign-in page that relays the session and captures the session cookie after MFA.', tech: 'T1557 · Adversary-in-the-Middle', lines: 'lines 30–44' },
+{ id: 'b6', def: true, text: 'Replays the captured session cookie from its own host to open the mail web client.', tech: 'T1550.004 · Web Session Cookie', lines: 'lines 58–63' },
+{ id: 'b7', def: true, text: 'Registers a new authenticator device on the compromised account.', tech: 'T1098.005 · Device Registration', lines: 'lines 70–74' },
+{ id: 'n6', text: 'Deletes the sign-in notification email from the victim mailbox.', tech: 'T1070.008 · Clear Mailbox Data', lines: 'lines 80–84' }
+] },
+{ id: 'r3', def: true, status: 'ready', title: 'Help-desk impersonation leads to remote tool installs', meta: 'Sample Publisher Two · published 2026-09-18', behaviors: [
+{ id: 'n7', text: 'Calls the user while posing as the help desk and asks them to open a support session.', tech: 'T1566.004 · Spearphishing Voice', lines: 'lines 10–18' },
+{ id: 'b8', def: true, text: 'Installs a commercial remote management agent through a signed installer that the user launches.', tech: 'T1219 · Remote Access Software', lines: 'lines 22–31' },
+{ id: 'b9', def: true, text: 'Runs discovery commands through the agent remote shell: whoami /all, net group, nltest /dclist.', tech: 'T1059.003 · Windows Command Shell', lines: 'lines 49–57' },
+{ id: 'n8', text: 'Copies browser credential stores through the agent file transfer.', tech: 'T1555.003 · Credentials from Web Browsers', lines: 'lines 62–70' }
+] },
+{ id: 'r4', status: 'ready', title: 'Device code phishing against cloud tenants', meta: 'Sample Publisher Three · published 2026-11-04', behaviors: [
+{ id: 'n9', text: 'Sends a device code sign-in prompt by chat message and waits for the victim to enter the code.', tech: 'T1566 · Phishing', lines: 'lines 24–35' },
+{ id: 'n10', text: 'Exchanges the device code for a refresh token and requests mail scopes.', tech: 'T1528 · Steal Application Access Token', lines: 'lines 40–49' },
+{ id: 'n11', text: 'Registers a device with the refresh token to obtain a longer-lived token.', tech: 'T1098.005 · Device Registration', lines: 'lines 55–63' }
+] },
+{ id: 'r5', status: 'ready', title: 'Mailbox delegation abuse after tenant compromise', meta: 'Sample Publisher One · published 2026-10-12', behaviors: [
+{ id: 'n12', text: 'Grants full-access delegation on executive mailboxes to a compromised account.', tech: 'T1098.002 · Additional Email Delegate Permissions', lines: 'lines 33–41' },
+{ id: 'n13', text: 'Sets a mailbox rule that forwards incoming mail outside the organisation.', tech: 'T1114.003 · Email Forwarding Rule', lines: 'lines 47–52' }
+] },
+{ id: 'r6', status: 'enriching', title: 'Token theft from developer workstations', meta: 'Sample Publisher Four · published 2026-11-10', behaviors: [] }
+];
+
+const isOn = (b) => (link[b.id] !== undefined ? link[b.id] : !!b.def);
+const repLinked = (r) => (repOn[r.id] !== undefined ? repOn[r.id] : !!r.def);
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const openPick = (p) => this.setState({ pick: p, sel: {}, q: '' });
+const closePick = () => this.setState({ pick: null, sel: {} });
+const toggleSel = (id, single) => () => this.setState({ sel: single ? { [id]: true } : { ...sel, [id]: !sel[id] } });
+
+let nBeh = 0, nSup = 0;
+const all = catalog.filter(repLinked).map((r) => {
+const live = r.behaviors.filter(isOn);
+const avail = r.behaviors.filter((b) => !b.sup && !isOn(b));
+nBeh += live.length;
+nSup += live.filter((b) => b.sup).length;
+return { ...r, live, avail };
+});
+
+const reports = all
+.map((r) => {
+const shown = onlySup ? r.live.filter((b) => b.sup) : r.live;
+const open = onlySup ? true : !closed[r.id];
+return {
+title: r.title, meta: r.meta,
+linked: plural(r.live.length, 'behavior', 'behaviors') + ' linked · ' + (r.status === 'ready' ? r.avail.length + ' more in the current extraction' : 'still ' + r.status + ', no behaviors yet'),
+open, expanded: open ? 'true' : 'false', caret: open ? 'Hide behaviors' : 'Show behaviors',
+toggle: () => this.setState({ closed: { ...closed, [r.id]: !closed[r.id] } }),
+count: shown.length,
+none: shown.length === 0 ? 'No behaviors linked from this report yet.' : '',
+linkLabel: r.live.length ? 'Link more behaviors' : 'Link behaviors',
+linkMore: () => openPick({ kind: 'beh', rid: r.id }),
+unlinkReport: () => openPick({ kind: 'unlink', rid: r.id }),
+behaviors: shown.map((b) => ({
+text: b.text, tech: b.tech, lines: b.lines, sup: !!b.sup,
+edge: b.sup ? '#F6BD6B' : 'transparent',
+unlink: () => this.setState({ link: { ...link, [b.id]: false } }),
+replace: () => openPick({ kind: 'rep', rid: r.id, bid: b.id })
+}))
+};
+})
+.filter((r) => !onlySup || r.count > 0);
+
+const stChip = { ready: ['#12301F', '#7FD6A8'], enriching: ['#16263F', '#8FC0FF'] };
+const nSel = Object.keys(sel).filter((k) => sel[k]).length;
+const selIds = Object.keys(sel).filter((k) => sel[k]);
+const go = (ok, label, off, fn) => ({ goLabel: ok ? label : off, goBg: ok ? accent : '#2B323D', goFg: ok ? '#14100A' : '#A9B2BF', confirm: () => { if (ok) fn(); } });
+const behItem = (b, single) => ({ text: b.text, tech: b.tech, lines: b.lines, pressed: sel[b.id] ? 'true' : 'false', border: sel[b.id] ? accent : '#3A4352', tag: sel[b.id] ? 'selected' : '', toggle: toggleSel(b.id, single) });
+
+let pk = {};
+const kind = pick ? pick.kind : '';
+const pr = pick && pick.rid ? catalog.find((r) => r.id === pick.rid) : null;
+if (kind === 'report') {
+const pool = catalog.filter((r) => !repLinked(r));
+const ql = q.toLowerCase();
+const hits = pool.filter((r) => !ql || (r.title + ' ' + r.meta).toLowerCase().includes(ql));
+pk = {
+listLabel: q ? 'Reports matching "' + q + '"' : 'Not yet linked, newest first',
+items: hits.map((r) => ({
+title: r.title, meta: r.meta, status: r.status, stBg: stChip[r.status][0], stFg: stChip[r.status][1],
+count: r.status === 'ready' ? plural(r.behaviors.filter((b) => !b.sup).length, 'behavior', 'behaviors') : 'no behaviors yet',
+pressed: sel[r.id] ? 'true' : 'false', border: sel[r.id] ? accent : '#3A4352', tag: sel[r.id] ? 'selected' : '', toggle: toggleSel(r.id, false)
+})),
+empty: hits.length ? '' : (q ? 'No unlinked report matches that search.' : 'Every report is already linked to this campaign.'),
+...go(nSel > 0, 'Link ' + plural(nSel, 'report', 'reports'), 'Select a report', () => {
+const on = { ...repOn }; const cl = { ...closed };
+selIds.forEach((id) => { on[id] = true; cl[id] = false; });
+this.setState({ repOn: on, closed: cl, pick: null, sel: {}, q: '' });
+})
+};
+} else if (kind === 'beh' && pr) {
+const avail = pr.behaviors.filter((b) => !b.sup && !isOn(b));
+pk = {
+title: pr.title,
+items: avail.map((b) => behItem(b, false)),
+empty: avail.length ? '' : (pr.status === 'ready' ? 'Every behavior in the current extraction is already linked.' : 'This report is still ' + pr.status + '. Its behaviors can be linked once extraction finishes.'),
+...go(nSel > 0, 'Link ' + plural(nSel, 'behavior', 'behaviors'), 'Select a behavior', () => {
+const l = { ...link }; selIds.forEach((id) => { l[id] = true; });
+this.setState({ link: l, pick: null, sel: {} });
+})
+};
+} else if (kind === 'rep' && pr) {
+const old = pr.behaviors.find((b) => b.id === pick.bid) || {};
+const avail = pr.behaviors.filter((b) => !b.sup && !isOn(b));
+pk = {
+title: pr.title, oldText: old.text, oldMeta: old.tech + ' · ' + old.lines,
+items: avail.map((b) => behItem(b, true)),
+empty: avail.length ? '' : 'Every behavior in the current extraction is already linked. Unlink the superseded one instead.',
+...go(nSel === 1, 'Replace link', 'Select a behavior', () => {
+this.setState({ link: { ...link, [pick.bid]: false, [selIds[0]]: true }, pick: null, sel: {} });
+})
+};
+} else if (kind === 'unlink' && pr) {
+const n = pr.behaviors.filter(isOn).length;
+pk = {
+title: pr.title,
+body: n ? 'and its ' + plural(n, 'behavior link', 'behavior links') + ' will be removed from this campaign.' : 'will be removed from this campaign. It has no behavior links.',
+...go(true, 'Unlink report', '', () => {
+const l = { ...link }; pr.behaviors.forEach((b) => { l[b.id] = false; });
+this.setState({ repOn: { ...repOn, [pr.id]: false }, link: l, pick: null, sel: {} });
+})
+};
+}
+
+const runSearch = (e) => {
+let el = null;
+try { el = e && e.currentTarget && e.currentTarget.parentElement ? e.currentTarget.parentElement.querySelector('input') : null; } catch (x) { el = null; }
+if (!el && typeof document !== 'undefined') el = document.getElementById('cp-q');
+this.setState({ q: el && el.value ? String(el.value).trim() : '' });
+};
+
+const picked = all.filter((r) => !left[r.id]);
+const cur = (r) => r.live.filter((b) => !b.sup);
+const pickedBeh = picked.reduce((n, r) => n + cur(r).length, 0);
+const canDraft = picked.length > 0 && pickedBeh > 0 && pickedBeh <= 200;
+const FAIL = {
+'failed: model declined': ['model_refused', 'The model declined to answer.', 'A provider safeguard can block a drafting request. The job is not tried again by itself.'],
+'failed: indicator rule': ['brief_indicator', 'The draft contained a domain, an IP address, a URL, or an email address, which a brief must not repeat.', 'Three attempts were made. Nothing of the drafts was kept.'],
+'failed: links changed': ['brief_links_changed', "The campaign's links changed while the brief was drafted. Draft it again.", 'A report or behavior was unlinked while the job ran.']
+}[this.props.draftJob ?? 'none'];
+const failedShown = !!FAIL && !queued;
+
+const briefs = [];
+if (queued) briefs.push({ n: 4, state: 'drafting', bg: '#16263F', fg: '#8FC0FF', when: 'Queued just now', scope: st.queuedScope || '', made: st.retried ? 'job #436 queued again' : 'job #437 queued', flag: '', openable: false, failed: false });
+if (failedShown) briefs.push({ n: 4, state: 'draft failed', bg: '#3A1A17', fg: '#FFB4AB', when: 'Job #436 failed today 14:52', scope: 'from 3 reports', made: FAIL[0], flag: '', openable: false, failed: true, reason: FAIL[1], advice: FAIL[2], retry: () => this.setState({ queued: true, retried: true, queuedScope: 'from 3 reports' }) });
+briefs.push(
+{ n: 3, state: 'latest', bg: '#12301F', fg: '#7FD6A8', when: '2026-11-09', scope: 'from 3 reports, 9 behaviors', made: 'prompt v2 · alias brief · sample-model-2026-10', flag: '', openable: true, failed: false },
+{ n: 2, state: 'earlier', bg: '#1E2530', fg: '#C9D1DB', when: '2026-11-05', scope: 'from 2 reports, 7 behaviors', made: 'prompt v2 · alias brief · sample-model-2026-10', flag: '', openable: true, failed: false },
+{ n: 1, state: 'earlier', bg: '#1E2530', fg: '#C9D1DB', when: '2026-11-03', scope: 'from 2 reports, 5 behaviors', made: 'prompt v1 · alias brief · sample-model-2026-09', flag: '', openable: true, failed: false }
+);
+
+return {
+accent,
+c: {
+name: camp.name, status: camp.status, chipBg: cChip[camp.status][0], chipFg: cChip[camp.status][1],
+period: camp.start + ' to ' + camp.end, objective: camp.objective || '', noObjective: !camp.objective
+},
+saved: st.saved || '',
+editOpen, openEdit, closeEdit, saveEdit,
+editErr: st.editErr || '',
+nameBorder: st.errField === 'name' ? '#FF9A8F' : '#3A4352',
+periodBorder: st.errField === 'period' ? '#FF9A8F' : '#3A4352',
+statuses: ['planned', 'active', 'completed', 'cancelled'].map((k) => {
+const on = draft.status === k;
+return {
+label: k, pressed: on ? 'true' : 'false',
+border: on ? accent : '#3A4352', bg: on ? '#1E2530' : 'transparent', fg: on ? '#FFFFFF' : '#C9D1DB',
+pick: (e) => { const f = ceRead(e); f.status = k; this.setState({ draft: f }); ceLater(f); }
+};
+}),
+statusNote: statusNotes[draft.status],
+stats: [
+{ label: 'Linked reports', value: all.length, fg: '#FFFFFF' },
+{ label: 'Linked behaviors', value: nBeh, fg: '#FFFFFF' },
+{ label: 'Superseded links', value: nSup, fg: nSup ? '#F6BD6B' : '#FFFFFF' },
+{ label: 'Brief versions', value: queued ? '3 + 1 drafting' : (failedShown ? '3 + 1 draft failed' : 3), fg: '#FFFFFF' }
+],
+hasSup: nSup > 0,
+supText: nSup === 1 ? '1 linked behavior is superseded.' : nSup + ' linked behaviors are superseded.',
+toggleSup: () => this.setState({ onlySup: !onlySup }),
+onlySupPressed: onlySup ? 'true' : 'false',
+onlySupBg: onlySup ? '#4A3A18' : 'transparent',
+onlySupLabel: onlySup ? 'Show all behaviors' : 'Show only superseded',
+reports,
+briefs,
+dlgOpen,
+nextN: queued ? 5 : 4,
+openDlg: () => { if (!queued) this.setState({ dlg: true }); },
+draftBusy: queued, draftBusyAria: queued ? 'true' : 'false',
+draftBtnBg: queued ? '#2B323D' : accent, draftBtnFg: queued ? '#A9B2BF' : '#14100A',
+closeDlg: () => this.setState({ dlg: false }),
+openReportPick: () => openPick({ kind: 'report' }),
+closePick,
+runSearch,
+pk,
+pkReport: kind === 'report',
+pkBeh: kind === 'beh',
+pkRep: kind === 'rep',
+pkUnlink: kind === 'unlink',
+sources: all.map((r) => {
+const on = !left[r.id];
+return {
+title: r.title, count: plural(cur(r).length, 'linked behavior', 'linked behaviors') + (r.live.length > cur(r).length ? ' · ' + (r.live.length - cur(r).length) + ' superseded, left out' : ''),
+pressed: on ? 'true' : 'false',
+border: on ? accent : '#3A4352', fg: on ? '#FFFFFF' : '#A9B2BF',
+tag: on ? 'included' : 'left out', tagFg: on ? accent : '#A9B2BF',
+toggle: () => this.setState({ left: { ...left, [r.id]: on } })
+};
+}),
+draftLabel: canDraft ? 'Draft from ' + plural(picked.length, 'report', 'reports') : (!picked.length ? 'Include at least one report' : (pickedBeh ? 'More than 200 behaviors: leave a report out' : 'No current linked behavior in these reports')),
+draftBg: canDraft ? accent : '#2B323D',
+draftFg: canDraft ? '#14100A' : '#A9B2BF',
+draft: () => { if (canDraft) this.setState({ dlg: false, queued: true, retried: false, queuedScope: 'from ' + plural(picked.length, 'report', 'reports') + ', ' + pickedBeh + ' behaviors' }); }
+};
+}
+}
+</script>
+</body>
+</html>

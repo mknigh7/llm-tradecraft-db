@@ -1,0 +1,603 @@
+/* The Full text and Figures tabs of a report (the canvas's ReportText and
+   ReportFigures artboards), inside the report's shell. */
+
+/* Full text: the toolbar. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  align-items: center;
+}
+
+.toggle {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--size-m);
+  cursor: pointer;
+}
+
+.toggleOn {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--size-s);
+  color: var(--text-muted);
+}
+
+.outside {
+  margin: 0;
+  color: var(--amber);
+  font-size: var(--size-m);
+}
+
+/* The outline beside the text. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10) var(--space-12);
+  align-items: flex-start;
+}
+
+.outline {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.outlineHead {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.noOutline {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.entry,
+.entry:hover {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.deep {
+  padding-left: var(--space-7);
+}
+
+.entryLabel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.entryLine {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-faint);
+}
+
+/* The numbered text. */
+.textSection {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.textPanel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+.lines {
+  min-width: 560px;
+  padding: var(--space-6) 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-s);
+  line-height: 22px;
+}
+
+.row {
+  display: block;
+}
+
+.line {
+  display: flex;
+  gap: var(--space-7);
+  padding: 0 var(--space-7) 0 0;
+  border: 0;
+  border-left: 3px solid transparent;
+  color: var(--text-secondary);
+}
+
+.citedLine {
+  width: 100%;
+  border-left-color: var(--cited-edge);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.on {
+  border-left-color: var(--accent);
+  background: var(--cited);
+  color: var(--text-value);
+}
+
+.number {
+  flex: 0 0 44px;
+  text-align: right;
+  color: var(--text-faint);
+  user-select: none;
+}
+
+.text {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  color: var(--text-strong);
+  font-weight: var(--weight-bold);
+}
+
+.badge {
+  flex: 0 0 34px;
+  text-align: right;
+  color: var(--amber);
+  font-weight: var(--weight-medium);
+}
+
+/* A figure where it stands in the text. */
+.inFigure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-7);
+  margin: var(--space-4) var(--space-7) var(--space-5) 61px;
+  padding: var(--space-6) var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-s);
+  background: var(--header);
+  font-family: var(--font);
+  line-height: var(--leading);
+}
+
+/* The canvas sizes a figure's box inside its border: 110 by 72 is 112 by
+   74 over it, and so for the boxes of the Figures tab and its viewer. */
+.inFigureLink,
+.inFigureLink:hover {
+  flex: 0 0 112px;
+  height: 74px;
+  display: flex;
+  text-decoration: none;
+}
+
+.inFigureBox {
+  width: 100%;
+  height: 100%;
+  border: 1px dashed var(--line-dashed);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.inFigureWords {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.inFigureLabel {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.inFigureText {
+  font-size: 13.5px;
+  color: var(--text-value);
+  overflow-wrap: anywhere;
+}
+
+.remaining {
+  min-height: var(--control);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+/* The card of the behavior whose lines are chosen. */
+.card {
+  position: fixed;
+  right: var(--space-10);
+  bottom: var(--space-10);
+  z-index: 10;
+  width: 400px;
+  max-width: calc(100% - 48px);
+  padding: var(--space-7) var(--space-8) var(--space-8);
+  background: var(--panel-raised);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.cardMeta {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-secondary);
+}
+
+.cardClose {
+  min-height: var(--control);
+  min-width: var(--control);
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) calc(-1 * var(--space-4)) 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cardStatement {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.cardLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+}
+
+.unverified {
+  color: var(--text-secondary);
+}
+
+.cardLink {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  font-weight: var(--weight-medium);
+}
+
+/* Figures: the groups. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.group + .group {
+  margin-top: var(--space-6);
+}
+
+.groupHead {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--space-8);
+}
+
+.figureCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text-value);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardImage {
+  height: 142px;
+  border: 1px dashed var(--line-dashed);
+  border-radius: var(--radius-s);
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-muted);
+}
+
+.figureCaption {
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.figureMeta {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.figureRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-6);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.figureOpen {
+  border-color: var(--accent);
+}
+
+.rowImage {
+  flex: 0 0 58px;
+  height: 46px;
+  border: 1px dashed var(--line-dashed);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.rowWords {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowCaption {
+  overflow-wrap: anywhere;
+}
+
+/* The viewer. */
+.viewerBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--overlay);
+}
+
+.viewer {
+  position: fixed;
+  z-index: 21;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 980px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  background: var(--header);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-dialog-strong);
+  display: flex;
+  flex-direction: column;
+}
+
+.viewerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-6) var(--space-5) var(--space-10);
+  border-bottom: 1px solid var(--line);
+}
+
+.viewerTitle {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.viewerSteps {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.viewerStep {
+  min-height: var(--control);
+  min-width: var(--control);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--size-l);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewerStep[aria-disabled="true"] {
+  color: var(--text-faint);
+  cursor: default;
+}
+
+.viewerBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-10);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10) var(--space-11);
+  align-items: flex-start;
+}
+
+.viewerImage {
+  flex: 1 1 382px;
+  min-width: 0;
+  height: 382px;
+  border: 1px dashed var(--line-dashed);
+  border-radius: var(--radius);
+  background: var(--page);
+  font-family: var(--font-mono);
+  font-size: var(--size-body);
+  color: var(--text-muted);
+}
+
+.viewerWords {
+  flex: 1 1 340px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+}
+
+.viewerCaption {
+  margin: 0;
+  font-size: var(--size-xl);
+  line-height: 1.4;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.viewerPart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.viewerHead {
+  margin: 0;
+  font-size: var(--size-m);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+.viewerText {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.viewerCode {
+  display: block;
+  padding: var(--space-5) var(--space-6);
+  background: var(--page);
+  border-radius: var(--radius-s);
+  font-family: var(--font-mono);
+  font-size: var(--size-s);
+  line-height: var(--leading-prose);
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.citer,
+.citer:hover {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  text-decoration: none;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+}
+
+.citerId {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--amber);
+}
+
+.citerText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.viewerNone,
+.viewerSkipped {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.viewerMeta {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.viewerFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-7) var(--space-10);
+  border-top: 1px solid var(--line);
+}
+
+.viewerLink,
+.viewerLink:hover {
+  min-height: var(--control);
+  padding: 0 var(--space-8);
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}

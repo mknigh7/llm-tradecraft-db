@@ -1,0 +1,393 @@
+/* Clusters, as the Clusters artboard draws it: the heading with "New
+   cluster", the form that button opens, and two columns: the list and
+   the cluster shown. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-6) var(--space-10);
+}
+
+.about {
+  flex: 1 1 480px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-h1);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.lead {
+  margin: var(--space-2) 0 0;
+  max-width: 76ch;
+  color: var(--text-muted);
+}
+
+/* Where the cluster shown puts its notices: at the top of the page, and
+   no box of its own. */
+.slot {
+  display: contents;
+}
+
+/* "Name of the new cluster". */
+.newForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-8) var(--space-9);
+  background: var(--panel);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+}
+
+.newLabel {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+}
+
+.input {
+  min-height: var(--control);
+  width: 100%;
+  padding: 0 var(--space-6);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  /* The size is its label's where it stands inside one, as the canvas
+     draws it: 13px for the new cluster's name. */
+  font: inherit;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.newAlert {
+  flex: 1 1 100%;
+  order: 1;
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+
+.newNotice {
+  flex: 1 1 100%;
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+  align-items: flex-start;
+}
+
+/* The list. The canvas measures its 300px inside its border. */
+.list {
+  flex: 1 1 302px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.row {
+  min-height: 56px;
+  padding: var(--space-5) var(--space-8);
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--text-value);
+  text-align: left;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.row:hover {
+  color: var(--text-value);
+}
+
+.row:first-child {
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+}
+
+.row[aria-current="true"] {
+  border-left-color: var(--accent);
+  background: var(--panel-raised);
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.rowName {
+  font-weight: var(--weight-medium);
+}
+
+.rowCount {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.listNote {
+  padding: var(--space-5) var(--space-8);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+/* The cluster shown. */
+.cluster {
+  flex: 3 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+}
+
+.panel {
+  padding: var(--space-9);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.none {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.nameRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+}
+
+.name {
+  margin: 0;
+  flex: 1 1 320px;
+  min-width: 0;
+  font-size: var(--size-h2);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.notesLabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+}
+
+.notes {
+  width: 100%;
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-value);
+  /* Inside its label, and so in the label's 13px, as the canvas draws it. */
+  font: inherit;
+  line-height: var(--leading);
+  resize: vertical;
+}
+
+.saveRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.saved {
+  color: var(--green);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.box {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.member {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-8);
+  padding: var(--space-5) var(--space-8);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.memberNames {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.memberTitle {
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  color: var(--text-value);
+}
+
+.memberTitle:hover {
+  color: var(--text-value);
+}
+
+.meta {
+  font-size: var(--size-m);
+  color: var(--text-muted);
+}
+
+.moves {
+  font-size: var(--size-m);
+  color: var(--amber);
+}
+
+.noMembers {
+  margin: 0;
+  padding: var(--space-7) var(--space-8);
+  color: var(--text-muted);
+}
+
+.add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-7) var(--space-8);
+}
+
+.addLabel {
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+}
+
+.find {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.findInput {
+  composes: input;
+  flex: 1 1 240px;
+  width: auto;
+}
+
+.found {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-8);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.foundNames {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.foundTitle {
+  color: var(--text-value);
+}
+
+.nothing {
+  margin: 0;
+  padding: var(--space-4) 0 0;
+  border-top: 1px solid var(--line-soft);
+  color: var(--text-muted);
+}
+
+.evidenceHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-8);
+}
+
+.evidenceNote {
+  font-size: var(--size-m);
+  color: var(--text-muted);
+}
+
+.evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-8);
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text-value);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.evidence:hover {
+  color: var(--text-value);
+}
+
+.evidence:focus-visible {
+  outline-offset: -2px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+}
+
+.source {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.more {
+  min-height: var(--control);
+  padding: 0 var(--space-8);
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}

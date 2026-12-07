@@ -1,0 +1,313 @@
+# Development database, Postgres with the pgvector extension available, the
+# API, the job worker, and on request the reverse proxy with the frontend.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: llm_tradecraft
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-llm_tradecraft}
+      POSTGRES_DB: llm_tradecraft
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U llm_tradecraft -d llm_tradecraft"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Refuses to start until the database is migrated
+  # (`docker compose run --rm admin db migrate`).
+  api:
+    build: .
+    # The application's own settings: the model proxy's address and key and
+    # the model aliases (.env.example). What `environment` sets below wins
+    # over the file, so a DATABASE_URL written there for the host's tools
+    # does not reach the container. Without a .env the defaults apply.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # The application's own role, which reads and writes rows and nothing
+      # else (db/roles.py); `llm-tradecraft-admin db app-role` makes it,
+      # with the password APP_DATABASE_PASSWORD of .env. The account that
+      # owns the tables (POSTGRES_PASSWORD) is for the migrations, the
+      # dumps and the commands run on the host.
+      #
+      # The password is placed in the URL as it is. If it has characters
+      # that mean something in a URL (@ : / ? # %), set APP_DATABASE_URL to
+      # the whole URL with the password percent-encoded. (It was
+      # API_DATABASE_URL while the services connected as the owner; that
+      # name is no longer read, so an old one cannot keep them there.)
+      DATABASE_URL: ${APP_DATABASE_URL:-postgresql+psycopg://llm_tradecraft_app:${APP_DATABASE_PASSWORD:-llm_tradecraft_app}@db:5432/llm_tradecraft}
+      # .env is given whole, and the owner's password is in it, in an
+      # OWNER_DATABASE_URL for the admin service, and in an API_DATABASE_URL
+      # left from before. Not here.
+      POSTGRES_PASSWORD: ""
+      API_DATABASE_URL: ""
+      OWNER_DATABASE_URL: ""
+      # The client's address is taken from the forwarded header only when
+      # the request comes from the proxy (design 10.1).
+      FORWARDED_ALLOW_IPS: 172.30.57.2
+    # As for the worker, below.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    networks:
+      - default
+      - edge
+    ports:
+      # Loopback only: the API speaks plain HTTP, and design 10.1 keeps that
+      # off the network. A TLS-terminating reverse proxy comes before any
+      # wider exposure.
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Runs queued jobs (design 6.9). Like the API, it refuses to start until
+  # the database is migrated. For more throughput:
+  #   docker compose up -d --scale worker=3
+  worker:
+    build: .
+    command: ["/app/.venv/bin/llm-tradecraft-worker"]
+    # As for the API: every model stage is a call the worker makes.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${APP_DATABASE_URL:-postgresql+psycopg://llm_tradecraft_app:${APP_DATABASE_PASSWORD:-llm_tradecraft_app}@db:5432/llm_tradecraft}
+      # .env is given whole, and the owner's password is in it, in an
+      # OWNER_DATABASE_URL for the admin service, and in an API_DATABASE_URL
+      # left from before. Not here.
+      POSTGRES_PASSWORD: ""
+      API_DATABASE_URL: ""
+      OWNER_DATABASE_URL: ""
+    # Nothing is written but to /tmp, no capability is kept and none is
+    # gained (design 10.1): the worker parses documents from the internet.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    # An init process, so that a process left behind by a killed job is
+    # collected when it exits.
+    init: true
+    # Longer than the time a running job is given to finish
+    # (WORKER_STOP_GRACE_SECONDS, 30 by default), so the worker can put the
+    # job back in the queue itself.
+    stop_grace_period: 45s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Feed intake (design 6.12): every five minutes, queue the polls and the
+  # triage jobs that are due. The tick is quick and fetches nothing; the
+  # worker runs what it queues. It does nothing until FEEDS_ENABLED=true is
+  # in .env. A tick that fails does not end the loop, and a tick that is
+  # still running makes the next one return at once.
+  scheduler:
+    build: .
+    command: ["sh", "-c", "while true; do /app/.venv/bin/llm-tradecraft-admin feeds tick; sleep 300; done"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${APP_DATABASE_URL:-postgresql+psycopg://llm_tradecraft_app:${APP_DATABASE_PASSWORD:-llm_tradecraft_app}@db:5432/llm_tradecraft}
+      # .env is given whole, and the owner's password is in it, in an
+      # OWNER_DATABASE_URL for the admin service, and in an API_DATABASE_URL
+      # left from before. Not here.
+      POSTGRES_PASSWORD: ""
+      API_DATABASE_URL: ""
+      OWNER_DATABASE_URL: ""
+    # As for the worker, above.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    # An init process, so that `docker compose stop` ends the loop at once.
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # The administration commands, run from the image as the account that
+  # owns the tables: the migrations, the application's role, the first key,
+  # the ATT&CK import, the embedding models. One command each, and the
+  # container is gone when it ends:
+  #   docker compose run --rm admin db migrate
+  #   docker compose run --rm admin db app-role
+  #   docker compose run --rm admin key create --name NAME --role operator
+  # deploy/upgrade.sh runs the first two with the application stopped.
+  # Never started by `docker compose up`.
+  admin:
+    build: .
+    profiles: ["admin"]
+    entrypoint: ["/app/.venv/bin/llm-tradecraft-admin"]
+    # As for the API: the model proxy's settings, which `embeddings
+    # register` asks, and APP_DATABASE_PASSWORD, which `db app-role` gives
+    # the role.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # The owner's address, by the database's name on the Compose network.
+      # The DATABASE_URL of .env is the host's (localhost) and does not
+      # reach the container. As for APP_DATABASE_URL above: a password with
+      # characters that mean something in a URL goes into
+      # OWNER_DATABASE_URL, whole and percent-encoded.
+      DATABASE_URL: ${OWNER_DATABASE_URL:-postgresql+psycopg://llm_tradecraft:${POSTGRES_PASSWORD:-llm_tradecraft}@db:5432/llm_tradecraft}
+      APP_DATABASE_PASSWORD: ${APP_DATABASE_PASSWORD:-llm_tradecraft_app}
+      POSTGRES_PASSWORD: ""
+      API_DATABASE_URL: ""
+      OWNER_DATABASE_URL: ""
+    # As for the worker, above.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Dumps the database on a schedule (deploy/backup-service.sh, which runs
+  # deploy/backup.sh): every BACKUP_INTERVAL_HOURS hours (24; 0 for none)
+  # into BACKUP_DIR on the host (./backups), the newest BACKUP_KEEP (7)
+  # kept, and none made when less than BACKUP_MIN_FREE_MB (1024) would stay
+  # free. All four are read from .env. A container keeps the settings it
+  # was made with: after a change, `docker compose up -d backup`.
+  #
+  # The folder must exist and belong to the user the service runs as,
+  # BACKUP_UID and BACKUP_GID (1000 each): the dumps are that user's, for
+  # nobody else to read, and deploy/restore.sh reads them on the host.
+  backup:
+    image: pgvector/pgvector:pg17
+    entrypoint: ["/deploy/backup-service.sh"]
+    user: "${BACKUP_UID:-1000}:${BACKUP_GID:-1000}"
+    environment:
+      BACKUP_IN_CONTAINER: "1"
+      PGHOST: db
+      PGPASSWORD: ${POSTGRES_PASSWORD:-llm_tradecraft}
+      BACKUP_DIR: /backups
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+      BACKUP_KEEP: ${BACKUP_KEEP:-7}
+      BACKUP_MIN_FREE_MB: ${BACKUP_MIN_FREE_MB:-1024}
+      BACKUP_DATABASE: ${BACKUP_DATABASE:-llm_tradecraft}
+    volumes:
+      - ./deploy/backup.sh:/deploy/backup.sh:ro
+      - ./deploy/backup-service.sh:/deploy/backup-service.sh:ro
+      - type: bind
+        source: ${BACKUP_DIR:-./backups}
+        target: /backups
+        bind:
+          # A folder Docker makes is root's, and the service could not
+          # write to it. Better that the service does not start.
+          create_host_path: false
+    # It needs to write nowhere but the folder of the dumps.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # An init process, so that `docker compose stop` ends the loop at once.
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Serves the frontend under /app/ and passes the rest to the API
+  # (deploy/Caddyfile). The frontend is built into its image
+  # (deploy/proxy.Dockerfile), so the host needs no Node:
+  # `docker compose --profile frontend build proxy` builds it again after
+  # the source has changed. Started only when asked for:
+  #   docker compose --profile frontend up -d proxy
+  proxy:
+    build:
+      context: .
+      dockerfile: deploy/proxy.Dockerfile
+      args:
+        # Where the build fetches the frontend's packages from. Set it in
+        # .env where npm's own registry cannot be reached.
+        NPM_CONFIG_REGISTRY: ${NPM_CONFIG_REGISTRY:-https://registry.npmjs.org/}
+    profiles: ["frontend"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://:8080}
+      # Where the API is. Another address serves an API run outside compose.
+      API_UPSTREAM: ${API_UPSTREAM:-api:8000}
+    volumes:
+      # The certificate for a SITE_ADDRESS with a host name, from files:
+      # TLS_CERT_FILE is the certificate on the host, with the certificates
+      # between it and its authority after it (PEM), and TLS_KEY_FILE its
+      # key. An empty file where none is named: with neither, the proxy
+      # behaves as it did without these settings, and with one of the two
+      # it does not start (deploy/proxy-entrypoint.sh). The proxy reads
+      # them as root with no capability to pass a file's permissions by:
+      # the key must be root's to read (owner root, mode 0400).
+      - ${TLS_CERT_FILE:-/dev/null}:/certs/cert.pem:ro
+      - ${TLS_KEY_FILE:-/dev/null}:/certs/key.pem:ro
+    # Only what lets it listen on a port below 1024, which a deployment
+    # does (443). Its image gives the program that capability by its file,
+    # and without it in the set the program would not start.
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      edge:
+        # Fixed, so the API can trust the forwarded header from it alone.
+        ipv4_address: 172.30.57.2
+    ports:
+      # Loopback only, like the API: this default speaks plain HTTP.
+      - "127.0.0.1:${PROXY_PORT:-8080}:8080"
+      # HTTPS, which is served only when SITE_ADDRESS has a host name. A
+      # deployment publishes it to the network: PROXY_HTTPS_BIND=0.0.0.0
+      # and PROXY_HTTPS_PORT=443. With no port named, Docker takes a free
+      # one on loopback, so that no port has to be free for a proxy that
+      # speaks plain HTTP.
+      - "${PROXY_HTTPS_BIND:-127.0.0.1}:${PROXY_HTTPS_PORT:-}:443"
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  # Between the proxy and the API only.
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.57.0/24
+          gateway: 172.30.57.1
+          # Addresses given out by themselves come from the upper half, so
+          # none of them takes the proxy's fixed one.
+          ip_range: 172.30.57.128/25
+
+volumes:
+  pgdata:

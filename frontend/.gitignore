@@ -1,0 +1,10 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+
+# Reference pictures of the canvas (scripts/reference.sh)
+.reference/
+
+# The test stack's keys and what it seeded (deploy/e2e/stack.sh)
+e2e/.stack/

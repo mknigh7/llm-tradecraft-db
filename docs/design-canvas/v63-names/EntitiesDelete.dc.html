@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Entities, delete dialog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 1160px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Feeds.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Feeds</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+
+<section aria-label="Entities">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">Entities</h1>
+<p style="margin: 4px 0 0; max-width: 76ch; color: #A9B2BF">The canonical actors, tools and malware families that report names resolve to. Each one keeps every name it is known by, so a search for one alias finds them all.</p>
+</section>
+
+<div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; background: #2A2213; border: 1px solid #5A4520; border-radius: 8px">
+<div style="flex: 1 1 320px; color: #F6BD6B"><strong style="font-weight: 600">11 names are waiting to be resolved.</strong> A name that is not an exact alias match stays unlinked until you resolve it to an entity, create a new entity from it, or reject it.</div>
+<a href="ReviewQueue.dc.html" style="min-height: 44px; padding: 0 14px; display: flex; align-items: center; border: 1px solid #8A6A2C; border-radius: 8px; color: #F6BD6B; font-weight: 600; text-decoration: none">Resolve in the review queue</a>
+</div>
+
+<sc-if value="{{deleted}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding: 12px 16px; background: #12301F; border: 1px solid #1F5A3A; border-radius: 8px; color: #7FD6A8">{{deleted}}</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<div role="group" aria-label="Kind" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{kinds}}" as="k" hint-placeholder-count="3">
+<button type="button" onClick="{{k.pick}}" aria-pressed="{{k.pressed}}" style="min-height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 1px solid {{k.border}}; border-radius: 8px; background: {{k.bg}}; color: {{k.fg}}; font: inherit; font-weight: 500; cursor: pointer">{{k.label}}<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{k.n}}</span></button>
+</sc-for>
+</div>
+<div role="group" aria-label="Source" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="color: #A9B2BF; font-size: 13px">Source</span>
+<sc-for list="{{sources}}" as="s" hint-placeholder-count="4">
+<button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="min-height: 44px; padding: 0 14px; border: 1px solid {{s.border}}; border-radius: 22px; background: transparent; color: {{s.fg}}; font: inherit; font-size: 13px; cursor: pointer">{{s.label}}</button>
+</sc-for>
+</div>
+<div style="flex: 1 1 320px; display: flex; flex-wrap: wrap; gap: 8px">
+<input id="en-q" type="search" aria-label="Find by name or alias" placeholder="Find by name or alias" style="flex: 1 1 220px; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit">
+<button type="button" onClick="{{runSearch}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Find</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section aria-labelledby="en-list" style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<h2 id="en-list" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">{{listLabel}}</h2>
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px; overflow: hidden">
+<sc-for list="{{rows}}" as="e" hint-placeholder-count="6">
+<button type="button" onClick="{{e.pick}}" aria-pressed="{{e.pressed}}" style="width: 100%; min-height: 64px; box-sizing: border-box; padding: 10px 20px 10px 17px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; text-align: left; border: 0; border-bottom: 1px solid #1E2530; border-left: 3px solid {{e.edge}}; background: {{e.bg}}; color: #E6E9EE; font: inherit; cursor: pointer">
+<span style="flex: 1 1 220px; min-width: 0"><span style="font-weight: 600; color: #F2F4F7">{{e.name}}</span><span style="display: block; color: #A9B2BF; font-size: 13px">{{e.also}}</span></span>
+<span style="flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF"><span style="color: #C9D1DB">{{e.attack}}</span><span>{{e.counts}}</span></span>
+</button>
+</sc-for>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 24px 20px; color: #A9B2BF">{{noRows}}</p>
+</sc-if>
+</div>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">New entities are created from a name in a report: by an operator in the review queue, or from a model's answer about the name.</p>
+</section>
+
+<sc-if value="{{has}}" hint-placeholder-val="{{true}}">
+<article aria-labelledby="en-name" style="flex: 1.3 1 520px; min-width: 0; background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+
+<div style="padding: 20px 24px; border-bottom: 1px solid #1E2530">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<h2 id="en-name" style="margin: 0; font-size: 20px; font-weight: 600; color: #FFFFFF">{{d.name}}</h2>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #1E2530; color: #C9D1DB">{{d.kind}}</span>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: {{d.srcBg}}; color: {{d.srcFg}}">{{d.srcChip}}</span>
+<sc-if value="{{d.canDelete}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{openDelete}}" style="margin-left: auto; min-height: 44px; padding: 0 16px; border: 1px solid #FF9A8F; border-radius: 8px; background: transparent; color: #FF9A8F; font: inherit; font-weight: 600; cursor: pointer">Delete</button>
+</sc-if>
+</div>
+<div style="margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A9B2BF">{{d.attackLine}}</div>
+<p style="margin: 10px 0 0; max-width: 72ch; color: #C9D1DB">{{d.desc}}</p>
+<p style="margin: 8px 0 0; color: #A9B2BF; font-size: 13px">{{d.srcNote}}</p>
+</div>
+
+<section aria-labelledby="en-al" style="padding: 16px 24px; border-bottom: 1px solid #1E2530; display: flex; flex-direction: column; gap: 10px">
+<h3 id="en-al" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">Names and aliases · {{d.nAliases}}</h3>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{d.aliases}}" as="a" hint-placeholder-count="5">
+<li style="padding: 5px 10px; display: flex; align-items: baseline; gap: 8px; border: 1px solid {{a.border}}; border-radius: 6px; background: #0E1116; color: #E6E9EE">{{a.name}}<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{a.fg}}">{{a.src}}</span></li>
+</sc-for>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<input id="en-alias" type="text" aria-label="New alias" placeholder="Add a name this is also known by" style="flex: 1 1 240px; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid {{aliasBorder}}; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit">
+<button type="button" onClick="{{addAlias}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Add alias</button>
+</div>
+<sc-if value="{{aliasErr}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="color: #FF9A8F">{{aliasErr}}</div>
+</sc-if>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">A name can belong to only one {{d.kind}}, ignoring case. Names in reports that match an alias exactly are linked without review.</p>
+</section>
+
+<section aria-labelledby="en-tool" style="padding: 16px 24px; border-bottom: 1px solid #1E2530; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px">
+<h3 id="en-tool" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">{{d.notesHead}}</h3>
+<button type="button" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer">Edit</button>
+</div>
+<sc-if value="{{d.isTool}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline"><span style="color: #A9B2BF">Tool kind</span><span style="padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #1E2530; color: #C9D1DB">{{d.toolKind}}</span></div>
+</sc-if>
+<p style="margin: 0; max-width: 72ch; color: #C9D1DB"><span style="color: #A9B2BF">Reproducibility notes · </span>{{d.repro}}</p>
+</section>
+
+<section aria-labelledby="en-rep" style="padding: 16px 24px 8px; display: flex; flex-direction: column; gap: 4px">
+<h3 id="en-rep" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">Linked reports · {{d.nReports}}</h3>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">Under each report: the names in it that were linked to this {{d.kind}}, and whether a name matched an alias exactly, an operator chose, or a model decided. Up to 20 names for a report.</p>
+<ul style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{d.reports}}" as="r" hint-placeholder-count="3">
+<li style="padding: 4px 0 10px; border-bottom: 1px solid #1E2530">
+<a href="ReportDetail.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: #F2F4F7; text-decoration: none">{{r.title}}</a>
+<div style="margin-top: -6px; color: #A9B2BF; font-size: 13px">{{r.meta}}</div>
+<sc-for list="{{r.hows}}" as="w" hint-placeholder-count="1">
+<div style="margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{w}}</div>
+</sc-for>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{d.noReports}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 8px 0 12px; color: #A9B2BF">No report is linked to this entity yet.</p>
+</sc-if>
+<sc-if value="{{d.moreReports}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 10px 0 8px; color: #A9B2BF; font-size: 13px">{{d.moreReports}}</p>
+</sc-if>
+</section>
+
+</article>
+</sc-if>
+
+</div>
+</main>
+
+<sc-if value="{{mDelete}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; background: rgba(5, 7, 10, 0.72); display: flex; align-items: flex-start; justify-content: center; padding: 96px 16px 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="en-del" style="width: 100%; max-width: 600px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="en-del" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">{{del.title}}</h2>
+<p style="margin: 0; color: #C9D1DB">{{del.intro}}</p>
+<fieldset style="margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<legend style="padding: 0; margin-bottom: 10px; color: #F2F4F7; font-weight: 600">{{del.legend}}</legend>
+<label for="en-del-again" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid {{del.againBorder}}; border-radius: 8px; cursor: pointer">
+<input id="en-del-again" type="radio" name="en-del-names" checked="{{del.isAgain}}" onChange="{{del.pickAgain}}" style="flex: none; width: 16px; height: 16px; margin: 3px 0 0; accent-color: #F2A33A">
+<span><span style="display: block; color: #F2F4F7; font-weight: 500">Decide its names again</span><span style="display: block; color: #A9B2BF; font-size: 13px">Each is decided as a new name is: one that another entity has as an alias goes to that entity, one on the list of names that are never an entity is rejected, and the rest wait in the review queue. A model may be asked about those, and may make this entity again.</span></span>
+</label>
+<label for="en-del-reject" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid {{del.rejectBorder}}; border-radius: 8px; cursor: pointer">
+<input id="en-del-reject" type="radio" name="en-del-names" checked="{{del.isReject}}" onChange="{{del.pickReject}}" style="flex: none; width: 16px; height: 16px; margin: 3px 0 0; accent-color: #F2A33A">
+<span><span style="display: block; color: #F2F4F7; font-weight: 500">{{del.rejectLabel}}</span><span style="display: block; color: #A9B2BF; font-size: 13px">The names are rejected. Its own names, and each name a report wrote for it, are remembered as never an entity, so it is not made again from the next report. A name that another entity has is not remembered.</span></span>
+</label>
+</fieldset>
+<sc-if value="{{del.err}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="color: #FF9A8F">{{del.err}}</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{closeDelete}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Keep the entity</button>
+<button type="button" onClick="{{doDelete}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #FF9A8F; border-radius: 8px; background: transparent; color: #FF9A8F; font: inherit; font-weight: 600; cursor: pointer">Delete</button></div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"startOn":{"editor":"select","default":"malware","options":["actor","tool","malware"]},"source":{"editor":"enum","default":"model","options":["all","attack","operator","model"]},"dialog":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const kind = st.kind || (this.props.startOn ?? 'malware');
+const source = st.source || (this.props.source ?? 'model');
+const q = st.q || '';
+const extra = st.extra || {};
+const selBy = st.selBy || {};
+const gone = st.gone || {};
+const del = st.del !== undefined ? st.del : ((this.props.dialog ?? true) ? { choice: '', err: '' } : null);
+
+const A = 'attack', O = 'operator', M = 'model';
+const rp = (title, meta, ...hows) => ({ title, meta, hows });
+const R1 = ['OAuth application abuse in mail tenants', 'Sample Publisher One · published 2026-10-21'];
+const R2 = ['Phishing kit targets identity provider sign-in pages', 'Sample Publisher Five · published 2026-10-30'];
+const R3 = ['Help-desk impersonation leads to remote tool installs', 'Sample Publisher Two · published 2026-09-18'];
+const R4 = ['Supply chain implant in build pipelines', 'Sample Publisher Three · published 2026-10-02'];
+const R5 = ['Edge device access to utility networks', 'Sample Publisher Four · published 2026-08-27'];
+
+const data = [
+{ id: 'a1', kind: 'actor', name: 'APT29', attack: 'G0016', source: A, total: 7,
+desc: 'Threat group attributed to a foreign intelligence service, active against government, diplomatic and technology targets.',
+aliases: [['APT29', A], ['Cozy Bear', A], ['Midnight Blizzard', A], ['NOBELIUM', A], ['The Dukes', A], ['UNC2452', A], ['Blue Kitsune', O]],
+reports: [rp(R4[0], R4[1], 'written as "Midnight Blizzard" · line 14 · exact alias match', 'written as "APT29" · line 52 · exact alias match'), rp(R1[0], R1[1], 'written as "Blue Kitsune" · line 9 · chosen by an operator on 2026-10-22')] },
+{ id: 'a2', kind: 'actor', name: 'Scattered Spider', attack: 'G1015', source: A, total: 4,
+desc: 'Financially motivated group known for help-desk social engineering and identity provider abuse.',
+aliases: [['Scattered Spider', A], ['Octo Tempest', A], ['Roasted 0ktapus', A], ['UNC3944', A]],
+reports: [rp(R3[0], R3[1], 'written as "UNC3944" · line 6 · exact alias match'), rp(R2[0], R2[1], 'written as "the Spider crew" · line 12 · chosen by an operator on 2026-10-31')] },
+{ id: 'a3', kind: 'actor', name: 'Volt Typhoon', attack: 'G1017', source: A, total: 3,
+desc: 'State-sponsored group that relies on built-in system tools and compromised edge devices for access to critical infrastructure.',
+aliases: [['Volt Typhoon', A], ['BRONZE SILHOUETTE', A], ['Vanguard Panda', A], ['Insidious Taurus', A]],
+reports: [rp(R5[0], R5[1], 'written as "Volt Typhoon" · line 3 · exact alias match')] },
+{ id: 'a6', kind: 'actor', name: 'TA-Jade', attack: '', source: M, total: 1, names: 1,
+desc: 'No description yet.',
+aliases: [['TA-Jade', M]],
+reports: [rp(R2[0], R2[1], 'written as "TA-Jade" · line 44 · decided by a model on 2026-11-21')] },
+{ id: 'a4', kind: 'actor', name: 'Cluster Amber', attack: '', source: O, total: 2, names: 2, byHand: true,
+desc: 'Our working name for the operators behind the mail tenant consent phishing reports. No public attribution.',
+aliases: [['Cluster Amber', O], ['TA-Amber', O]],
+reports: [rp(R1[0], R1[1], 'written as "the Amber cluster" · line 21 · chosen by an operator on 2026-10-22'), rp(R2[0], R2[1], 'written as "TA-Amber" · line 5 · exact alias match')] },
+{ id: 'a5', kind: 'actor', name: 'FIN7', attack: 'G0046', source: A, total: 0,
+desc: 'Financially motivated group active against retail and hospitality organisations.',
+aliases: [['FIN7', A], ['Carbon Spider', A], ['GOLD NIAGARA', A], ['Sangria Tempest', A]],
+reports: [] },
+
+{ id: 't6', kind: 'tool', name: 'RustDesk', attack: '', source: M, total: 2, names: 2,
+desc: 'No description yet.',
+aliases: [['RustDesk', M]],
+reports: [rp(R3[0], R3[1], 'written as "RustDesk" · line 44 · decided by a model on 2026-11-21'), rp(R2[0], R2[1], 'written as "RustDesk" · line 12 · exact alias match')] },
+{ id: 't1', kind: 'tool', name: 'Evilginx', attack: '', source: O, total: 2, names: 1, toolKind: 'open source',
+desc: 'Reverse-proxy phishing framework that relays a sign-in session and captures the session cookie.',
+repro: 'Usable. Open source, runs on our own infrastructure. Needs a registered domain and certificate set up before the campaign starts.',
+aliases: [['Evilginx', O], ['Evilginx2', O], ['Evilginx3', O]],
+reports: [rp(R2[0], R2[1], 'written as "Evilginx3" · line 31 · exact alias match')] },
+{ id: 't2', kind: 'tool', name: 'ScreenConnect', attack: '', source: O, total: 3, toolKind: 'commercial',
+desc: 'Commercial remote management agent, abused for interactive access after a pretext call.',
+repro: 'Usable with our own licence only. Trial instances must not be used for emulation.',
+aliases: [['ScreenConnect', O], ['ConnectWise Control', O]],
+reports: [rp(R3[0], R3[1], 'written as "ScreenConnect" · line 24 · exact alias match')] },
+{ id: 't3', kind: 'tool', name: 'Mimikatz', attack: 'S0002', source: A, total: 6, toolKind: 'open source',
+desc: 'Credential dumper able to obtain plaintext account logins and passwords from memory.',
+repro: 'Usable. Detected by default on managed hosts, so agree exclusions with the defenders beforehand or expect an early stop.',
+aliases: [['Mimikatz', A]],
+reports: [rp(R4[0], R4[1], 'written as "mimikatz" · line 142 · exact alias match')] },
+{ id: 't4', kind: 'tool', name: 'certutil', attack: 'S0160', source: A, total: 5, toolKind: 'LOLBin',
+desc: 'Built-in Windows utility for certificate services, used to download and decode files.',
+repro: 'Usable. Present on every Windows host; nothing to install.',
+aliases: [['certutil', A], ['certutil.exe', A]],
+reports: [rp(R5[0], R5[1], 'written as "certutil.exe" · line 77 · exact alias match')] },
+{ id: 't5', kind: 'tool', name: 'Cobalt Strike', attack: 'S0154', source: A, total: 9, toolKind: 'commercial',
+desc: 'Commercial adversary simulation platform with a post-exploitation agent.',
+repro: 'Not usable at present: we hold no licence. Substitute an agent we are licensed for and note the difference in the brief.',
+aliases: [['Cobalt Strike', A]],
+reports: [rp(R4[0], R4[1], 'written as "Cobalt Strike" · line 118 · exact alias match')] },
+
+{ id: 'm1', kind: 'malware', name: 'SUNBURST', attack: 'S0559', source: A, total: 2,
+desc: 'Trojanized build component that acts as a backdoor after a dormancy period.',
+aliases: [['SUNBURST', A], ['Solorigate', A]],
+reports: [rp(R4[0], R4[1], 'written as "Solorigate" · line 40 · exact alias match')] },
+{ id: 'm2', kind: 'malware', name: 'QakBot', attack: 'S0650', source: A, total: 5,
+desc: 'Modular banking trojan used as an initial access loader.',
+aliases: [['QakBot', A], ['Pinkslipbot', A], ['QBot', A], ['QuackBot', A]],
+reports: [rp(R3[0], R3[1], 'written as "Qbot" · line 88 · exact alias match')] },
+{ id: 'm3', kind: 'malware', name: 'BlackCat', attack: 'S1068', source: A, total: 3,
+desc: 'Ransomware written in Rust, offered as a service to affiliates.',
+aliases: [['BlackCat', A], ['ALPHV', A], ['Noberus', A]],
+reports: [rp(R3[0], R3[1], 'written as "ALPHV" · line 96 · exact alias match')] },
+{ id: 'm5', kind: 'malware', name: 'Ratel Loader', attack: '', source: M, total: 3, names: 3,
+desc: 'No description yet.',
+aliases: [['Ratel Loader', M], ['RatelLoader', O]],
+reports: [rp(R4[0], R4[1], 'written as "Ratel Loader" · line 18 · decided by a model on 2026-11-20'), rp(R1[0], R1[1], 'written as "Ratel Loader" · line 9 · exact alias match'), rp(R2[0], R2[1], 'written as "RatelLoader" · line 31 · chosen by an operator on 2026-11-21')] },
+{ id: 'm4', kind: 'malware', name: 'AmberLoader', attack: '', source: O, total: 1, names: 1,
+desc: 'Our name for the script loader described in the mail tenant reports. Not tracked publicly under one name.',
+aliases: [['AmberLoader', O]],
+reports: [rp(R1[0], R1[1], 'written as "the loader script" · line 63 · chosen by an operator on 2026-10-22')] }
+];
+
+const withAliases = data.map((e) => ({ ...e, aliases: [...e.aliases, ...((extra[e.id] || []).map((n) => [n, O]))] }));
+const live = withAliases.filter((e) => !gone[e.id] && (source === 'all' || e.source === source));
+const ofKind = live.filter((e) => e.kind === kind);
+const ql = q.toLowerCase();
+const hits = ofKind.filter((e) => !ql || e.aliases.some((a) => a[0].toLowerCase().includes(ql)));
+const first = { actor: 'a6', tool: 't6', malware: 'm5' };
+const cur = hits.find((e) => e.id === (selBy[kind] || first[kind])) || hits[0] || null;
+const kindWord = { actor: 'actor', tool: 'tool', malware: 'malware family' };
+const kindPlural = { actor: 'Actors', tool: 'Tools', malware: 'Malware' };
+
+const read = (e, id) => {
+let el = null;
+try { el = e && e.currentTarget && e.currentTarget.parentElement ? e.currentTarget.parentElement.querySelector('input') : null; } catch (x) { el = null; }
+if (!el && typeof document !== 'undefined') el = document.getElementById(id);
+return el;
+};
+
+const addAlias = (e) => {
+if (!cur) return;
+const el = read(e, 'en-alias');
+const name = el && el.value ? String(el.value).trim() : '';
+if (!name) { this.setState({ aliasErr: 'Type a name first.' }); return; }
+const owner = ofKind.find((x) => x.aliases.some((a) => a[0].toLowerCase() === name.toLowerCase()));
+if (owner && owner.id !== cur.id) { this.setState({ aliasErr: 'Another entity of that kind has that name.' }); return; }
+if (owner) { if (el) el.value = ''; this.setState({ aliasErr: '' }); return; }
+if (el) el.value = '';
+this.setState({ aliasErr: '', extra: { ...extra, [cur.id]: [...(extra[cur.id] || []), name] } });
+};
+
+let d = {};
+if (cur) {
+const shown = cur.reports.length;
+d = {
+name: cur.name, kind: kindWord[cur.kind],
+srcChip: cur.source === A ? 'from ATT&CK' : (cur.source === M ? 'model-made' : 'operator-made'),
+srcBg: cur.source === A ? '#16263F' : '#2A2213', srcFg: cur.source === A ? '#8FC0FF' : '#F6BD6B',
+canDelete: cur.source !== A,
+attackLine: cur.attack ? 'ATT&CK ' + cur.attack : 'No ATT&CK ID',
+desc: cur.desc,
+srcNote: cur.source === A ? 'Name and description follow ATT&CK and are updated when a newer release is imported.' : (cur.source === M ? 'A model\'s answer about a name made this entity. ' : '') + 'Name and description are ours and are kept across ATT&CK imports.',
+nAliases: cur.aliases.length,
+aliases: cur.aliases.map((a) => ({ name: a[0], src: a[1] === A ? 'ATT&CK' : a[1], fg: a[1] === A ? '#8FC0FF' : '#F6BD6B', border: a[0] === cur.name ? '#3A4352' : '#262D38' })),
+isTool: cur.kind === 'tool', toolKind: cur.toolKind || 'not set', repro: cur.repro || 'None written yet.',
+notesHead: cur.kind === 'tool' ? 'Can we use it' : 'Notes',
+nReports: cur.total,
+reports: cur.reports,
+noReports: cur.total === 0,
+moreReports: cur.total > shown ? 'Showing ' + shown + ' of ' + cur.total + ' linked reports.' : ''
+};
+}
+
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const setDel = (v) => this.setState({ del: v, aliasErr: '' });
+const doDelete = () => {
+if (!cur || !del) return;
+if (!del.choice) { setDel({ choice: '', err: 'Choose what becomes of its names first.' }); return; }
+if (cur.byHand) { setDel({ choice: del.choice, err: 'An operator linked this entity to a report or a behavior by hand. It cannot be deleted.' }); return; }
+const n = cur.names || 0;
+const said = del.choice === 'reject'
+? 'Deleted "' + cur.name + '". ' + plural(n, 'name that was resolved to it is rejected', 'names that were resolved to it are rejected') + ', and ' + plural(cur.aliases.length, 'name is', 'names are') + ' remembered as never an entity.'
+: 'Deleted "' + cur.name + '". ' + plural(n, 'name that was resolved to it is decided again', 'names that were resolved to it are decided again') + '. Those that nothing settles wait in the review queue.';
+this.setState({ gone: { ...gone, [cur.id]: true }, del: null, deleted: said, aliasErr: '' });
+};
+const dlg = cur && del ? {
+title: 'Delete this ' + kindWord[cur.kind] + '?',
+intro: '"' + cur.name + '" is removed with its ' + plural(cur.aliases.length, 'name', 'names') + ' and its links to ' + plural(cur.total, 'report', 'reports') + '. This cannot be undone.',
+legend: 'What becomes of the ' + plural(cur.names || 0, 'name that was resolved to it', 'names that were resolved to it'),
+rejectLabel: 'It is not ' + (cur.kind === 'actor' ? 'an actor' : 'a ' + kindWord[cur.kind]) + ': reject its names',
+isAgain: del.choice === 'again', isReject: del.choice === 'reject',
+againBorder: del.choice === 'again' ? accent : '#3A4352', rejectBorder: del.choice === 'reject' ? accent : '#3A4352',
+pickAgain: () => setDel({ choice: 'again', err: '' }),
+pickReject: () => setDel({ choice: 'reject', err: '' }),
+err: del.err || ''
+} : {};
+
+return {
+accent,
+mDelete: !!(cur && del && cur.source !== A),
+del: dlg,
+openDelete: () => setDel({ choice: '', err: '' }),
+closeDelete: () => setDel(null),
+doDelete,
+deleted: st.deleted || '',
+sources: [['all', 'All'], ['attack', 'ATT&CK'], ['operator', 'Operator'], ['model', 'Model']].map((s) => {
+const on = s[0] === source;
+return { label: s[1], pressed: on ? 'true' : 'false', border: on ? accent : '#3A4352', fg: on ? accent : '#A9B2BF', pick: () => this.setState({ source: s[0], aliasErr: '' }) };
+}),
+kinds: ['actor', 'tool', 'malware'].map((k) => {
+const on = k === kind;
+return {
+label: kindPlural[k], n: live.filter((e) => e.kind === k).length,
+pressed: on ? 'true' : 'false',
+border: on ? accent : '#3A4352', bg: on ? '#1E2530' : 'transparent', fg: on ? '#FFFFFF' : '#C9D1DB',
+pick: () => this.setState({ kind: k, aliasErr: '' })
+};
+}),
+runSearch: (e) => { const el = read(e, 'en-q'); this.setState({ q: el && el.value ? String(el.value).trim() : '', aliasErr: '' }); },
+listLabel: q ? kindPlural[kind] + ' with a name matching "' + q + '"' : kindPlural[kind] + ', by name',
+rows: hits.map((e) => {
+const on = cur && e.id === cur.id;
+const others = e.aliases.filter((a) => a[0] !== e.name).map((a) => a[0]);
+return {
+name: e.name,
+also: others.length ? 'also ' + others.slice(0, 3).join(', ') + (others.length > 3 ? ' and ' + (others.length - 3) + ' more' : '') : 'no other names',
+attack: e.attack || (e.source === M ? 'model-made' : 'operator-made'),
+counts: e.total + (e.total === 1 ? ' report' : ' reports'),
+pressed: on ? 'true' : 'false', edge: on ? accent : 'transparent', bg: on ? '#1B212B' : 'transparent',
+pick: () => this.setState({ selBy: { ...selBy, [kind]: e.id }, aliasErr: '' })
+};
+}),
+noRows: hits.length ? '' : 'No ' + kindWord[kind] + ' has a name matching that. If a report uses it, it will be waiting in the review queue.',
+has: !!cur,
+d,
+addAlias,
+aliasErr: st.aliasErr || '',
+aliasBorder: st.aliasErr ? '#FF9A8F' : '#3A4352'
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,615 @@
+/* A brief's page, as the Brief artboard draws it. */
+.page {
+  width: 100%;
+  max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: var(--space-9) var(--page-gutter) 56px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+}
+
+/* The title with its chip, the line under it and the tags; the buttons. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6) var(--space-12);
+}
+
+.about {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-h1);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.drafted {
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+/* What the copy or the download came to, under the buttons. */
+.exportNote {
+  flex-basis: 100%;
+  text-align: right;
+  font-size: var(--size-m);
+  color: var(--green);
+}
+
+.exportFailed {
+  composes: exportNote;
+  color: var(--red);
+}
+
+/* The tags: each a button around its chip, then "Add tag". */
+.tags {
+  margin-top: var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tagButton {
+  min-height: var(--control);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tagChip {
+  padding: 3px var(--space-5);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  background: var(--chip);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.tagOpen {
+  composes: tagChip;
+  border-color: var(--accent);
+}
+
+.addTag {
+  min-height: var(--control);
+  padding: 0 var(--space-5);
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+/* The box under the tags: the briefs that carry the open tag, or the
+   form of "Add tag". */
+.tagPanel {
+  margin-top: var(--space-2);
+  /* The canvas measures a box without its padding and border. */
+  max-width: calc(640px + 2 * var(--space-8) + 2px);
+  padding: var(--space-6) var(--space-8);
+  background: var(--panel);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tagTitle {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.tagged {
+  min-height: var(--control);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.taggedName {
+  color: var(--text-value);
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.small {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.removeRow {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+/* What a tag write came to once its form or panel is closed. */
+.said {
+  display: flex;
+}
+
+/* The service's notice, under the header. */
+.note {
+  margin: 0;
+  max-width: calc(96ch + 2 * var(--space-7) + 2px);
+  padding: var(--space-5) var(--space-7);
+  border-left: 2px solid var(--line-control);
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+/* The two amber notices: superseded references, a deleted source. */
+.warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  padding: var(--space-6) var(--space-8);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+}
+
+.warningText {
+  flex: 1 1 320px;
+  color: var(--amber);
+}
+
+.warningStrong {
+  font-weight: var(--weight-semibold);
+}
+
+.deletedStrong {
+  color: var(--text-strong);
+}
+
+.relink {
+  min-height: var(--control-bordered);
+  padding: 0 var(--space-7);
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--amber-line-strong);
+  border-radius: var(--radius);
+  color: var(--amber);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.relink:hover {
+  color: var(--amber);
+}
+
+/* The outline at the left, the three boxes at the right. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  align-items: flex-start;
+}
+
+.article {
+  flex: 1 1 620px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-11);
+}
+
+.overline {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.overline:focus {
+  outline: none;
+}
+
+.overline:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.objective {
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--size-l);
+  color: var(--text-value);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) 40px;
+}
+
+.scopeHead {
+  composes: overline;
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.groupLabel {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+  margin-bottom: var(--space-3);
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.item {
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--line-control);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.none {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.stepsHead {
+  composes: overline;
+  margin-bottom: var(--space-6);
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.step {
+  display: flex;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-9) var(--space-4);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.stepSuperseded {
+  composes: step;
+  border-left-color: var(--amber);
+}
+
+.stepNumber {
+  flex: none;
+  width: 28px;
+  font-family: var(--font-mono);
+  font-size: var(--size-brand);
+  font-weight: var(--weight-medium);
+  color: var(--accent);
+}
+
+.stepBody {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.stepTitle {
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+  overflow-wrap: anywhere;
+}
+
+.procedure {
+  color: var(--text-secondary);
+  max-width: 72ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+}
+
+.technique,
+.action,
+.superseded,
+.verified {
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-chip);
+  overflow-wrap: anywhere;
+}
+
+.technique {
+  background: var(--chip);
+  color: var(--text-secondary);
+}
+
+.action {
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+
+.superseded {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.verified {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+/* One behavior a step emulates: its number and statement, its chips,
+   and the way to its cited lines. */
+.behavior {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.statement {
+  max-width: 72ch;
+  color: var(--text-secondary);
+  font-size: var(--size-m);
+  overflow-wrap: anywhere;
+}
+
+.ordinal {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.ordinalPlain {
+  composes: ordinal;
+  color: var(--text-muted);
+}
+
+.lost {
+  padding-bottom: var(--space-4);
+  color: var(--red);
+  font-size: var(--size-m);
+}
+
+.cite {
+  min-height: var(--control);
+  padding: 0;
+  align-self: flex-start;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.quote {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-5) var(--space-7);
+  border-left: 2px solid var(--line-control);
+  background: var(--page);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+
+.quoteText {
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.quoteLink {
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.figureLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-8);
+}
+
+.list {
+  margin: 0;
+  padding: 0 0 0 18px;
+  max-width: calc(72ch + 18px);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.notReproduced {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.notCard {
+  padding: var(--space-6) var(--space-8);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  max-width: calc(76ch + 2 * var(--space-8) + 2px);
+  overflow-wrap: anywhere;
+}
+
+.what {
+  font-weight: var(--weight-medium);
+  color: var(--text-value);
+}
+
+.why {
+  color: var(--text-muted);
+}
+
+.whyLabel {
+  color: var(--text-secondary);
+}
+
+.aside {
+  flex: 0 1 340px;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.outline {
+  padding: var(--space-4) var(--space-9);
+  background: var(--header);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+}
+
+.outlineLink {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.outlineLink:hover {
+  color: var(--text);
+}
+
+.box {
+  padding: var(--space-8) var(--space-9);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.boxHead {
+  margin: 0 0 var(--space-3);
+  font-size: var(--size-body);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.metaHead {
+  composes: boxHead;
+  margin-bottom: var(--space-5);
+}
+
+.source {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.sourceTitle {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.sourceGone {
+  composes: sourceTitle;
+  color: var(--text-muted);
+}
+
+.sourceNote {
+  font-size: var(--size-m);
+  color: var(--text-muted);
+}
+
+.amber {
+  color: var(--amber);
+}
+
+.red {
+  color: var(--red);
+}
+
+.meta {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3) var(--space-8);
+  font-size: var(--size-m);
+}
+
+/* A row's two cells are the grid's own. */
+.metaRow {
+  display: contents;
+}
+
+.metaLabel {
+  color: var(--text-muted);
+}
+
+.metaValue {
+  margin: 0;
+  font-family: var(--font-mono);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.jobLink {
+  margin-top: var(--space-3);
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

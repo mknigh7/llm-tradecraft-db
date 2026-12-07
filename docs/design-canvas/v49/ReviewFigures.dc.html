@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Select figures</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 1160px; box-sizing: border-box; display: flex; flex-direction: column; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="flex-grow: 1; width: 100%; box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 20px 24px 32px; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px">
+<a href="ReviewQueue.dc.html" style="min-height: 44px; display: flex; align-items: center; text-decoration: none">← Review queue</a>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase; flex-grow: 1">Figures to select · 1 of 2</span>
+<a href="#" style="min-height: 44px; padding: 0 12px; display: flex; align-items: center; text-decoration: none">Skip to next report →</a>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 600; color: #FFFFFF; flex: 1 1 480px">OAuth application abuse in mail tenants</h1>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; background: {{chip.bg}}; color: {{chip.fg}}">{{chip.label}}</span>
+<span style="flex-basis: 100%; color: #A9B2BF; font-size: 13px">Sample Publisher One · 9 image references found · 7 captured · 1 repeated image · 1 skipped (too large). Kept figures get a description and a text transcription and become searchable. Dropped figures are stored but not described.</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px">
+<sc-for list="{{figures}}" as="f" hint-placeholder-count="7">
+<article style="display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #161B22; border: 1px solid {{f.edge}}; border-radius: 8px">
+<button type="button" onClick="{{f.view}}" aria-label="{{f.viewAria}}" style="height: 168px; border: 1px dashed #3A4352; border-radius: 4px; background: repeating-linear-gradient(135deg, #1A2029 0 14px, #171C24 14px 28px); display: flex; align-items: center; justify-content: center; padding: 12px; text-align: center; cursor: zoom-in; font: inherit">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C9D1DB; background: #161B22; padding: 6px 10px; border-radius: 4px">{{f.shot}}</span>
+</button>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+<span style="font-weight: 500; color: #F2F4F7">{{f.caption}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{f.id}} · {{f.anchor}} · {{f.size}}</span>
+<span style="font-size: 13px; color: {{f.noteColor}}">{{f.note}}</span>
+</div>
+<div role="group" aria-label="Decision for {{f.id}}" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<button type="button" onClick="{{f.keep}}" aria-pressed="{{f.keepPressed}}" style="min-height: 44px; border: 1px solid {{f.keepBorder}}; border-radius: 8px; background: {{f.keepBg}}; color: {{f.keepFg}}; font: inherit; font-weight: 600; cursor: pointer">Keep</button>
+<button type="button" onClick="{{f.drop}}" aria-pressed="{{f.dropPressed}}" style="min-height: 44px; border: 1px solid {{f.dropBorder}}; border-radius: 8px; background: {{f.dropBg}}; color: {{f.dropFg}}; font: inherit; font-weight: 600; cursor: pointer">Drop</button>
+</div>
+</article>
+</sc-for>
+</div>
+
+</main>
+
+<sc-if value="{{viewerOpen}}" hint-placeholder-val="{{false}}">
+<button type="button" aria-label="Close figure" onClick="{{closeView}}" style="position: fixed; inset: 0; z-index: 20; border: 0; padding: 0; background: rgba(5,7,10,0.72); cursor: pointer"></button>
+<div role="dialog" aria-modal="true" aria-label="{{cur.title}}" style="position: fixed; z-index: 21; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 980px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); box-sizing: border-box; background: #12161C; border: 1px solid #3A4352; border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,0.6); display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 24px; border-bottom: 1px solid #262D38">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">{{cur.title}}</span>
+<div style="display: flex; gap: 4px">
+<button type="button" onClick="{{prevView}}" aria-label="Previous figure" style="min-height: 44px; min-width: 44px; border: 0; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-size: 16px; cursor: pointer">←</button>
+<button type="button" onClick="{{nextView}}" aria-label="Next figure" style="min-height: 44px; min-width: 44px; border: 0; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-size: 16px; cursor: pointer">→</button>
+<button type="button" onClick="{{closeView}}" style="min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; cursor: pointer">Close</button>
+</div>
+</div>
+<div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="height: 460px; border: 1px dashed #3A4352; border-radius: 4px; background: repeating-linear-gradient(135deg, #1A2029 0 14px, #171C24 14px 28px); display: flex; align-items: center; justify-content: center">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9D1DB; background: #161B22; padding: 8px 12px; border-radius: 4px">{{cur.shot}} · {{cur.size}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 500; color: #F2F4F7">{{cur.caption}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{cur.anchor}}</span>
+<span style="font-size: 13px; color: {{cur.noteColor}}">{{cur.note}}</span>
+</div>
+</div>
+<div role="group" aria-label="Decision for {{cur.id}}" style="padding: 12px 24px; border-top: 1px solid #262D38; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end">
+<button type="button" onClick="{{cur.keep}}" aria-pressed="{{cur.keepPressed}}" style="min-height: 44px; min-width: 120px; border: 1px solid {{cur.keepBorder}}; border-radius: 8px; background: {{cur.keepBg}}; color: {{cur.keepFg}}; font: inherit; font-weight: 600; cursor: pointer">Keep</button>
+<button type="button" onClick="{{cur.drop}}" aria-pressed="{{cur.dropPressed}}" style="min-height: 44px; min-width: 120px; border: 1px solid {{cur.dropBorder}}; border-radius: 8px; background: {{cur.dropBg}}; color: {{cur.dropFg}}; font: inherit; font-weight: 600; cursor: pointer">Drop</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{selecting}}" hint-placeholder-val="{{true}}">
+<div style="position: sticky; bottom: 0; background: #12161C; border-top: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+<span style="flex: 1 1 320px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9D1DB">{{kept}} kept · {{dropped}} dropped · <span style="color: {{undecidedColor}}">{{undecided}} undecided</span></span>
+<sc-if value="{{blocked}}" hint-placeholder-val="{{true}}">
+<span style="min-height: 44px; display: flex; align-items: center; color: #F6BD6B">{{blockedText}}</span>
+</sc-if>
+<sc-if value="{{canConfirm}}" hint-placeholder-val="{{false}}">
+<button type="button" onClick="{{confirm}}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Confirm selection · describe {{kept}} figures</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div role="status" style="position: sticky; bottom: 0; background: #12301F; border-top: 1px solid #1F5A38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+<span style="flex: 1 1 320px; color: #D6F5E3"><strong style="color: #FFFFFF">Selection confirmed.</strong> {{kept}} figures are being described, then extraction runs. Nothing more is needed from you on this report.</span>
+<a href="ReviewQueue.dc.html" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border: 1px solid #7FD6A8; border-radius: 8px; color: #D6F5E3; font-weight: 500; text-decoration: none">Back to queue</a>
+<a href="#" style="min-height: 44px; padding: 0 20px; display: flex; align-items: center; border-radius: 8px; background: #7FD6A8; color: #0B1F14; font-weight: 600; text-decoration: none">Next report · 2 of 2</a>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"startWithViewerOpen":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+componentDidMount() {
+if ((this.props.startWithViewerOpen ?? false) && (this.state || {}).view === undefined) this.setState({ view: 'F3' });
+}
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const over = st.choice || {};
+const raw = [
+['F1', 'Consent prompt shown for the malicious application', 'L18', '1280×720', null, 'No suggestion', 'screenshot placeholder'],
+['F2', 'Permissions granted to the application in the tenant', 'L44', '1440×810', null, 'No suggestion', 'screenshot placeholder'],
+['F3', 'PowerShell adding a credential to the service principal', 'L71', '1100×420', null, 'No suggestion', 'terminal capture placeholder'],
+['F4', 'Sign-in log entries from the actor infrastructure', 'L103', '1600×540', null, 'No suggestion', 'log table placeholder'],
+['F5', 'Publisher logo', 'L1', '180×48', 'drop', 'Suggested drop · smaller than 64 pixels on one side', 'logo placeholder'],
+['F6', 'Attack flow overview', 'L9', '1920×1080', null, 'No suggestion', 'diagram placeholder'],
+['F7', 'Report cover artwork', 'L1', '2400×1350', null, 'No suggestion', 'artwork placeholder']
+];
+const figures = raw.map((r) => {
+const c = over[r[0]] !== undefined ? over[r[0]] : r[4];
+const keep = c === 'keep', drop = c === 'drop';
+const mine = over[r[0]] !== undefined && over[r[0]] !== r[4];
+return {
+id: r[0], caption: r[1], anchor: 'anchors at ' + r[2], size: r[3], shot: r[6], c,
+note: mine ? 'Your decision · ' + r[5].split(' · ')[0].toLowerCase().replace('no suggestion', 'there was no suggestion').replace('suggested', 'suggestion was') : r[5],
+noteColor: c ? '#C9D1DB' : '#F6BD6B',
+edge: c ? (keep ? '#3A4352' : '#262D38') : '#8A6A2F',
+keepPressed: keep ? 'true' : 'false', dropPressed: drop ? 'true' : 'false',
+keepBg: keep ? accent : 'transparent', keepFg: keep ? '#14100A' : '#E6E9EE', keepBorder: keep ? accent : '#3A4352',
+dropBg: drop ? '#2B323D' : 'transparent', dropFg: drop ? '#FFFFFF' : '#E6E9EE', dropBorder: drop ? '#56617A' : '#3A4352',
+keep: () => this.setState({ choice: Object.assign({}, over, { [r[0]]: 'keep' }) }),
+drop: () => this.setState({ choice: Object.assign({}, over, { [r[0]]: 'drop' }) }),
+view: () => this.setState({ view: r[0] }), viewAria: 'View ' + r[0] + ' larger', title: 'Figure ' + r[0].slice(1) + ' of ' + raw.length
+};
+});
+const kept = figures.filter((f) => f.c === 'keep').length;
+const dropped = figures.filter((f) => f.c === 'drop').length;
+const undecided = figures.length - kept - dropped;
+const done = !!st.done;
+const vi = figures.findIndex((f) => f.id === st.view);
+const step = (d) => () => this.setState({ view: figures[(vi + d + figures.length) % figures.length].id });
+return {
+accent, figures, kept, dropped, undecided,
+undecidedColor: undecided ? '#F6BD6B' : '#C9D1DB',
+selecting: !done, done,
+blocked: undecided > 0, canConfirm: undecided === 0,
+blockedText: undecided === 1 ? 'Decide the remaining figure to continue.' : 'Decide the remaining ' + undecided + ' figures to continue.',
+chip: done ? { label: 'enriching', bg: '#16263F', fg: '#8FC0FF' } : { label: 'figure selection', bg: '#2A2213', fg: '#F6BD6B' },
+confirm: () => this.setState({ done: true }),
+viewerOpen: vi >= 0, cur: vi >= 0 ? figures[vi] : {},
+closeView: () => this.setState({ view: '' }), prevView: step(-1), nextView: step(1)
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+/* The menu of "⋯" as ReportText draws it open. */
+.positioner {
+  z-index: 30;
+}
+
+.popup {
+  /* The artboards give the items 240px: the padding and the border are
+     outside that. */
+  width: calc(var(--menu-width) + 2 * var(--space-3) + 2px);
+  padding: var(--space-3);
+  background: var(--panel-raised);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-popup);
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-s);
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.item:hover {
+  color: var(--text);
+}
+
+/* The item that deletes: last, under a rule. */
+.danger,
+.danger:hover {
+  border-top: 1px solid var(--line-control);
+  border-radius: 0 0 var(--radius-s) var(--radius-s);
+  color: var(--red-menu);
+}

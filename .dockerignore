@@ -1,0 +1,11 @@
+.git
+.venv
+.env
+__pycache__
+*.py[oc]
+.pytest_cache
+.ruff_cache
+tests
+docs
+# The frontend has an image of its own, the proxy's (deploy/proxy.Dockerfile).
+frontend

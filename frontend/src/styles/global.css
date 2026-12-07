@@ -1,0 +1,220 @@
+/* Values shared by every page: the colours, type, radii, spacing and
+   widths of the design canvas, Version 49 (docs/design-canvas/v49).
+   Each is named for its use. A colour appears in a CSS Module only through
+   one of these; src/styles/tokens.test.ts refuses a literal colour there. */
+:root {
+  /* Surfaces */
+  --page: #0e1116; /* page background; also inside inputs and wells */
+  --header: #12161c; /* the header bar */
+  --panel: #161b22; /* panels, dialogs, cards */
+  --panel-raised: #1b212b; /* a chosen row, a floating card */
+  --chip: #1e2530; /* neutral chip and quiet button background */
+  --chip-strong: #2b323d;
+  --stripe-a: #1a2029; /* the hatching where a figure has no picture */
+  --stripe-b: #171c24;
+  --overlay: rgba(5, 7, 10, 0.72); /* behind a dialog */
+  --overlay-light: rgba(5, 7, 10, 0.6);
+  --cited: #221c10; /* the cited lines of a source text */
+  --cited-edge: #6b5220; /* the edge of a cited line that is not the chosen one */
+
+  /* Lines */
+  --line: #262d38; /* panel borders */
+  --line-soft: #1e2530; /* rules between rows */
+  --line-control: #3a4352; /* borders of inputs and secondary buttons */
+  --line-dashed: #5a6474; /* dashed outlines: drop zones, add-filter */
+  --line-dotted: #56617a; /* dotted underlines and the upload well */
+
+  /* Text */
+  --text: #e6e9ee; /* body */
+  --text-strong: #ffffff; /* headings, typed text */
+  --text-value: #f2f4f7; /* values in tables and lists */
+  --text-secondary: #c9d1db; /* prose beside a heading, help text */
+  --text-muted: #a9b2bf; /* labels, column heads */
+  --text-faint: #8b95a3; /* line numbers, least important */
+  --text-placeholder: #8892a0; /* where an artboard sets one (Add a report) */
+  --text-placeholder-plain: #757575; /* where it sets none: the grey its pictures show */
+
+  /* Accent: the primary button, links, the current navigation item */
+  --accent: #f2a33a;
+  --accent-hover: #ffc470;
+  --on-accent: #14100a; /* text on the accent */
+  --focus: #6fb6ff; /* the focus ring */
+
+  /* State pairs: text, background, border */
+  --amber: #f6bd6b; /* waiting for an operator, needs a check */
+  --amber-bg: #2a2213;
+  --amber-bg-strong: #4a3a18; /* a pressed button on the amber notice */
+  --amber-line: #5a4520;
+  --amber-line-strong: #8a6a2c;
+  --amber-edge: #8a6a2f; /* the edge of a figure that is not decided yet */
+  --amber-text-soft: #e3c58f;
+  --green: #7fd6a8; /* ready, verified, succeeded */
+  --green-bg: #12301f;
+  --green-line: #1f5237;
+  --green-line-strong: #1f5a38;
+  --green-text-soft: #d6f5e3;
+  --on-green: #0b1f14;
+  --blue: #8fc0ff; /* running, in progress, informational */
+  --blue-bg: #16263f;
+  --blue-line: #2a4a78;
+  --red: #ff9a8f; /* failed, refused, an error */
+  --red-bg: #2a1517;
+  --red-bg-strong: #2d1614;
+  --red-bg-chip: #3a1a17;
+  --red-bg-chip-alt: #3a1618;
+  --red-line: #6b2b2b;
+  --red-strong: #ff8a8a; /* the edge of an error notice */
+  --red-menu: #ffa3a3; /* a destructive menu item */
+  --red-soft: #ffb4ab;
+
+  /* The three series of the feed pages' bars (canvas Version 56): what
+     became of a feed's articles. */
+  --series-auto: #3987e5; /* a report confirmed automatically */
+  --series-review: #c77f1a; /* a report sent to review */
+  --series-none: #6b7686; /* no report */
+
+  /* Shadows */
+  --shadow-popup: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.5);
+  --shadow-dialog-strong: 0 24px 64px rgba(0, 0, 0, 0.6);
+  --shadow-drawer: -24px 0 48px rgba(0, 0, 0, 0.45);
+
+  /* Type */
+  --font: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --size-xs: 12px; /* chips, column heads, small mono labels */
+  --size-s: 12.5px;
+  --size-m: 13px; /* tables, help text, most of the interface */
+  --size-body: 14px; /* the page's base size */
+  --size-brand: 15px;
+  --size-l: 16px;
+  --size-xl: 17px;
+  --size-h3: 18px;
+  --size-h2: 20px;
+  --size-h1-small: 22px;
+  --size-h1: 24px;
+  --size-display-small: 30px;
+  --size-display: 32px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading: 1.5;
+  --leading-snug: 1.35;
+  --leading-tight: 1.2;
+  --leading-prose: 1.7;
+  --tracking-label: 0.06em; /* upper-case mono labels */
+  --tracking-chip: 0.04em;
+  --tracking-heading: -0.015em;
+
+  /* Radii */
+  --radius-chip: 4px;
+  --radius-s: 6px;
+  --radius: 8px; /* controls */
+  --radius-panel: 10px;
+  --radius-dialog: 12px;
+  --radius-pill: 22px;
+
+  /* Spacing steps */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 14px;
+  --space-8: 16px;
+  --space-9: 20px;
+  --space-10: 24px;
+  --space-11: 28px;
+  --space-12: 32px;
+
+  /* Sizes */
+  --control: 44px; /* the least height of anything pressed */
+  --control-bordered: 46px; /* a link drawn as a button: 44px inside its 1px border, as the canvas sizes it */
+  --page-width: 1280px;
+  --page-width-wide: 1392px; /* the text review page and its header */
+  --page-narrow: 520px; /* the key page's column */
+  --state-text: 60ch; /* the text of a whole-page state */
+  --menu-width: 240px;
+  --page-gutter: 24px;
+  --dialog-narrow: 520px;
+  --dialog: 560px;
+  --dialog-wide: 600px;
+  --dialog-wider: 640px;
+  --dialog-widest: 680px; /* Campaign's two behavior pickers */
+  --drawer: 600px; /* the panel at the right edge of a report */
+  --report: 880px; /* a report's evidence */
+  --report-wide: 1080px; /* its full text and its figures */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--size-body);
+  line-height: var(--leading);
+  color: var(--text);
+  background: var(--page);
+}
+
+/* Base UI holds its popups here, above the page (its documentation). */
+#root {
+  isolation: isolate;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* The canvas sets code, identifiers and line numbers in its monospace face. */
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+::placeholder {
+  color: var(--text-placeholder-plain);
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Base UI would add these two rules in a style element, which the Content
+   Security Policy blocks; it runs with style elements off and the rules
+   are here instead (design 8.6). The class name is the library's, so this
+   file is not a CSS module. */
+.base-ui-disable-scrollbar {
+  scrollbar-width: none;
+}
+
+.base-ui-disable-scrollbar::-webkit-scrollbar {
+  display: none;
+}

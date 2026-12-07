@@ -1,0 +1,56 @@
+/* The search-as-you-type picker: a field and the list under it. */
+.positioner {
+  z-index: 30;
+}
+
+.popup {
+  min-width: var(--anchor-width);
+  max-width: var(--available-width);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  box-shadow: var(--shadow-popup);
+}
+
+.list {
+  max-height: min(16rem, var(--available-height));
+  overflow-y: auto;
+  padding: var(--space-2) 0;
+}
+
+.list:empty {
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-6);
+  cursor: default;
+  outline: none;
+}
+
+.item[data-highlighted] {
+  background: var(--chip);
+  color: var(--text-strong);
+}
+
+.status {
+  padding: var(--space-2) var(--space-6);
+  color: var(--text-muted);
+}
+
+.empty:empty {
+  display: none;
+}
+
+/* A picker of several: the mark of an item that is chosen, and the grey
+   of the others once the filter holds all it takes. */
+.mark {
+  flex: 0 0 var(--space-7);
+  color: var(--accent);
+}
+
+.over {
+  color: var(--text-placeholder);
+}

@@ -1,0 +1,138 @@
+/* The fields of the two campaign forms and the picking dialogs, as the
+   Campaigns and Campaign artboards draw them: a label over its control,
+   14px and medium, and the refusal in red under what it is about. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.help {
+  font-weight: var(--weight-regular);
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.input {
+  min-height: var(--control);
+  width: 100%;
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font: inherit;
+  font-weight: var(--weight-regular);
+}
+
+input[type="date"].input,
+select.input {
+  color-scheme: dark;
+}
+
+select.input {
+  padding: 0 var(--space-6);
+}
+
+textarea.input {
+  padding: var(--space-5) var(--space-7);
+  resize: vertical;
+}
+
+.input.refused {
+  border-color: var(--red);
+}
+
+/* The two dates, side by side. */
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.period > .field {
+  flex: 1 1 180px;
+}
+
+/* A refusal under its field: it stands 8px under it, in the form's 16px. */
+.under {
+  margin-top: calc(-1 * var(--space-4));
+  color: var(--red);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+/* The primary button of a dialog: 22px at its sides. */
+button.go {
+  padding: 0 22px;
+}
+
+/* The same button while what it would do cannot be done: grey, and it
+   keeps the focus. */
+button.go[aria-disabled="true"] {
+  background: var(--chip-strong);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+/* The status of the edit form: four buttons, one pressed. */
+.statusBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.statusLabel {
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.status {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.status[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--chip);
+  color: var(--text-strong);
+}
+
+.statusNote {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+/* What a write that is not sent again came to, said outside the dialog
+   it was made from. */
+.said {
+  display: flex;
+}

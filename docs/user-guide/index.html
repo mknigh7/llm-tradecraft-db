@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tradecraft_db user guide</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1c1f26; --muted: #5d6472; --line: #e2dfd7;
+    --accent: #b86a00; --accent-soft: #fdf1dc; --code-bg: #f1efe9;
+    --you: #b86a00; --auto: #2f6fb0; --ok: #2e7d4f; --shot-bg: #0e1117;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1117; --panel: #161a22; --ink: #e8eaee; --muted: #9aa3b2; --line: #2a303b;
+      --accent: #f0a63a; --accent-soft: #2a2114; --code-bg: #1d222c;
+      --you: #f0a63a; --auto: #6fb1ee; --ok: #6cc892;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); max-width: 1280px; margin: 0 auto; }
+  nav.toc {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    padding: 28px 20px 28px 24px; border-right: 1px solid var(--line); font-size: 14px;
+  }
+  nav.toc .brand { font: 600 15px ui-monospace, "SF Mono", Menlo, Consolas, monospace; margin-bottom: 4px; }
+  nav.toc .brand span { color: var(--accent); }
+  nav.toc .sub { color: var(--muted); margin-bottom: 20px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; }
+  nav.toc li { margin: 0; }
+  nav.toc a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+  nav.toc a:hover { background: var(--accent-soft); color: var(--accent); }
+  nav.toc .group { margin: 16px 8px 4px; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  main { padding: 40px 48px 96px; min-width: 0; }
+  main > * { max-width: 860px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+  h2 { font-size: 25px; line-height: 1.25; margin: 64px 0 12px; padding-top: 24px; border-top: 1px solid var(--line); text-wrap: balance; }
+  h3 { font-size: 18px; margin: 36px 0 8px; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 18px; color: var(--muted); margin-bottom: 24px; }
+  a { color: var(--accent); }
+  code, kbd { font: 13.5px ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 0 0 14px; }
+  pre code { background: none; padding: 0; }
+  b.ui { font-weight: 600; white-space: nowrap; }
+  ul, ol { padding-left: 22px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  figure { margin: 20px 0 28px; max-width: 980px; }
+  figure a { display: block; background: var(--shot-bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; }
+  /* A picture much taller than a window shows its top; the link opens all of it. */
+  figure.cut a { max-height: 760px; }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note, .warn { border-left: 3px solid var(--auto); background: var(--panel); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0 20px; font-size: 15px; }
+  .warn { border-left-color: var(--accent); background: var(--accent-soft); }
+  .note p:last-child, .warn p:last-child { margin: 0; }
+  .steps { counter-reset: step; list-style: none; padding: 0; }
+  .steps > li { counter-increment: step; position: relative; padding-left: 40px; margin-bottom: 12px; }
+  .steps > li::before {
+    content: counter(step); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent); font: 600 13px/26px system-ui, sans-serif; text-align: center;
+  }
+  .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 20px 0 8px; max-width: 980px; }
+  .pipeline div { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--auto); border-radius: 8px; padding: 12px; font-size: 14px; }
+  .pipeline div.you { border-top-color: var(--you); }
+  .pipeline b { display: block; margin-bottom: 2px; }
+  .pipeline small { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--auto); margin-bottom: 6px; }
+  .pipeline .you small { color: var(--you); }
+  .pipeline span { color: var(--muted); }
+  .tablewrap { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td:first-child { white-space: nowrap; }
+  .chip { font: 12.5px ui-monospace, Menlo, Consolas, monospace; padding: 2px 7px; border-radius: 4px; background: var(--code-bg); white-space: nowrap; }
+  .chip.you { color: var(--you); } .chip.auto { color: var(--auto); } .chip.ok { color: var(--ok); }
+  dl { margin: 0 0 14px; }
+  dt { font-weight: 600; margin-top: 12px; }
+  dd { margin: 2px 0 0; }
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 20px 16px; }
+    main { padding: 24px 16px 64px; }
+    .pipeline { grid-template-columns: 1fr; }
+    h1 { font-size: 28px; }
+  }
+  @media print { nav.toc { display: none; } .layout { display: block; } figure { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <div class="brand">tradecraft<span>_db</span></div>
+  <div class="sub">User guide for the web application</div>
+  <ol>
+    <li class="group">Start here</li>
+    <li><a href="#overview">What the application does</a></li>
+    <li><a href="#key">Open it and enter your key</a></li>
+    <li><a href="#tour">The Reports page</a></li>
+    <li class="group">Walkthrough: one report</li>
+    <li><a href="#add">1. Add a report</a></li>
+    <li><a href="#confirm">2. Confirm the text</a></li>
+    <li><a href="#figures">3. Select figures</a></li>
+    <li><a href="#enrich">4. Wait for enrichment</a></li>
+    <li><a href="#names">5. Resolve names</a></li>
+    <li class="group">Using what was extracted</li>
+    <li><a href="#report">Read a report</a></li>
+    <li><a href="#search">Search</a></li>
+    <li><a href="#campaigns">Campaigns and briefs</a></li>
+    <li><a href="#entities">Entities</a></li>
+    <li><a href="#clusters">Clusters</a></li>
+    <li class="group">Keeping it running</li>
+    <li><a href="#jobs">Jobs</a></li>
+    <li><a href="#attack">ATT&amp;CK releases</a></li>
+    <li class="group">Reference</li>
+    <li><a href="#states">States and labels</a></li>
+    <li><a href="#trouble">When something goes wrong</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<h1>tradecraft_db user guide</h1>
+<p class="lede">How to take a threat intelligence report from a link to cited, ATT&amp;CK-mapped behaviors, and then to an emulation brief. The screenshots are of a sample installation: its reports, publishers and figures are invented.</p>
+
+<h2 id="overview">What the application does</h2>
+<p>tradecraft_db stores threat intelligence reports for adversary emulation. You give it a report. It converts the report to text, and models read that text to extract <em>behaviors</em>: single statements of what the adversary did, each one citing the lines of the report it came from and mapped to MITRE ATT&amp;CK techniques. You can then search across every report, check behaviors against their sources, and draft an emulation brief from the ones you choose.</p>
+<p>A report passes through five steps. Two of them stop and wait for you.</p>
+
+<div class="pipeline">
+  <div><small>Automatic</small><b>1. Ingest</b><span>Download, store a snapshot, convert to Markdown.</span></div>
+  <div class="you"><small>You</small><b>2. Confirm the text</b><span>Edit the draft, then freeze it.</span></div>
+  <div><small>Automatic</small><b>3. Capture figures</b><span>Find and download the report's images.</span></div>
+  <div class="you"><small>You</small><b>4. Select figures</b><span>Keep the ones worth describing.</span></div>
+  <div><small>Automatic</small><b>5. Enrich</b><span>Behaviors, techniques, entities, quality score, search index.</span></div>
+</div>
+<p>No model sees a report until you have confirmed its text. After step 5 the report is <span class="chip ok">ready</span> and appears in search.</p>
+
+<div class="warn">
+  <p><strong>Treat extracted evidence as a lead, not a fact.</strong> Behaviors and technique mappings are a model's reading of an untrusted report. The application checks that a citation exists, not that it supports the statement. Read the cited lines before you rely on a behavior, and mark it verified when you have.</p>
+</div>
+
+<h3>What your key lets you do</h3>
+<p>Access is by API key. Each key has one of three roles, and each role includes the one before it.</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Role</th><th>Can do</th></tr>
+  <tr><td><span class="chip">reader</span></td><td>Search and read reports, their text, evidence and figures, techniques, entities, clusters, campaigns and briefs.</td></tr>
+  <tr><td><span class="chip">submitter</span></td><td>Everything a reader can, plus add reports and follow the job of a report it added.</td></tr>
+  <tr><td><span class="chip">operator</span></td><td>Everything: the review queue, verifying and linking, campaigns and briefs, the Jobs page, ATT&amp;CK releases, deletion.</td></tr>
+</table>
+</div>
+<p>The navigation hides pages your role cannot open. This guide is written for an operator key, which sees all of them.</p>
+
+<h2 id="key">Open it and enter your key</h2>
+<p>With the Compose services running, the application is at <code>http://127.0.0.1:8080/app/</code>. On a first visit it asks for a key.</p>
+<figure><a href="../../frontend/e2e/baselines/key-first-visit.png"><img src="../../frontend/e2e/baselines/key-first-visit.png" alt="The key page on a first visit: a field for the API key and a table of what each role sees" loading="lazy"></a>
+<figcaption>The key page. Every other page needs a key.</figcaption></figure>
+<ol class="steps">
+  <li>Paste your key into <b class="ui">API key</b> and press <b class="ui">Continue</b>.</li>
+  <li>Check the name and role the page shows, then press <b class="ui">Continue to reports</b>.</li>
+</ol>
+<figure><a href="../../frontend/e2e/baselines/key-accepted-operator.png"><img src="../../frontend/e2e/baselines/key-accepted-operator.png" alt="The key page after a key was accepted, showing its name, prefix, role and expiry" loading="lazy"></a>
+<figcaption>An accepted key. The page shows the key's name, prefix, role and expiry, never the key itself.</figcaption></figure>
+<div class="note">
+  <p>The key is kept for the browser tab only. Closing the tab removes it, and a new tab asks again. To switch keys, click the key's name at the top right of any page.</p>
+  <p>The page cannot create keys. An operator makes the first one on the server with <code>uv run llm-tradecraft-admin key create --name "your name" --role operator</code>, which prints it once.</p>
+</div>
+
+<h2 id="tour">The Reports page</h2>
+<p><b class="ui">Reports</b> is the home page. It has three parts.</p>
+<figure><a href="../../frontend/e2e/baselines/reports-default.png"><img src="../../frontend/e2e/baselines/reports-default.png" alt="The Reports page: the search box and filters, four counters of what is waiting, and the report inventory with reports in five states" loading="lazy"></a>
+<figcaption>The Reports page of the sample installation, with reports in five states.</figcaption></figure>
+<ul>
+  <li><strong>Search</strong>, at the top: a box for a question in plain words, and a row of filters. See <a href="#search">Search</a>.</li>
+  <li><strong>Four counters</strong> of what is waiting on you: drafts to review, figure selections, unresolved mentions and failed jobs. Each leads to the review queue.</li>
+  <li><strong>The report inventory</strong>, newest first, with each report's publish date, actors, quality score and state. Filter it by title or publisher, or with <b class="ui">Ready</b>, <b class="ui">Waiting on you</b>, <b class="ui">In progress</b> and <b class="ui">Failed</b>. Click a row to open the report.</li>
+</ul>
+<p>The header is the same on every page: the navigation, the key in use, and on Reports the <b class="ui">Add report</b> button. <b class="ui">Feeds</b>, in the navigation, lists the feeds the service can read for new reports. Feed intake is off unless whoever runs the service turned it on, and <code>docs/operations.md</code> describes it.</p>
+
+<h2 id="add">Walkthrough, step 1: add a report</h2>
+<ol class="steps">
+  <li>On <b class="ui">Reports</b>, press <b class="ui">Add report</b>.</li>
+  <li>Paste the report's address into <b class="ui">Report link</b>, or switch to <b class="ui">Upload a file</b> for an HTML, PDF, text or Markdown file.</li>
+  <li>Title, publisher and publish date are optional. The converter fills in what it finds, and you can edit them later.</li>
+  <li>Press <b class="ui">Add report</b>.</li>
+</ol>
+<figure><a href="../../frontend/e2e/baselines/add-default.png"><img src="../../frontend/e2e/baselines/add-default.png" alt="The Add report page: a choice between a link and a file, optional details, and the five steps under the form" loading="lazy"></a>
+<figcaption>Add report. Under the form the page lists the five steps and which of them wait for you.</figcaption></figure>
+<p>The page is downloaded once and a snapshot is stored, so the report survives if the link dies. You do not need to stay on the page. When the ingest job finishes, the report shows <span class="chip you">awaiting review</span> with a <b class="ui">Review text</b> button.</p>
+<figure><a href="../../frontend/e2e/baselines/add-submitted.png"><img src="../../frontend/e2e/baselines/add-submitted.png" alt="The Add report page after a report was added: a notice that the report is ingesting, with buttons to the review queue and the job, and the reports added recently" loading="lazy"></a>
+<figcaption>After Add report. The notice follows the ingest job; "Added recently" shows the reports added before it, one of them awaiting review with its Review text button.</figcaption></figure>
+<div class="note"><p>A page that builds its content with JavaScript converts to nothing. Save it as a PDF and upload that instead.</p></div>
+
+<h2 id="confirm">Step 2: confirm the text</h2>
+<p>Open <b class="ui">Review queue</b>. It lists everything that waits on an operator in four groups: text to confirm, figures to select, names to resolve and failed jobs. Nothing in it moves until you act.</p>
+<figure><a href="../../frontend/e2e/baselines/queue-default.png"><img src="../../frontend/e2e/baselines/queue-default.png" alt="The review queue: four reports with text to confirm, two with figures to select, four names to resolve and one failed job" loading="lazy"></a>
+<figcaption>The review queue: text to confirm, figures to select, names to resolve and a failed job.</figcaption></figure>
+<p>Press <b class="ui">Review text</b>. The page opens on the <b class="ui">Preview</b>: the draft as it will be shown. A report that reads well can be confirmed from here. To change the text, press <b class="ui">Edit text</b>: the draft opens at the left, which you edit, with the Preview beside it. <b class="ui">Converter output</b> puts the converter's output, read only, in the Preview's place, and <b class="ui">Close editor</b> goes back to the Preview alone and keeps what you typed.</p>
+<figure><a href="../../frontend/e2e/baselines/review-text.png"><img src="../../frontend/e2e/baselines/review-text.png" alt="The Confirm text page as it opens: the Preview of the draft across the page with an Edit text button at its top right, and Reject report and Confirm text buttons at the bottom" loading="lazy"></a>
+<figcaption>Confirm text as it opens, on the Preview.</figcaption></figure>
+<figure><a href="../../frontend/e2e/baselines/review-text-editing.png"><img src="../../frontend/e2e/baselines/review-text-editing.png" alt="The Confirm text page with the editor open: the draft Markdown at the left and the Preview beside it" loading="lazy"></a>
+<figcaption>After Edit text: the draft at the left and the Preview beside it, which follows the draft as you type.</figcaption></figure>
+<p>What to look for:</p>
+<ul>
+  <li><strong>Things that are not the report</strong>: banners, navigation, subscription boxes, related-post lists. Delete them.</li>
+  <li><strong>Missing content</strong>: compare against the original with <b class="ui">Download original</b>. The original is a download and is never shown in the browser.</li>
+  <li><strong>Image lines</strong> such as <code>![caption](address)</code>: keep the ones for diagrams and screenshots that matter. Figures are captured from these lines in the next step.</li>
+</ul>
+<p><b class="ui">Find</b> searches the draft, <b class="ui">Restore conversion</b> discards your edits, and <b class="ui">Save draft</b> keeps them without confirming; these three are there while the editor is open. When the draft is right, press <b class="ui">Confirm text…</b>, and then <b class="ui">Confirm and freeze</b> in the dialog that opens.</p>
+<figure><a href="../../frontend/e2e/baselines/review-text-asking.png"><img src="../../frontend/e2e/baselines/review-text-asking.png" alt="The dialog Confirm and freeze this text, saying all 30 lines are frozen and cannot be edited afterwards" loading="lazy"></a>
+<figcaption>The confirmation. This draft has 30 lines.</figcaption></figure>
+<div class="warn"><p><strong>Confirming cannot be undone.</strong> It freezes the text and its line numbers, because every behavior and citation points at those numbers. Figure capture starts straight away.</p></div>
+
+<h2 id="figures">Step 3: select figures</h2>
+<p>Within a few seconds the report returns to the review queue under "Figures to select". Press <b class="ui">Select figures</b>.</p>
+<figure><a href="../../frontend/e2e/baselines/review-figures-pictures.png"><img src="../../frontend/e2e/baselines/review-figures-pictures.png" alt="The Select figures page: seven captured figures, each with its caption, the line it sits on, its size and Keep and Drop buttons" loading="lazy"></a>
+<figcaption>Select figures, on another sample report. Nine image references were found in the text and seven were captured; the line under the title says what became of the others. The sample's pictures are plain blue rectangles.</figcaption></figure>
+<p>Decide every figure. A kept figure gets a description and a transcription of its text from a vision model, and both become searchable and citable. A dropped figure is stored but not described.</p>
+<ul>
+  <li><strong>Keep</strong> attack flows, infection chains, protocol diagrams, code and command screenshots.</li>
+  <li><strong>Drop</strong> decoration and pictures with no technique in them. The page suggests a drop where it can tell: in the sample, the publisher's logo, which is smaller than 64 pixels on one side.</li>
+</ul>
+<p>Click a thumbnail to see the figure larger. You can decide it there: after Keep or Drop the view goes on to the next figure by itself, and stays on the last one. The arrows move between figures without deciding, for example to go back and change a decision.</p>
+<figure><a href="../../frontend/e2e/baselines/review-figures-viewer-kept.png"><img src="../../frontend/e2e/baselines/review-figures-viewer-kept.png" alt="A figure opened larger in a dialog, with its caption, the line it anchors at, arrows to the other figures and Keep and Drop buttons" loading="lazy"></a>
+<figcaption>A figure opened larger. "Anchors at L71" is the line of the text the figure sits on.</figcaption></figure>
+<figure><a href="../../frontend/e2e/baselines/review-figures-confirmable.png"><img src="../../frontend/e2e/baselines/review-figures-confirmable.png" alt="The Select figures page with every figure decided: 6 kept, 1 dropped, 0 undecided, and the Confirm selection button enabled" loading="lazy"></a>
+<figcaption>All decided: 6 kept, 1 dropped. The button at the bottom right is enabled only when nothing is undecided.</figcaption></figure>
+<p>Press <b class="ui">Confirm selection · describe <i>n</i> figures</b>, where <i>n</i> is the number you kept: six in the picture. This is the last step that needs you before the report is ready.</p>
+
+<h2 id="enrich">Step 4: wait for enrichment</h2>
+<p>The report is now <span class="chip auto">enriching</span>. A chain of jobs runs one after another: figure enrichment, extraction, normalization, technique mapping, entity resolution, indexing and quality scoring. The whole chain takes a few minutes.</p>
+<figure><a href="../../frontend/e2e/baselines/report-job-extraction-running.png"><img src="../../frontend/e2e/baselines/report-job-extraction-running.png" alt="A report's page with a notice that extraction is running as a job, and a link that opens the job" loading="lazy"></a>
+<figcaption>A report's page names the job that is running and links to it. This one is a ready report whose extraction is being run again, so it keeps showing its behaviors meanwhile.</figcaption></figure>
+<p>You can leave the page. To watch, press <b class="ui">Open the job</b>, which opens the <a href="#jobs">Jobs</a> page on that job. When the last job succeeds, the report turns <span class="chip ok">ready</span>.</p>
+
+<h2 id="names">Step 5: resolve names</h2>
+<p>Enrichment reads the names of actors, tools and malware out of the report and matches each against the known entities by exact alias. A name that is an alias of a known entity matches at once: "Midnight Blizzard" is APT29. A name taken as a tool also matches malware of that name, and the reverse: reports call Cobalt Strike a tool, and ATT&amp;CK lists it as malware. A name on the list of names that are never an entity is rejected. Names that nothing settled wait in the review queue under "Names to resolve". The report is ready and searchable without them; resolving them makes the report findable by those names.</p>
+<figure><a href="../../frontend/e2e/baselines/queue-show-names.png"><img src="../../frontend/e2e/baselines/queue-show-names.png" alt="The review queue filtered to names to resolve: ten of eleven names, each with its kind, the report and the line or figure it is on, a candidate where there is one, and one or two buttons" loading="lazy"></a>
+<figcaption>Names to resolve. Ten of the eleven names waiting. Each row gives the kind the extraction assigned and the line or figure the name is on; the first two have a candidate, and its button.</figcaption></figure>
+<p>A row shows the name, the kind the extraction gave it and where the report writes it. Its first button is the most likely choice: the entity a candidate names ("Is Volt Typhoon"), or what a model suggested (below). The second button, <b class="ui">Choose…</b> or <b class="ui">Other…</b>, opens every choice in two groups, "It is an entity" and "It is not an entity":</p>
+<dl>
+  <dt>New actor / New tool / New malware</dt>
+  <dd>The name is a real thing the database does not know yet. You can change the entity's name before creating it; the name as written is kept as an alias.</dd>
+  <dt>Pick existing…</dt>
+  <dd>The name is another way of writing an entity that exists. Type to find it; choosing an entity in the list settles the name at once. For a tool or malware name the search covers both kinds. Tick "Keep … as an alias, for every report" first if the spelling should match automatically from now on. Left unticked, the spelling is not remembered: the same spelling in another report waits there. Names that write a name the entity already has go with it either way.</dd>
+  <dt>Reject</dt>
+  <dd>The name is not an actor, tool or malware in this report. In the sample, "the affiliate" was rejected: it describes someone and names nobody. Reject applies at once, with no confirmation, and settles this name in this report only.</dd>
+  <dt>Never a tool / Never malware / Never an actor</dt>
+  <dd>The name is never an entity of that kind, in any report: PowerShell is never a tool. It is rejected here, where it waits in other reports, and in every later report that writes it under that kind. The row says how many others went with it.</dd>
+</dl>
+<figure><a href="../../frontend/e2e/baselines/queue-names-forms.png"><img src="../../frontend/e2e/baselines/queue-names-forms.png" alt="The review queue with two rows opened: one with the form that creates a new actor, one with the search field that picks an existing tool or malware, and a rejected row with Reopen" loading="lazy"></a>
+<figcaption>Rows opened from Other…. The first creates a new entity, and nothing is created until you press Create actor. The second picks an existing one, with the alias tick box above the search field. The last row was rejected and can be reopened.</figcaption></figure>
+<figure><a href="../../frontend/e2e/baselines/queue-pick-list.png"><img src="../../frontend/e2e/baselines/queue-pick-list.png" alt="The search field of a row typed into, with a list of three matching entities: two tools and one malware family" loading="lazy"></a>
+<figcaption>Picking an existing entity: typing lists tools and malware together, each with its ATT&amp;CK ID or "operator entity".</figcaption></figure>
+<div class="note"><p>A new entity, or a resolution with the alias kept, also settles the same name wherever else it is waiting, in this report or another; the row then reads, for example, "new malware created, and 2 more of the same name". A plain rejection applies to that one row only and is not remembered.</p></div>
+<h3>Changing a decision</h3>
+<p>A name you decided has <b class="ui">Reopen</b> on its row for as long as you stay on the page; after that the queue no longer lists it, and it is reopened with the command-line client (<code>ltdb op mention reopen</code>). A name a model decided is listed under <b class="ui">Decided by a model</b> with the same button. Reopen puts the name back to waiting and removes the link its decision made. From then on only an operator decides that name: no alias, no list entry and no model settles it again. Reopen does not take back an alias that was kept, or the same name resolved in other reports. To remove an entity that should not exist, delete it on <a href="#entities">Entities</a>.</p>
+<h3>When a model is asked about the names</h3>
+<p>The service can ask a model what each waiting name is, against a policy the operators write. It is off unless whoever runs the service turned it on. When it is on, a waiting row shows the answer under the name, for example "Model: a new malware family" with "sure" or "not sure" and one sentence of reason, and the row's first button is the choice the model suggests, unless the name cannot be what the model says (an actor, for a name taken as a tool). Pressing it takes the suggestion; a new entity still opens its form first. The reason is the model's own words about untrusted text: read it as a hint.</p>
+<p>With a second switch on, an answer the model was sure of is applied with nobody pressing anything: the name is resolved to an entity, made a new entity, or rejected. The queue then holds the names the model was not sure of or gave no answer about, those a rule held back, and those an operator reopened; a row that a rule held back says why ("An entity has this name already.") and has no suggested button, only <b class="ui">Choose…</b>. The filter <b class="ui">Decided by a model</b> lists what the model's answers decided, newest first, each with what it became, the reason and <b class="ui">Reopen</b>.</p>
+
+<h2 id="report">Read a report</h2>
+<p>Click a report on the Reports page. Its page has three tabs: <b class="ui">Behaviors</b>, <b class="ui">Full text</b> and <b class="ui">Figures</b>.</p>
+
+<h3>Behaviors</h3>
+<figure><a href="../../frontend/e2e/baselines/report-panel-closed.png"><img src="../../frontend/e2e/baselines/report-panel-closed.png" alt="A report's Behaviors tab: the title, state and quality score, the filter chips, the limits the extraction noted, and a card for each behavior" loading="lazy"></a>
+<figcaption>A ready report, on its Behaviors tab, with a quality score of 0.91.</figcaption></figure>
+<p>Each card is one behavior: the statement, the technique IDs it was mapped to, and two labels.</p>
+<ul>
+  <li><span class="chip">report-supported</span> or <span class="chip">inferred</span>: whether the report states the behavior or the model inferred it.</li>
+  <li><span class="chip">verified</span> or <span class="chip">not verified</span>: whether an operator has checked it against the cited lines.</li>
+</ul>
+<p>The chips above the list filter to <b class="ui">Not verified</b> or <b class="ui">Inferred</b>. The box under them carries the limits the extraction noted for itself, such as what the report did not say.</p>
+<p>Click <b class="ui">evidence →</b> on a card to open the behavior.</p>
+<figure><a href="../../frontend/e2e/baselines/report-default.png"><img src="../../frontend/e2e/baselines/report-default.png" alt="The behavior panel for B17: the statement, a technical detail, the mapped technique with its rationale, the cited source lines, and Mark verified and Link procedure buttons" loading="lazy"></a>
+<figcaption>Behavior B17. Below the technique the panel shows the cited source lines, here L96–117.</figcaption></figure>
+<p>The panel shows, from top to bottom:</p>
+<ul>
+  <li><strong>Technical detail</strong>: commands, paths, requests and similar strings, copied from the report.</li>
+  <li><strong>Mapped techniques</strong>, each with the model's reason for the mapping. Click a technique's name for its ATT&amp;CK description.</li>
+  <li><strong>Source text</strong>: the cited lines themselves, so you can check the statement where you stand. <b class="ui">Open in full text</b> shows them in context.</li>
+</ul>
+<p>When the cited lines support the statement, press <b class="ui">Mark verified</b>. The arrows at the bottom right move to the previous and next behavior, so you can work down the list without closing the panel.</p>
+<figure><a href="../../frontend/e2e/baselines/report-technique.png"><img src="../../frontend/e2e/baselines/report-technique.png" alt="A dialog describing technique T1055.003, Thread Execution Hijacking: its release, tactics, platforms, description and the reports mapped to it" loading="lazy"></a>
+<figcaption>A technique, as the ATT&amp;CK release the mapping was made against describes it, with the reports mapped to it.</figcaption></figure>
+
+<h3>Full text</h3>
+<p>The confirmed text with its line numbers and an outline of its headings. Kept figures appear in place with their descriptions. Lines that a behavior cites are marked; click one to see the behavior that cites it.</p>
+<figure><a href="../../frontend/e2e/baselines/report-text-default.png"><img src="../../frontend/e2e/baselines/report-text-default.png" alt="The Full text tab with lines 52 to 60 marked, a figure description inlined above them, and a card for behavior B15 that cites them" loading="lazy"></a>
+<figcaption>Lines 52–60 marked, with the card of the behavior that cites them. Above, figure F2's description is inlined where the figure sits.</figcaption></figure>
+<p>A citation is an address you can share: <code>/app/reports/7/text?lines=52-60</code> opens the text at those lines.</p>
+
+<h3>Figures</h3>
+<p>Kept figures are listed first, each with its number, its line and the behaviors that cite it. Dropped figures follow. Click a figure for the vision model's description and the text it transcribed.</p>
+<figure><a href="../../frontend/e2e/baselines/report-figures-viewer.png"><img src="../../frontend/e2e/baselines/report-figures-viewer.png" alt="Figure F3 shown beside its description, the text transcribed from it and the behavior that cites it" loading="lazy"></a>
+<figcaption>Figure F3 with its description and transcription. Both are searchable.</figcaption></figure>
+
+<h3>Report details and curation</h3>
+<p><b class="ui">Report details</b> opens a side panel with the quality score and what it was computed from, the resolved entities, every mapped technique, and the report's curation.</p>
+<figure><a href="../../frontend/e2e/baselines/report-details.png"><img src="../../frontend/e2e/baselines/report-details.png" alt="The Report details panel: the quality score and what it counts, entities, techniques, and curation with the report's cluster and tags" loading="lazy"></a>
+<figcaption>Report details. The score counts report-supported and inferred behaviors, commands and scripts, and relevant figures. Under Curation, this report is in a cluster and has two tags.</figcaption></figure>
+<ul>
+  <li><b class="ui">Override score</b> replaces the computed score with yours. The score ranks search results and is a default search filter; a low score never hides a report from its own address.</li>
+  <li><b class="ui">Link to campaign</b> links the report to an emulation campaign. See <a href="#campaigns">Campaigns and briefs</a>.</li>
+  <li><b class="ui">Add to a cluster</b>, or <b class="ui">Change cluster</b> for a report that is in one, puts the report in a group of reports on the same activity. Choosing one saves at once. Clusters are created on the <a href="#clusters">Clusters</a> page.</li>
+  <li><b class="ui">Add tag</b> adds a key with an optional value, such as <code>sector:software</code>. Tags are a search filter.</li>
+</ul>
+<p>The <b class="ui">⋯</b> menu beside those buttons holds the rest.</p>
+<figure><a href="../../frontend/e2e/baselines/report-menu.png"><img src="../../frontend/e2e/baselines/report-menu.png" alt="The report's menu open: Copy enriched Markdown, Edit metadata, Download original, Jobs for this report, the two re-runs and Delete report" loading="lazy"></a>
+<figcaption>The report's menu.</figcaption></figure>
+<div class="tablewrap">
+<table>
+  <tr><th>Item</th><th>What it does</th></tr>
+  <tr><td>Copy enriched Markdown</td><td>Copies the numbered text with each figure's description inlined, for pasting elsewhere.</td></tr>
+  <tr><td>Edit metadata</td><td>Changes the title, publisher and publish date. The text itself stays frozen.</td></tr>
+  <tr><td>Download original</td><td>Downloads the stored snapshot of the page or file.</td></tr>
+  <tr><td>Jobs for this report</td><td>Opens the Jobs page on this report's jobs.</td></tr>
+  <tr><td>Re-run technique mapping</td><td>Maps the existing behaviors to techniques again.</td></tr>
+  <tr><td>Re-run extraction</td><td>Reads the text again and produces a new set of behaviors.</td></tr>
+  <tr><td>Delete report</td><td>Deletes the report with its evidence and jobs.</td></tr>
+</table>
+</div>
+
+<h2 id="search">Search</h2>
+<p>Type what you are looking for into the box on the Reports page and press <b class="ui">Search</b>. A search covers the text, behaviors, technical details and figures of every ready report, and matches by words and by meaning, so a description works as well as a keyword.</p>
+<figure><a href="../../frontend/e2e/baselines/search-default.png"><img src="../../frontend/e2e/baselines/search-default.png" alt="Search results for process injection that avoids CreateRemoteThread, with two filters in use: four reports, each with the passages that matched" loading="lazy"></a>
+<figcaption>"process injection that avoids CreateRemoteThread", with two filters in use, finds four reports. The first matched by behavior B17, by a technical detail and by a figure.</figcaption></figure>
+<p>Results are reports, best match first: ten at first, with <b class="ui">Show up to 50</b> under them when more than ten reports match. Under each report are the passages that matched, labelled <span class="chip">behavior</span>, <span class="chip">report text</span> and so on. A passage's reference (<code>B17</code>, <code>L96–117</code>) opens that behavior or those lines.</p>
+
+<h3>Filters</h3>
+<p>The row under the box narrows a search. Click a filter to open it, choose values, and close it. A filter in use shows its value and an ✕ to clear it.</p>
+<figure><a href="../../frontend/e2e/baselines/reports-picker-technique.png"><img src="../../frontend/e2e/baselines/reports-picker-technique.png" alt="The Technique filter open under the search box, with a field to find a technique by ID or name" loading="lazy"></a>
+<figcaption>The Technique filter. Find a technique by ID or by name.</figcaption></figure>
+<div class="tablewrap">
+<table>
+  <tr><th>Filter</th><th>Keeps reports that</th></tr>
+  <tr><td>Platform</td><td>Have behaviors on that platform. A chosen platform also finds the platforms with its words in them: Linux finds Linux/ESXi too.</td></tr>
+  <tr><td>Technique</td><td>Are mapped to the technique. A technique includes its sub-techniques. With several chosen, a report must have all of them.</td></tr>
+  <tr><td>Published</td><td>Were published within a date range.</td></tr>
+  <tr><td>Actor, Tool</td><td>Name that entity, under any of its aliases.</td></tr>
+  <tr><td>Publisher</td><td>Come from that publisher, or from one with its words in the name.</td></tr>
+  <tr><td>Tag</td><td>Carry the tag: a key alone, or a key and value.</td></tr>
+  <tr><td>Cluster</td><td>Belong to that cluster.</td></tr>
+  <tr><td>Quality ≥</td><td>Score at least that much. A search with no value set uses 0.30.</td></tr>
+  <tr><td>Verified</td><td>Have, or do not have, verified behaviors.</td></tr>
+</table>
+</div>
+<figure><a href="../../frontend/e2e/baselines/search-filters-only.png"><img src="../../frontend/e2e/baselines/search-filters-only.png" alt="A search with two filters and no question: the four reports that meet the filters at the default quality, newest first" loading="lazy"></a>
+<figcaption>Filters alone, with no question: every report that meets them, newest first, with no matched passages. The line under the list says one more meets them below the default quality.</figcaption></figure>
+<div class="note">
+  <p>Filters apply to the report as a whole, so a matched passage may not meet every filter by itself.</p>
+  <p>When reports match but score below the quality filter, a line under the results says how many. Lower <b class="ui">Quality ≥</b> to include them.</p>
+  <p>A search and its filters are in the page's address, so you can bookmark or share one.</p>
+</div>
+
+<h2 id="campaigns">Campaigns and briefs</h2>
+<p>A <em>campaign</em> is one of your own emulation exercises. It records which reports and behaviors the exercise drew on, and it owns the <em>briefs</em> drafted from them. A brief is a model's ordered outline of the behaviors to emulate.</p>
+
+<h3>Create a campaign</h3>
+<ol class="steps">
+  <li>Open <b class="ui">Campaigns</b> and press <b class="ui">New campaign</b>.</li>
+  <li>Give it a name, a period, an objective and a status, then press <b class="ui">Create campaign</b>.</li>
+  <li>Click the new campaign in the list to open it.</li>
+</ol>
+<figure><a href="../../frontend/e2e/baselines/campaigns-new.png"><img src="../../frontend/e2e/baselines/campaigns-new.png" alt="The New campaign dialog over the list of campaigns: name, period, objective and status" loading="lazy"></a>
+<figcaption>A new campaign. The objective is passed to the model when a brief is drafted, so say what you want to emulate.</figcaption></figure>
+
+<h3>Link a report and its behaviors</h3>
+<ol class="steps">
+  <li>On the campaign, press <b class="ui">Link a report</b>, choose the report, and confirm.</li>
+  <li>Linking a report does not link its behaviors. On the report's card, press <b class="ui">Link behaviors</b>, or <b class="ui">Link more behaviors</b> once some are linked.</li>
+  <li>Click each behavior the campaign will use, then press <b class="ui">Link <i>n</i> behaviors</b>.</li>
+</ol>
+<figure class="cut"><a href="../../frontend/e2e/baselines/campaign-link-behaviors.png"><img src="../../frontend/e2e/baselines/campaign-link-behaviors.png" alt="The Link behaviors dialog listing a report's behaviors, each with its technique and the lines it cites" loading="lazy"></a>
+<figcaption>Choosing behaviors. Each shows its techniques and the lines it cites.</figcaption></figure>
+<figure class="cut"><a href="../../frontend/e2e/baselines/campaign-default.png"><img src="../../frontend/e2e/baselines/campaign-default.png" alt="A campaign's page: counts of linked reports and behaviors, the linked reports with their behaviors at the left and the brief versions at the right" loading="lazy"></a>
+<figcaption>A campaign with three reports and nine behaviors linked, and three versions of its brief. Two links are marked superseded: their report was extracted again.</figcaption></figure>
+<p>You can also start from the report: its <b class="ui">Link to campaign</b> button does the same linking.</p>
+
+<h3>Draft a brief</h3>
+<ol class="steps">
+  <li>Press <b class="ui">Draft a brief</b>.</li>
+  <li>Leave out any linked report you do not want in this version, then press <b class="ui">Draft from <i>n</i> reports</b>. A behavior whose link is marked superseded is left out of the draft until you choose its replacement on the campaign.</li>
+  <li>The version shows <span class="chip auto">drafting</span> while its job runs. When it ends, press <b class="ui">Open brief</b>.</li>
+</ol>
+<figure class="cut"><a href="../../frontend/e2e/baselines/campaign-draft.png"><img src="../../frontend/e2e/baselines/campaign-draft.png" alt="The Draft brief dialog: the linked reports to draft from, and the rules the draft is held to" loading="lazy"></a>
+<figcaption>Before drafting. The dialog states the rules the draft is held to.</figcaption></figure>
+<p>What the dialog tells you is worth knowing before you read a brief:</p>
+<ul>
+  <li>The model sees only the behaviors linked to this campaign.</li>
+  <li>The model writes no citations. Each step names its behaviors, and their statements and cited lines are read from the reports.</li>
+  <li>A brief contains no domains, IP addresses, URLs or email addresses. The model is asked for placeholders, and a draft that contains one is not kept. Command lines, file paths and registry keys are kept.</li>
+</ul>
+<figure class="cut"><a href="../../frontend/e2e/baselines/brief-default.png"><img src="../../frontend/e2e/baselines/brief-default.png" alt="An emulation brief: its version and tags, the objective, the actors and tools in scope, and the first steps in order" loading="lazy"></a>
+<figcaption>The top of a brief: an objective, the actors and tools in scope, then the behaviors in order.</figcaption></figure>
+<p>Each step has a title, what to do, the behavior it rests on with its techniques, and whether that behavior is verified. Press <b class="ui">Show cited lines</b> under a step to read the report's own words without leaving the brief.</p>
+<figure class="cut"><a href="../../frontend/e2e/baselines/brief-cited.png"><img src="../../frontend/e2e/baselines/brief-cited.png" alt="The brief with the cited lines of its first step shown under the step" loading="lazy"></a>
+<figcaption>Step 1 with its cited lines open.</figcaption></figure>
+<p><b class="ui">Copy as Markdown</b> and <b class="ui">Download .md</b> take the brief out of the application. <b class="ui">Add tag</b> labels it.</p>
+<div class="note"><p>A brief is read only and is never overwritten. To change one, change what is linked on the campaign and draft again: that makes version 2, and version 1 keeps the content it was drafted with. A campaign cannot be deleted; set its status to cancelled instead.</p></div>
+
+<h2 id="entities">Entities</h2>
+<p><b class="ui">Entities</b> lists the canonical actors, tools and malware families that names in reports resolve to. Most are seeded from ATT&amp;CK; the rest were made here, by an operator from the review queue or, where the service applies a model's answers, by a model. Each entity says which.</p>
+<figure><a href="../../frontend/e2e/baselines/entities-default.png"><img src="../../frontend/e2e/baselines/entities-default.png" alt="The Entities page with APT29 shown: its ATT&amp;CK ID, its names and aliases with where each is from, and the reports that name it" loading="lazy"></a>
+<figcaption>APT29, with its aliases, the reports that name it, the words it was written as, and how each matched.</figcaption></figure>
+<p>Switch between <b class="ui">Actors</b>, <b class="ui">Tools</b> and <b class="ui">Malware</b> at the top, and use <b class="ui">Find</b> to search names and aliases. An entity keeps every name it is known by, so a search for one alias finds reports written under another.</p>
+<figure><a href="../../frontend/e2e/baselines/entities-search.png"><img src="../../frontend/e2e/baselines/entities-search.png" alt="The Entities page with bear typed into Find: APT29 is listed, found by its alias Cozy Bear" loading="lazy"></a>
+<figcaption>Searching actors for "bear" finds APT29 by its alias Cozy Bear.</figcaption></figure>
+<p><b class="ui">Source</b> narrows the list to <b class="ui">ATT&amp;CK</b>, <b class="ui">Operator</b> or <b class="ui">Model</b>, and the numbers on the three kinds count that source. An entity that was made here has <b class="ui">Delete</b>; one that ATT&amp;CK lists has not. The dialog asks what becomes of the names that were resolved to it, and you choose one:</p>
+<dl>
+  <dt>Decide its names again</dt>
+  <dd>For a duplicate or a wrong match. Each name is decided as a new name is: one that another entity has as an alias goes to that entity, one on the list of names that are never an entity is rejected, and the rest wait in the review queue. A model may be asked about those, and may make the entity again. A name you had reopened before stays waiting for you.</dd>
+  <dt>It is not a tool: reject its names</dt>
+  <dd>For something that should never have been an entity. Its names are rejected and remembered as never an entity, so it is not made again from the next report.</dd>
+</dl>
+<p>A deletion cannot be undone. It is refused for an entity an operator linked to a report by hand.</p>
+
+<h2 id="clusters">Clusters</h2>
+<p>A cluster is a group of reports that describe the same activity, such as two vendors writing up one intrusion set. Clusters are kept by hand: nothing is grouped automatically, nothing is merged, and a report belongs to one cluster at most.</p>
+<figure><a href="../../frontend/e2e/baselines/clusters-default.png"><img src="../../frontend/e2e/baselines/clusters-default.png" alt="The Clusters page: three clusters at the left, and the chosen one with its notes, its three reports and their evidence side by side" loading="lazy"></a>
+<figcaption>A cluster of three reports, with notes on where they disagree.</figcaption></figure>
+<ul>
+  <li><b class="ui">New cluster</b> creates one by name. <b class="ui">Rename</b> changes the name.</li>
+  <li>Add a report with <b class="ui">Find</b> on the cluster, or from the report's own details panel.</li>
+  <li>Use the notes to record where the reports disagree.</li>
+  <li>"Evidence side by side" lists the behaviors and technical details of every report in the cluster together, each with the report it is from, so you can compare accounts.</li>
+</ul>
+
+<h2 id="jobs">Jobs</h2>
+<p>Everything that takes time runs as a job: fetching, figure capture, each enrichment stage, brief drafting, ATT&amp;CK imports, and, where a model is asked about names, a "Name decision" job that runs after a report is ready. If that job fails, the report stays ready and its names wait as before. <b class="ui">Jobs</b> lists them newest first, with the selected job's detail beside the list. Times are UTC.</p>
+<figure><a href="../../frontend/e2e/baselines/jobs-default.png"><img src="../../frontend/e2e/baselines/jobs-default.png" alt="The Jobs page: jobs of every kind and state, newest first, with a running extraction job's detail on the right" loading="lazy"></a>
+<figcaption>Jobs in every state, with a running job's detail and its Cancel job button.</figcaption></figure>
+<ul>
+  <li>Filter by state with <b class="ui">Queued</b>, <b class="ui">Running</b>, <b class="ui">Failed</b>, <b class="ui">Succeeded</b> and <b class="ui">Cancelled</b>.</li>
+  <li>A report's <b class="ui">⋯</b> menu, <b class="ui">Jobs for this report</b>, shows only that report's jobs.</li>
+  <li>A running job can be cancelled with <b class="ui">Cancel job</b>. Cancelling marks the report as failed until the job is retried.</li>
+  <li>A failed or cancelled job has <b class="ui">Retry as a new job</b> in its detail.</li>
+</ul>
+<p>A report has one queued or running job at a time. Failures known to be temporary are retried automatically, up to three attempts; a job in between shows <span class="chip you">waiting to retry</span>.</p>
+
+<h2 id="attack">ATT&amp;CK releases</h2>
+<p>Techniques are stored per ATT&amp;CK release, and every mapping records the release it was made against. One release is <em>current</em>: new mappings are made against it, and technique filters in search are read against it.</p>
+<figure><a href="../../frontend/e2e/baselines/attack-default.png"><img src="../../frontend/e2e/baselines/attack-default.png" alt="The ATT&amp;CK releases page: the current release, four imported releases with their technique counts, and what an import does" loading="lazy"></a>
+<figcaption>Four releases imported, with 18.1 current and every mapped report on it.</figcaption></figure>
+<p>To move to a newer release:</p>
+<ol class="steps">
+  <li>Press <b class="ui">Import a release</b>, type the version number, and press <b class="ui">Queue import</b>. Tick the box to make it current when the import finishes, or leave it and do that later.</li>
+  <li>When the import job succeeds, the release appears in the list.</li>
+  <li>Once it is current, reports still mapped against the old release are listed under "Mappings on other releases", where you remap them. No model is asked: a mapping follows what the release says replaced its technique, and one with no clean answer is flagged for you to check.</li>
+</ol>
+<figure><a href="../../frontend/e2e/baselines/attack-import-dialog.png"><img src="../../frontend/e2e/baselines/attack-import-dialog.png" alt="The Import an ATT&amp;CK release dialog: a version number and a tick box to make it current when the import finishes" loading="lazy"></a>
+<figcaption>Importing a release.</figcaption></figure>
+<p>Only Enterprise ATT&amp;CK is accepted. A release is imported once and its techniques are not changed afterwards.</p>
+
+<h2 id="states">States and labels</h2>
+<h3>Report states</h3>
+<div class="tablewrap">
+<table>
+  <tr><th>State</th><th>Waiting on</th><th>What to do</th></tr>
+  <tr><td><span class="chip">ingesting</span></td><td>The ingest job</td><td>Nothing. It takes seconds.</td></tr>
+  <tr><td><span class="chip you">awaiting review</span></td><td>You</td><td>Review queue, <b class="ui">Review text</b>.</td></tr>
+  <tr><td><span class="chip auto">capturing figures</span></td><td>The figure capture job</td><td>Nothing.</td></tr>
+  <tr><td><span class="chip you">figure selection</span></td><td>You</td><td>Review queue, <b class="ui">Select figures</b>.</td></tr>
+  <tr><td><span class="chip auto">enriching</span></td><td>The model stages</td><td>Nothing. A few minutes.</td></tr>
+  <tr><td><span class="chip ok">ready</span></td><td>Nothing</td><td>Read it, search it, link it.</td></tr>
+  <tr><td><span class="chip">failed</span></td><td>A retry</td><td>The report's latest job says which stage stopped. See below.</td></tr>
+</table>
+</div>
+<h3>Words used on the pages</h3>
+<dl>
+  <dt>Behavior (B17)</dt><dd>One statement of what the adversary did, with citations and technique mappings. The number is its position in the report.</dd>
+  <dt>Citation (L96–117, F3)</dt><dd>The lines of the confirmed text, or the figure, a behavior rests on.</dd>
+  <dt>Technical detail</dt><dd>A command, path, registry key, request or similar string copied from the report.</dd>
+  <dt>Report-supported / inferred</dt><dd>Whether the report states the behavior or the model inferred it.</dd>
+  <dt>Verified</dt><dd>An operator has checked the behavior against its cited lines.</dd>
+  <dt>Quality</dt><dd>A score from 0 to 1 for how much reproducible technical detail a report holds. It ranks and filters search; an operator can override it.</dd>
+  <dt>Mention</dt><dd>A name of an actor, tool or malware as a report wrote it, before it is resolved to an entity.</dd>
+  <dt>Entity</dt><dd>The canonical actor, tool or malware family, with all its aliases. Its source is ATT&amp;CK, an operator or a model.</dd>
+  <dt>Never an entity</dt><dd>A name the operators said is never a tool, never malware or never an actor. It is rejected in every report that writes it under that kind.</dd>
+  <dt>Decided by a model</dt><dd>A name that a model's answer resolved or rejected, with no operator. It can be reopened.</dd>
+  <dt>Cluster</dt><dd>A hand-kept group of reports on the same activity.</dd>
+  <dt>Campaign</dt><dd>One of your emulation exercises, with the reports and behaviors it drew on.</dd>
+  <dt>Brief</dt><dd>A model-drafted, versioned outline of the behaviors to emulate for a campaign.</dd>
+</dl>
+
+<h2 id="trouble">When something goes wrong</h2>
+<dl>
+  <dt>The draft is empty or nearly empty</dt>
+  <dd>The page needs JavaScript to show its content. Save it as a PDF from your browser and add it with <b class="ui">Upload a file</b>.</dd>
+  <dt>A report shows "failed"</dt>
+  <dd>It is listed under "Failed" in the review queue, and its own page names the job that stopped. Open the job to read its error, then press <b class="ui">Retry as a new job</b>.</dd>
+  <dt>A page asks for the key again</dt>
+  <dd>The key lives in the tab. A new tab, or a tab that was closed and reopened, starts without one. If the same tab asks, the key was revoked or has expired: ask an operator for a new one.</dd>
+  <dt>A navigation item is missing, or a page says the key cannot open it</dt>
+  <dd>The page needs a higher role than your key has. See <a href="#overview">what your key lets you do</a>.</dd>
+  <dt>A search finds nothing you expect</dt>
+  <dd>Only ready reports are searched. Check the line under the results for reports held back by the quality filter, and clear filters you no longer want.</dd>
+  <dt>A name in a report does not find it in search</dt>
+  <dd>The name may still be waiting under "Names to resolve" in the review queue. A search by words still finds the report by a name as written, whether it waits or was rejected; the Actor and Tool filters find it only once the report is linked to the entity, which resolving the name does.</dd>
+  <dt>A name was decided wrongly</dt>
+  <dd>Press <b class="ui">Reopen</b> on its row in the review queue: a name a model decided is under <b class="ui">Decided by a model</b>, and one you decided keeps its row until you leave the page. See <a href="#names">Changing a decision</a>. If the entity itself is wrong, delete it on <a href="#entities">Entities</a>.</dd>
+</dl>
+
+<footer>
+  <p>The screenshots are the pictures the browser tests compare the pages with, in <code>frontend/e2e/baselines/</code>: pages of a sample installation, made again whenever a page's look changes. Some are taller than a window, and a few show only their top here. Click any screenshot to open it at full size. For installation, the API and the command-line client, see the repository's <code>README.md</code>.</p>
+</footer>
+
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local configuration and secrets
+.env
+
+# Working notes kept out of the repository
+docs/pdf-library-spec.md
+
+# Instructions for a coding assistant, kept locally
+CLAUDE.md
+
+# Database dumps made by deploy/backup.sh. The folder itself is kept, so
+# that it is there, and the user's, when the backup service first starts.
+backups/*
+!backups/.gitkeep
+
+# What the trial of feed intake keeps for itself (deploy/feedtrial.sh)
+.feedtrial/

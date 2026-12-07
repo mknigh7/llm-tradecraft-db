@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review queue, names a model answered</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: {{minH}}; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" aria-current="page" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Feeds.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Feeds</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">Review queue</h1>
+<p style="margin: 4px 0 0; color: #A9B2BF">{{total}} items are waiting on you. Nothing here moves until you act. Oldest first.</p>
+</div>
+<div role="group" aria-label="Show" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="min-height: 44px; padding: 0 14px; border: 1px solid {{c.border}}; border-radius: 22px; background: transparent; color: {{c.color}}; font: inherit; font-size: 13px; cursor: pointer">{{c.label}} <span style="font-family: 'JetBrains Mono', monospace">{{c.n}}</span></button>
+</sc-for>
+<span aria-hidden="true" style="width: 1px; height: 24px; margin: 0 6px; background: #3A4352"></span>
+<button type="button" onClick="{{dec.pick}}" aria-pressed="{{dec.pressed}}" style="min-height: 44px; padding: 0 14px; border: 1px solid {{dec.border}}; border-radius: 22px; background: transparent; color: {{dec.color}}; font: inherit; font-size: 13px; cursor: pointer">Decided by a model</button>
+</div>
+</div>
+
+<sc-if value="{{showDrafts}}" hint-placeholder-val="{{false}}">
+<section aria-labelledby="rn-drafts" style="display: flex; flex-direction: column; gap: 10px">
+<h2 id="rn-drafts" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Text to confirm · 4</h2>
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<sc-for list="{{drafts}}" as="d" hint-placeholder-count="4">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 14px 20px; border-bottom: 1px solid #1E2530">
+<div style="flex: 1 1 420px; min-width: 0">
+<div style="font-weight: 500; color: #F2F4F7">{{d.title}}</div>
+<div style="color: #A9B2BF; font-size: 13px">{{d.meta}}</div>
+</div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9D1DB; white-space: nowrap">waiting {{d.wait}}</span>
+<a href="ReviewText.dc.html" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border: 1px solid {{accent}}; border-radius: 8px; color: {{accent}}; font-weight: 600; text-decoration: none; white-space: nowrap">Review text</a>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showFigures}}" hint-placeholder-val="{{false}}">
+<section aria-labelledby="rn-figs" style="display: flex; flex-direction: column; gap: 10px">
+<h2 id="rn-figs" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Figures to select · 2</h2>
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<sc-for list="{{figs}}" as="d" hint-placeholder-count="2">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 14px 20px; border-bottom: 1px solid #1E2530">
+<div style="flex: 1 1 420px; min-width: 0">
+<div style="font-weight: 500; color: #F2F4F7">{{d.title}}</div>
+<div style="color: #A9B2BF; font-size: 13px">{{d.meta}}</div>
+</div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9D1DB; white-space: nowrap">waiting {{d.wait}}</span>
+<a href="ReviewFigures.dc.html" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border: 1px solid {{accent}}; border-radius: 8px; color: {{accent}}; font-weight: 600; text-decoration: none; white-space: nowrap">Select figures</a>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showNames}}" hint-placeholder-val="{{true}}">
+<section aria-labelledby="rn-names" style="display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{showMentions}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="rn-names" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Names to resolve · {{mentionsLeft}}</h2>
+<p style="margin: 0; max-width: 96ch; color: #A9B2BF; font-size: 13px">Names that no alias settled and no model's answer decided. Take a model's suggestion with its button, or open the other choices. A decision can be reopened on its row. Newest first.</p>
+</div>
+</sc-if>
+<sc-if value="{{showDecided}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="rn-names" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Decided by a model</h2>
+<p style="margin: 0; max-width: 96ch; color: #A9B2BF; font-size: 13px">Names in published reports that a model's answer resolved or rejected. "Reopen" puts a name back to waiting and removes the link its decision made. From then on only an operator decides it. Newest first.</p>
+</div>
+</sc-if>
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<sc-for list="{{rows}}" as="m" hint-placeholder-count="5">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 12px 20px; border-bottom: 1px solid #1E2530">
+
+<div style="flex: 0 1 360px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-weight: 500; color: #FFFFFF">{{m.name}}</span>
+<span style="padding: 2px 8px; border-radius: 4px; background: #1E2530; color: #C9D1DB; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{m.kind}}</span>
+</div>
+<div style="color: #A9B2BF; font-size: 13px">{{m.where}}</div>
+</div>
+
+<div style="flex: 1 1 320px; min-width: 0">
+<sc-if value="{{m.verdict}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px">
+<span style="color: #8FC0FF; font-weight: 500">{{m.verdict}}</span>
+<sc-if value="{{m.conf}}" hint-placeholder-val="{{true}}">
+<span style="padding: 1px 8px; border-radius: 10px; background: {{m.confBg}}; color: {{m.confFg}}; font-size: 12px">{{m.conf}}</span>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{m.plain}}" hint-placeholder-val="{{false}}">
+<div style="color: #A9B2BF">{{m.plain}}</div>
+</sc-if>
+<sc-if value="{{m.reason}}" hint-placeholder-val="{{true}}">
+<div style="color: #A9B2BF; font-size: 13px">{{m.reason}}</div>
+</sc-if>
+</div>
+
+<div style="flex: 0 0 290px; max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<sc-if value="{{m.hasMain}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{m.mainAct}}" style="min-height: 44px; padding: 0 14px; border: 1px solid {{accent}}; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap">{{m.mainLabel}}</button>
+</sc-if>
+<sc-if value="{{m.waiting}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{m.toggle}}" aria-expanded="{{m.expandedAttr}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap">{{m.toggleLabel}}</button>
+</sc-if>
+<sc-if value="{{m.showChip}}" hint-placeholder-val="{{false}}">
+<span style="padding: 3px 10px; border-radius: 4px; background: #12301F; color: #7FD6A8; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{m.result}}</span>
+</sc-if>
+<sc-if value="{{m.done}}" hint-placeholder-val="{{false}}">
+<button type="button" onClick="{{m.reopen}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Reopen</button>
+</sc-if>
+<sc-if value="{{m.refusal}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="flex: 1 1 100%; color: #FF9A8F; font-size: 13px">{{m.refusal}}</div>
+</sc-if>
+</div>
+
+<sc-if value="{{m.expanded}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1 1 100%; box-sizing: border-box; padding: 14px 16px; background: #12161C; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; gap: 12px">
+
+<sc-if value="{{m.choosing}}" hint-placeholder-val="{{true}}">
+<div style="color: #C9D1DB; font-size: 13px">{{m.hint}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px 40px">
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">It is an entity</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{m.entityOpts}}" as="o" hint-placeholder-count="2">
+<button type="button" onClick="{{o.act}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap">{{o.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{m.hasKeep}}" hint-placeholder-val="{{false}}">
+<label for="{{m.keepId}}" style="min-height: 28px; display: flex; align-items: center; gap: 8px; color: #C9D1DB; font-size: 13px"><input id="{{m.keepId}}" type="checkbox" style="flex: none; width: 16px; height: 16px; margin: 0; accent-color: #F2A33A">{{m.keepLabel}}</label>
+</sc-if>
+</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">It is not an entity</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{m.notOpts}}" as="o" hint-placeholder-count="2">
+<button type="button" onClick="{{o.act}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap">{{o.label}}</button>
+</sc-for>
+</div>
+<div style="color: #A9B2BF; font-size: 13px">{{m.neverNote}}</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{m.confirming}}" hint-placeholder-val="{{false}}">
+<div role="group" aria-label="Confirm" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<span style="flex: 1 1 100%; color: #F2F4F7; font-size: 13px">{{m.confirmText}}</span>
+<label for="{{m.nameId}}" style="font-size: 13px; color: #C9D1DB">Name</label>
+<input id="{{m.nameId}}" type="text" value="{{m.name}}" style="flex: 0 1 360px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #161B22; color: #FFFFFF; font: inherit">
+<button type="button" onClick="{{m.confirm}}" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap">{{m.confirmLabel}}</button>
+<button type="button" onClick="{{m.back}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Back</button>
+</div>
+</sc-if>
+
+<sc-if value="{{m.picking}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="{{m.keepPickId}}" style="min-height: 28px; display: flex; align-items: center; gap: 8px; color: #C9D1DB; font-size: 13px"><input id="{{m.keepPickId}}" type="checkbox" style="flex: none; width: 16px; height: 16px; margin: 0; accent-color: #F2A33A">{{m.keepLabel}}</label>
+<label for="{{m.pickId}}" style="font-size: 13px; color: #C9D1DB">{{m.pickLabel}}</label>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<input id="{{m.pickId}}" type="search" placeholder="{{m.pickHint}}" style="flex: 0 1 420px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #161B22; color: #FFFFFF; font: inherit">
+<button type="button" onClick="{{m.back}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Back</button>
+</div>
+<sc-for list="{{m.found}}" as="e" hint-placeholder-count="2">
+<button type="button" onClick="{{e.choose}}" style="min-height: 44px; padding: 6px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; border: 1px solid #262D38; border-radius: 8px; background: #161B22; color: #F2F4F7; font: inherit; text-align: left; cursor: pointer">
+<span style="font-weight: 500">{{e.name}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{e.meta}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+</div>
+</sc-if>
+
+</div>
+</sc-for>
+<div style="padding: 4px 20px">
+<button type="button" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: {{accent}}; font: inherit; cursor: pointer">{{moreLabel}}</button>
+</div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showFailed}}" hint-placeholder-val="{{false}}">
+<section aria-labelledby="rn-failed" style="display: flex; flex-direction: column; gap: 10px">
+<h2 id="rn-failed" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Failed · 1</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 14px 20px; background: #161B22; border: 1px solid #262D38; border-left: 3px solid #FF8A8A; border-radius: 8px">
+<div style="flex: 1 1 420px; min-width: 0">
+<div style="font-weight: 500; color: #F2F4F7">Living-off-the-land lateral movement survey</div>
+<div style="color: #FFA3A3; font-size: 13px">Technique mapping stopped: the model's answer did not match the schema after 3 attempts.</div>
+<div style="color: #A9B2BF; font-size: 13px">Text and figures are intact. A retry reruns only this stage.</div>
+</div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9D1DB; white-space: nowrap">failed 5 h ago</span>
+<a href="Jobs.dc.html" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border: 1px solid #3A4352; border-radius: 8px; color: #E6E9EE; font-weight: 500; text-decoration: none">Open job</a>
+</div>
+</section>
+</sc-if>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"view":{"editor":"enum","default":"mentions","options":["all","mentions","decided"]},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const start = this.props.view ?? 'mentions';
+const filter = st.filter || start;
+const res = st.resolved || {};
+const reop = st.reop || {};
+const pend = st.pending || {};
+const refused = st.refused || {};
+const openId = st.open !== undefined ? st.open : 'W1';
+
+const chip = (id, label, n) => {
+const on = filter === id;
+return { label, n, pressed: on ? 'true' : 'false', border: on ? accent : '#3A4352', color: on ? accent : '#A9B2BF', pick: () => this.setState({ filter: id }) };
+};
+const form = (id, v) => this.setState({ open: v ? id : openId, pending: Object.assign({}, pend, { [id]: v }) });
+const resolve = (id, result) => this.setState({ resolved: Object.assign({}, res, { [id]: result }), pending: Object.assign({}, pend, { [id]: null }), open: openId === id ? null : openId });
+
+const WORD = { actor: 'actor', tool: 'tool', malware: 'malware' };
+const NEVER = { actor: 'Never an actor', tool: 'Never a tool', malware: 'Never malware' };
+const is = (n) => ({ l: 'Is ' + n, r: 'resolved to ' + n });
+const nw = (k) => ({ l: 'New ' + WORD[k], m: 'new', k: k });
+const pk = { l: 'Pick existing…', m: 'pick' };
+const rj = { l: 'Reject', r: 'rejected' };
+const nv = (k) => ({ l: NEVER[k], r: 'rejected, and 2 more of the same name' });
+const SURE = 'sure', UNSURE = 'not sure';
+
+const found = {
+actor: [['Scattered Spider', 'actor · G1015 · alias "Octo Tempest"'], ['Storm-0501', 'actor · operator entity']],
+software: [['Cobalt Strike', 'tool · S0154'], ['Brute Ratel C4', 'tool · S1063'], ['Ratel Loader', 'malware · model entity']]
+};
+
+const waiting = [
+{ id: 'W4', name: 'PsExec.exe', kind: 'tool', where: 'Living-off-the-land lateral movement survey · L57',
+hint: 'No candidates.',
+verdict: 'Model: is PsExec', conf: SURE, reason: '"The Sysinternals tool, written with its file ending."',
+main: is('PsExec'), entity: [pk, nw('tool')], not: [rj, nv('tool')], keep: true },
+{ id: 'W1', name: 'CobaltStrike', kind: 'tool', where: 'Ransomware affiliate playbook: hypervisor targeting · L88',
+hint: 'Candidate: Cobalt Strike (S0154), the same name but for spacing.',
+verdict: 'Model: is Cobalt Strike', conf: SURE, reason: '"The report describes the commercial post-exploitation agent."',
+main: is('Cobalt Strike'), entity: [pk, nw('tool')], not: [rj, nv('tool')], keep: true },
+{ id: 'W2', name: 'Ratel Loader', kind: 'tool', where: 'Loader chain abuses signed drivers to disable EDR · L9',
+hint: 'No candidates.',
+verdict: 'Model: a new malware family', conf: UNSURE, reason: '"Described as a custom loader; the report also calls it a framework."',
+main: nw('malware'), entity: [nw('tool'), pk], not: [rj, nv('tool')] },
+{ id: 'W3', name: 'the affiliate', kind: 'actor', where: 'Ransomware affiliate playbook: hypervisor targeting · L31',
+hint: 'No candidates.',
+verdict: 'Model: not an entity', conf: SURE, reason: '"A description of a role, not a name."',
+main: rj, entity: [nw('actor'), pk], not: [nv('actor')] },
+{ id: 'W5', name: 'Storm 0501', kind: 'actor', where: 'Cloud snapshot exfiltration through storage replication · L12',
+hint: 'No candidates.',
+verdict: 'Model: an entity that has been deleted since', conf: 'sure, not applied', reason: '"The group the report tracks under this number."',
+main: null, entity: [nw('actor'), pk], not: [rj, nv('actor')] },
+{ id: 'W6', name: 'Cluster Amber', kind: 'actor', where: 'Ransomware affiliate playbook: hypervisor targeting · L9',
+hint: 'No candidates.',
+verdict: '', conf: '', plain: 'No answer from a model.', reason: '',
+main: null, entity: [nw('actor'), pk], not: [rj, nv('actor')] },
+{ id: 'W7', name: 'PowerShell', kind: 'tool', where: 'Living-off-the-land lateral movement survey · L40',
+hint: 'No candidates.',
+verdict: 'Reopened 2026-11-21. A model had rejected it', conf: SURE, reason: '"A shell that is part of the system, which the policy leaves out."',
+main: null, entity: [nw('tool'), pk], not: [rj, nv('tool')] }
+];
+
+const decided = [
+{ id: 'D1', decided: true, name: 'Brute Ratel', kind: 'tool', where: 'Ransomware affiliate playbook: hypervisor targeting · L52 · 2026-11-21',
+chip: 'resolved to Brute Ratel C4', reason: '"The report uses the short name of the commercial agent."',
+hint: 'No candidates.', entity: [nw('tool'), pk], not: [rj, nv('tool')] },
+{ id: 'D2', decided: true, name: 'tar', kind: 'tool', where: 'Cloud snapshot exfiltration through storage replication · L77 · 2026-11-21',
+chip: 'rejected', reason: '"A standard archive utility, which the policy leaves out."',
+hint: 'No candidates.', entity: [nw('tool'), pk], not: [rj, nv('tool')] },
+{ id: 'D3', decided: true, name: 'Ratel Loader', kind: 'malware', where: 'Kernel callback removal in recent intrusions · L18 · 2026-11-20',
+chip: 'new malware created', reason: '"A named loader that the report attributes to one group."',
+refuse: 'An operator asserted the link this decision made. It is kept.',
+hint: '', entity: [], not: [] },
+{ id: 'D4', decided: true, name: 'Volt-Typhoon', kind: 'actor', where: 'Edge device persistence in telecom networks · L14 · 2026-11-20',
+chip: 'resolved to Volt Typhoon', reason: '"The same name, written with a hyphen."',
+hint: 'Candidate: Volt Typhoon (G1017), the same name but for punctuation.',
+entity: [is('Volt Typhoon'), pk, nw('actor')], not: [rj, nv('actor')], keep: true }
+];
+
+const reopen = (row) => {
+if (row.refuse) { this.setState({ refused: Object.assign({}, refused, { [row.id]: row.refuse }) }); return; }
+const next = Object.assign({}, res);
+delete next[row.id];
+this.setState({ resolved: next, reop: Object.assign({}, reop, { [row.id]: true }) });
+};
+
+const build = (row) => {
+const again = !!reop[row.id];
+const mine = res[row.id] !== undefined;
+const byModel = !!row.decided && !again && !mine;
+const done = byModel || mine;
+const p = done ? null : (pend[row.id] || null);
+const confirming = !!p && p.mode === 'new';
+const picking = !!p && p.mode === 'pick';
+const expanded = !done && (openId === row.id || confirming || picking);
+const soft = row.kind !== 'actor';
+const act = (o) => () => {
+if (o.m === 'new') form(row.id, { mode: 'new', kind: o.k });
+else if (o.m === 'pick') form(row.id, { mode: 'pick' });
+else resolve(row.id, o.r);
+};
+const opt = (o) => ({ label: o.l, act: act(o) });
+const main = row.decided || again ? null : (row.main || null);
+let verdict = row.verdict || '';
+let conf = row.conf || '';
+if (row.decided) {
+verdict = again ? 'Reopened just now. A model had decided: ' + row.chip : 'Model: ' + row.chip;
+conf = SURE;
+} else if (again) {
+verdict = 'Reopened just now';
+conf = '';
+}
+const made = confirming ? WORD[p.kind] : '';
+const hasReject = row.not.some((o) => o.l === 'Reject');
+return {
+name: row.name, kind: row.kind, where: row.where,
+verdict: verdict, conf: conf,
+confBg: conf === UNSURE || conf === 'sure, not applied' ? '#2A2213' : '#1E2530',
+confFg: conf === UNSURE || conf === 'sure, not applied' ? '#F6BD6B' : '#C9D1DB',
+plain: verdict ? '' : (row.plain || ''),
+reason: row.reason || '',
+waiting: !done,
+hasMain: !done && !!main && !p,
+mainLabel: main ? main.l : '', mainAct: main ? act(main) : null,
+toggleLabel: expanded ? 'Close' : (main ? 'Other…' : 'Choose…'),
+expandedAttr: expanded ? 'true' : 'false',
+toggle: () => this.setState({ open: expanded ? null : row.id, pending: Object.assign({}, pend, { [row.id]: null }) }),
+expanded: expanded,
+choosing: expanded && !confirming && !picking,
+hint: row.hint,
+entityOpts: row.entity.map(opt), notOpts: row.not.map(opt),
+hasKeep: !!row.keep,
+keepId: 'rn-keep-' + row.id, keepPickId: 'rn-keep-pick-' + row.id,
+keepLabel: 'Keep "' + row.name + '" as an alias, for every report',
+neverNote: (hasReject ? 'Reject settles this report only. ' : '') + '"' + NEVER[row.kind] + '" rejects the name here, where it waits in other reports, and in later ones.',
+confirming: confirming, picking: picking,
+confirmText: confirming ? 'Create a new ' + made + '? Whatever name you give it, "' + row.name + '" is kept as an alias.' : '',
+nameId: 'rn-name-' + row.id,
+confirmLabel: confirming ? 'Create ' + made : '',
+confirm: () => resolve(row.id, 'new ' + made + ' created'),
+back: () => this.setState({ pending: Object.assign({}, pend, { [row.id]: null }) }),
+pickId: 'rn-pick-' + row.id,
+pickLabel: soft ? 'Find an existing tool or malware by name or alias' : 'Find an existing actor by name or alias',
+pickHint: soft ? 'Ratel' : 'Spider',
+found: (soft ? found.software : found.actor).map((e) => ({ name: e[0], meta: e[1], choose: () => resolve(row.id, 'resolved to ' + e[0]) })),
+done: done,
+showChip: mine,
+result: mine ? res[row.id] : '',
+reopen: () => reopen(row),
+refusal: refused[row.id] || ''
+};
+};
+
+const doneWaiting = waiting.filter((r) => res[r.id] !== undefined).length;
+const backAgain = decided.filter((r) => reop[r.id] && res[r.id] === undefined).length;
+const left = 11 - doneWaiting + backAgain;
+const showDecided = filter === 'decided';
+const showMentions = filter === 'all' || filter === 'mentions';
+
+return {
+accent,
+minH: showDecided ? '800px' : '1180px',
+total: 7 + left,
+mentionsLeft: left,
+rows: (showDecided ? decided : waiting).map(build),
+moreLabel: showDecided ? 'Show older decisions' : 'Show 4 more names',
+chips: [chip('all', 'All', 7 + left), chip('drafts', 'Text to confirm', 4), chip('figures', 'Figures to select', 2), chip('mentions', 'Names to resolve', left), chip('failed', 'Failed', 1)],
+dec: { pressed: showDecided ? 'true' : 'false', border: showDecided ? accent : '#3A4352', color: showDecided ? accent : '#A9B2BF', pick: () => this.setState({ filter: 'decided' }) },
+showDrafts: filter === 'all' || filter === 'drafts',
+showFigures: filter === 'all' || filter === 'figures',
+showMentions: showMentions,
+showDecided: showDecided,
+showNames: showMentions || showDecided,
+showFailed: filter === 'all' || filter === 'failed',
+drafts: [
+{ title: 'Loader chain abuses signed drivers to disable EDR', meta: 'Sample Publisher One · PDF', wait: '4 d' },
+{ title: 'Credential theft from browser stores at scale', meta: 'Sample Publisher Three · web page', wait: '3 d' },
+{ title: 'Cloud snapshot exfiltration through storage replication', meta: 'Sample Publisher Two · PDF', wait: '1 d' },
+{ title: 'Phishing kit targets identity provider sign-in pages', meta: 'Sample Publisher Five · web page', wait: '6 h' }
+],
+figs: [
+{ title: 'OAuth application abuse in mail tenants', meta: 'Sample Publisher One · web page', wait: '2 d' },
+{ title: 'Kernel callback removal in recent intrusions', meta: 'Sample Publisher Four · PDF', wait: '9 h' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

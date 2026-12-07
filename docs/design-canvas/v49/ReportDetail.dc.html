@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Report detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+</style>
+</helmet>
+<div style="min-height: 1000px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 880px; margin: 0 auto; padding: 16px 24px 64px; display: flex; flex-direction: column; gap: 20px">
+
+<a href="SearchResults.dc.html" style="min-height: 44px; display: flex; align-items: center; align-self: flex-start; font-size: 13px; text-decoration: none">← Back to results</a>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; color: #FFFFFF">Supply chain implant in build pipelines</h1>
+<p style="margin: 0; color: #A9B2BF">Sample Publisher Five · published 2026-10-22 · Lazarus Group</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px">
+<span style="padding: 4px 10px; border-radius: 4px; background: #12301F; color: #7FD6A8; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500">ready</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C9D1DB">quality 0.91</span>
+<span style="flex-grow: 1"></span>
+<button type="button" onClick="{{openDetails}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Report details</button>
+<button type="button" onClick="{{openLink}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">{{linkLabel}}</button>
+<div style="position: relative">
+<button type="button" aria-label="More actions" onClick="{{toggleMenu}}" style="min-height: 44px; min-width: 44px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><circle cx="3" cy="9" r="1.6"></circle><circle cx="9" cy="9" r="1.6"></circle><circle cx="15" cy="9" r="1.6"></circle></svg>
+</button>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; right: 0; top: 52px; z-index: 5; width: 240px; padding: 6px; background: #1B212B; border: 1px solid #3A4352; border-radius: 8px; box-shadow: 0 12px 32px rgba(0,0,0,0.5); display: flex; flex-direction: column">
+<button type="button" onClick="{{toggleMenu}}" style="min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #E6E9EE; font: inherit; text-align: left; cursor: pointer">Copy enriched Markdown</button>
+<button type="button" onClick="{{openEdit}}" style="min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #E6E9EE; font: inherit; text-align: left; cursor: pointer">Edit metadata</button>
+<button type="button" onClick="{{toggleMenu}}" style="min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #E6E9EE; font: inherit; text-align: left; cursor: pointer">Download original PDF</button>
+<a href="Jobs.dc.html" style="min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #E6E9EE; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; text-decoration: none; box-sizing: border-box">Jobs for this report</a>
+<button type="button" onClick="{{openMap}}" style="min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #E6E9EE; font: inherit; text-align: left; cursor: pointer">Re-run technique mapping</button>
+<button type="button" onClick="{{openExt}}" style="min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #E6E9EE; font: inherit; text-align: left; cursor: pointer">Re-run extraction</button>
+<button type="button" onClick="{{openDelete}}" style="min-height: 44px; padding: 0 12px; border: 0; border-top: 1px solid #3A4352; border-radius: 0 0 6px 6px; background: transparent; color: #FFA3A3; font: inherit; text-align: left; cursor: pointer">Delete report</button>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+
+<sc-if value="{{mapQueued}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; border: 1px solid #262D38; border-radius: 8px; background: #16263F; color: #C9D1DB">
+<span style="flex: 1 1 420px">Technique mapping is queued as job #{{mapJob}}. The mappings shown here stay in place until it succeeds.</span>
+<a href="Jobs.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #8FC0FF">Open the job</a>
+</div>
+</sc-if>
+<sc-if value="{{extQueued}}" hint-placeholder-val="{{false}}">
+<div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; background: #16263F; border: 1px solid #2A4A78; border-radius: 8px">
+<span style="flex: 1 1 320px; color: #8FC0FF">Extraction is queued as job #{{extJob}}. The behaviors shown here stay in place until the whole run has finished.</span>
+<a href="Jobs.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 500">Open the job</a>
+</div>
+</sc-if>
+<sc-if value="{{showCheck}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; border: 1px solid #5A4520; border-radius: 8px; background: #2A2213; color: #F6BD6B">
+<span style="flex: 1 1 420px">{{checkText}}</span>
+<button type="button" onClick="{{pickCheck}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #FFFFFF; font: inherit; text-decoration: underline; cursor: pointer">{{checkShow}}</button>
+<button type="button" onClick="{{openMap}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #F6BD6B; border-radius: 8px; background: transparent; color: #F6BD6B; font: inherit; font-weight: 600; cursor: pointer">Re-run technique mapping</button>
+</div>
+</sc-if>
+
+<nav aria-label="Report sections" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #262D38">
+<a href="#" style="padding: 12px 14px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Behaviors <span style="font-family: 'JetBrains Mono', monospace; font-weight: 400; color: #A9B2BF">31</span></a>
+<a href="ReportText.dc.html" style="padding: 12px 14px; color: #A9B2BF; text-decoration: none">Full text</a>
+<a href="ReportFigures.dc.html" style="padding: 12px 14px; color: #A9B2BF; text-decoration: none">Figures <span style="font-family: 'JetBrains Mono', monospace">4</span></a>
+</nav>
+
+<div role="group" aria-label="Filter behaviors" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+<button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="min-height: 44px; padding: 0 14px; border: 1px solid {{f.edge}}; border-radius: 22px; background: transparent; color: {{f.fg}}; font: inherit; font-size: 13px; cursor: pointer">{{f.label}}</button>
+</sc-for>
+</div>
+
+<p style="margin: 0; padding: 10px 14px; border: 1px solid #262D38; border-radius: 8px; color: #A9B2BF; font-size: 13px">The service checks that every cited line and figure exists. It does not check that a statement reads them correctly, so read the cited lines before relying on a behavior. Limits noted by the extraction: hostnames and account names are redacted in the report; figure F2 was only partly legible.</p>
+
+<section aria-label="Behaviors" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{rows}}" as="b" hint-placeholder-count="5">
+<button type="button" onClick="{{b.open}}" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; background: #161B22; border: 1px solid {{b.edge}}; border-radius: 8px; color: #F2F4F7; font: inherit; text-align: left; cursor: pointer">
+<span style="font-size: 15px; line-height: 1.45">{{b.statement}}</span>
+<span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">
+<sc-for list="{{b.techs}}" as="t" hint-placeholder-count="2">
+<span style="padding: 3px 8px; border-radius: 4px; background: #2A2213; color: #F6BD6B">{{t.id}}</span>
+</sc-for>
+<span>{{b.kind}}</span>
+<span style="color: {{b.statusFg}}">{{b.status}}</span>
+<sc-if value="{{b.needsCheck}}" hint-placeholder-val="{{false}}">
+<span style="color: #F6BD6B">check mapping</span>
+</sc-if>
+<span style="flex-grow: 1"></span>
+<span style="color: {{accent}}">evidence →</span>
+</span>
+</button>
+</sc-for>
+<p style="margin: 8px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #A9B2BF">{{countLabel}}</p>
+</section>
+</main>
+
+<sc-if value="{{drawerOpen}}" hint-placeholder-val="{{false}}">
+<button type="button" aria-label="Close panel" onClick="{{close}}" style="position: fixed; inset: 0; z-index: 10; border: 0; padding: 0; background: rgba(5,7,10,0.6); cursor: pointer"></button>
+<aside aria-label="{{drawerTitle}}" style="position: fixed; top: 0; right: 0; bottom: 0; z-index: 11; width: 600px; max-width: 100%; box-sizing: border-box; background: #12161C; border-left: 1px solid #3A4352; box-shadow: -24px 0 48px rgba(0,0,0,0.45); display: flex; flex-direction: column">
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 24px; border-bottom: 1px solid #262D38">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">{{drawerTitle}}</span>
+<button type="button" aria-label="Close" onClick="{{close}}" style="min-height: 44px; min-width: 44px; border: 0; border-radius: 8px; background: transparent; color: #E6E9EE; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"></path></svg>
+</button>
+</div>
+
+<sc-if value="{{showBehavior}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 22px 24px; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-size: 17px; line-height: 1.45; color: #FFFFFF">{{sel.statement}}</p>
+
+<sc-if value="{{sel.hasNote}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 13px; color: #A9B2BF">Uncertainty: {{sel.note}}</p>
+</sc-if>
+
+<sc-if value="{{sel.hasDetail}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #C9D1DB">Technical detail</h2>
+<code style="display: block; padding: 10px 12px; background: #0E1116; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #C9D1DB; overflow-x: auto; white-space: nowrap">{{sel.detail}}</code>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #C9D1DB">Mapped techniques</h2>
+<sc-for list="{{sel.techs}}" as="t" hint-placeholder-count="1">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+<button type="button" onClick="{{t.open}}" aria-label="{{t.aria}}" style="min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">
+<span style="padding: 3px 8px; border-radius: 4px; background: #2A2213; color: #F6BD6B">{{t.id}}</span>
+<span style="color: #E6E9EE; text-decoration: underline; text-decoration-color: #56617A">{{t.name}}</span>
+</button>
+<span style="color: {{t.noteFg}}">{{t.note}}</span>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 13px; color: #A9B2BF">{{sel.rationale}}</p>
+<p style="margin: 0; font-size: 13px; color: #C9D1DB">{{procLine}}</p>
+<sc-if value="{{sel.needsCheck}}" hint-placeholder-val="{{false}}">
+<div style="padding: 10px 14px; border: 1px solid #5A4520; border-radius: 8px; background: #2A2213; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<span style="flex: 1 1 260px; font-size: 13px; color: #F6BD6B">{{sel.checkWhy}}</span>
+<button type="button" onClick="{{clearCheck}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Mark as checked</button>
+<button type="button" onClick="{{openMap}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Re-run technique mapping</button>
+</div>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #C9D1DB">Source text · {{sel.cite}}</h2>
+<div style="background: #0E1116; border: 1px solid #262D38; border-radius: 8px; overflow-x: auto">
+<div style="min-width: 440px; padding: 10px 0; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.7">
+<sc-for list="{{sel.lines}}" as="l" hint-placeholder-count="8">
+<div style="display: flex; gap: 14px; padding: 0 14px 0 0; background: {{l.bg}}; border-left: 3px solid {{l.edge}}">
+<span style="flex: 0 0 40px; text-align: right; color: #8B95A3; user-select: none">{{l.n}}</span>
+<span style="color: {{l.fg}}; white-space: pre-wrap; min-width: 0">{{l.text}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<a href="ReportText.dc.html" style="min-height: 44px; display: flex; align-items: center; align-self: flex-start; font-size: 13px">Open in full text</a>
+</div>
+
+<sc-if value="{{sel.hasFigure}}" hint-placeholder-val="{{false}}">
+<figure style="margin: 0; display: flex; flex-wrap: wrap; gap: 16px">
+<div role="img" aria-label="Placeholder for the cited figure" style="flex: 0 0 150px; height: 104px; border: 1px dashed #5A6474; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{sel.figure}}</div>
+<figcaption style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{sel.figure}} · cited figure</span>
+<span style="color: #F2F4F7">{{sel.figureText}}</span>
+</figcaption>
+</figure>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 24px; border-top: 1px solid #262D38">
+<button type="button" onClick="{{sel.toggleVerified}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">{{sel.verifyLabel}}</button>
+<button type="button" onClick="{{openProc}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Link procedure</button>
+<span style="flex-grow: 1"></span>
+<button type="button" onClick="{{prev}}" aria-label="Previous behavior" style="min-height: 44px; min-width: 44px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; cursor: pointer">↑</button>
+<button type="button" onClick="{{next}}" aria-label="Next behavior" style="min-height: 44px; min-width: 44px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; cursor: pointer">↓</button>
+</div>
+</sc-if>
+
+<sc-if value="{{showDetails}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 22px 24px; display: flex; flex-direction: column; gap: 26px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #C9D1DB">Quality</h2>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 500; color: {{accent}}; line-height: 1.1">0.91</span>
+<span style="color: #A9B2BF; font-size: 13px">26 report-supported and 5 inferred behaviors, 14 command lines, 4 relevant figures.</span>
+<span style="font-size: 13px; color: #A9B2BF">{{qualityLine}}</span>
+<button type="button" onClick="{{toggleOv}}" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: {{accent}}; font: inherit; cursor: pointer; align-self: flex-start">Override score</button>
+<sc-if value="{{ovOpen}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D1DB; flex: 0 1 140px">Score, 0 to 1<input id="rd-ov" type="number" min="0" max="1" step="0.01" value="0.60" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit"></label>
+<button type="button" onClick="{{saveOv}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Save</button>
+<button type="button" onClick="{{clearOv}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Clear override</button>
+</div>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #C9D1DB">Entities</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+<span style="padding: 4px 9px; border-radius: 4px; background: #1E2530; color: #E6E9EE">actor · Lazarus Group</span>
+<span style="padding: 4px 9px; border-radius: 4px; background: #1E2530; color: #E6E9EE">tool · PyInstaller</span>
+<span style="padding: 4px 9px; border-radius: 4px; background: #1E2530; color: #E6E9EE">tool · Mimikatz</span>
+</div>
+<a href="ReviewQueue.dc.html" style="min-height: 44px; display: flex; align-items: center; align-self: flex-start; font-size: 13px">1 mention unresolved</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #C9D1DB">Techniques · ATT&amp;CK {{mappedRel}}</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+<span style="padding: 4px 9px; border-radius: 4px; background: #2A2213; color: #F6BD6B">T1195.002</span>
+<span style="padding: 4px 9px; border-radius: 4px; background: #2A2213; color: #F6BD6B">T1059.006</span>
+<span style="padding: 4px 9px; border-radius: 4px; background: #2A2213; color: #F6BD6B">T1027</span>
+<span style="padding: 4px 9px; border-radius: 4px; background: #2A2213; color: #F6BD6B">T1055.003</span>
+<span style="padding: 4px 9px; border-radius: 4px; background: #2A2213; color: #F6BD6B">T1552.001</span>
+<span style="padding: 4px 9px; border-radius: 4px; background: #2A2213; color: #F6BD6B">{{signChip}}</span>
+<span style="padding: 4px 9px; border-radius: 4px; background: #1E2530; color: #C9D1DB">+ 7 more</span>
+</div>
+<span style="color: {{mapStateFg}}; font-size: 13px">{{mapState}}</span>
+<button type="button" onClick="{{openMap}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Re-run technique mapping</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #C9D1DB">Curation</h2>
+<sc-if value="{{noLinks}}" hint-placeholder-val="{{true}}">
+<span style="color: #E6E9EE">Not linked to a campaign</span>
+</sc-if>
+<sc-if value="{{hasLinks}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column">
+<span style="color: #A9B2BF; font-size: 13px">{{linkedSummary}}</span>
+<sc-for list="{{linked}}" as="c" hint-placeholder-count="1">
+<a href="Campaign.dc.html" style="min-height: 44px; display: flex; align-items: center; align-self: flex-start">{{c.name}}</a>
+</sc-for>
+</div>
+</sc-if>
+<button type="button" onClick="{{openLink}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">{{manageLabel}}</button>
+<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid #1E2530">
+<sc-if value="{{inCluster}}" hint-placeholder-val="{{true}}">
+<span style="color: #A9B2BF; font-size: 13px">Cluster: <a href="Clusters.dc.html">{{clusterName}}</a> ({{clusterCount}})</span>
+</sc-if>
+<sc-if value="{{noCluster}}" hint-placeholder-val="{{false}}">
+<span style="color: #E6E9EE">Not in a cluster</span>
+</sc-if>
+<button type="button" onClick="{{toggleClusterPick}}" aria-expanded="{{clusterPickOpen}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">{{clusterBtn}}</button>
+<sc-if value="{{clusterPick}}" hint-placeholder-val="{{false}}">
+<div role="group" aria-label="Cluster for this report" style="padding: 12px 14px; border: 1px solid #262D38; border-radius: 8px; background: #0E1116; display: flex; flex-direction: column; gap: 6px">
+<span style="color: #A9B2BF; font-size: 13px">A report belongs to at most one cluster. Choosing one saves at once.</span>
+<sc-for list="{{clusterOpts}}" as="k" hint-placeholder-count="4">
+<button type="button" onClick="{{k.pick}}" aria-pressed="{{k.pressed}}" style="min-height: 44px; padding: 6px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; text-align: left; border: 1px solid {{k.edge}}; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; cursor: pointer"><span style="flex: 1 1 200px; min-width: 0; font-weight: 500">{{k.name}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{k.meta}}</span></button>
+</sc-for>
+<a href="Clusters.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 13px">Create a cluster on the Clusters page</a>
+</div>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid #1E2530">
+<span style="color: #A9B2BF; font-size: 13px">{{tagsLabel}}</span>
+<sc-if value="{{hasTags}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{tags}}" as="t" hint-placeholder-count="2">
+<span style="display: flex; align-items: center; border: 1px solid #3A4352; border-radius: 6px"><span style="padding: 0 4px 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C9D1DB">{{t.text}}</span><button type="button" onClick="{{t.remove}}" aria-label="{{t.aria}}" style="min-height: 44px; padding: 0 10px; border: 0; border-left: 1px solid #3A4352; background: transparent; color: #A9B2BF; font: inherit; font-size: 13px; cursor: pointer">Remove</button></span>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{tagClosed}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{openTag}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Add tag</button>
+</sc-if>
+<sc-if value="{{tagOpen}}" hint-placeholder-val="{{false}}">
+<div data-tagform="" style="padding: 12px 14px; border: 1px solid #262D38; border-radius: 8px; background: #0E1116; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<label style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #C9D1DB">Key
+<input id="rd-tag-key" type="text" aria-invalid="{{tagBad}}" aria-describedby="rd-tag-help" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid {{tagEdge}}; border-radius: 8px; background: #0E1116; color: #E6E9EE; font: inherit; font-family: 'JetBrains Mono', monospace; font-size: 13px; text-transform: lowercase" autocapitalize="none" spellcheck="false">
+</label>
+<label style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #C9D1DB">Value (optional)
+<input id="rd-tag-val" type="text" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #E6E9EE; font: inherit; font-family: 'JetBrains Mono', monospace; font-size: 13px">
+</label>
+</div>
+<span id="rd-tag-help" style="color: #A9B2BF; font-size: 13px">A key has lower-case letters, digits, hyphens and underscores; capitals are turned into lower case. A key alone is a plain tag. The key "campaign" is reserved; link the report to a campaign instead.</span>
+<sc-if value="{{tagErr}}" hint-placeholder-val="{{false}}">
+<span role="alert" style="color: #FF9A8F; font-size: 13px">{{tagErr}}</span>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" onClick="{{addTag}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Add tag</button>
+<button type="button" onClick="{{closeTag}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Cancel</button>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #A9B2BF">
+<h2 style="margin: 0 0 2px; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; color: #C9D1DB">Record</h2>
+<span>report 184 · confirmed 2026-10-23 · 412 lines</span>
+<span>extraction 2 (active) · {{recordMap}}</span>
+<span>same content as <a href="#">report 171</a>, "Build pipeline compromise (mirror copy)"</span>
+</div>
+</div>
+</sc-if>
+
+</aside>
+</sc-if>
+
+<sc-if value="{{linkOpen}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="rl-dlg" style="width: 100%; max-width: 640px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h2 id="rl-dlg" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Campaigns for this report</h2>
+<p style="margin: 4px 0 0; color: #A9B2BF">Linking the report does not link its behaviors. You choose those on the campaign page. Each change is saved as you make it.</p>
+</div>
+
+<sc-if value="{{note}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding: 10px 14px; border: 1px solid #1F5237; border-radius: 8px; background: #12301F; color: #7FD6A8; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px">
+<span>{{note}}</span>
+<sc-if value="{{noteLink}}" hint-placeholder-val="{{false}}">
+<a href="Campaign.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #FFFFFF">Open the campaign to choose behaviors</a>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{hasLinks}}" hint-placeholder-val="{{false}}">
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">{{linkedLabel}}</div>
+<div style="margin-top: -8px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{linked}}" as="c" hint-placeholder-count="1">
+<div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 10px; border: 1px solid {{c.border}}; border-radius: 8px; background: #0E1116">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<span style="flex: 1 1 260px; min-width: 0"><a href="Campaign.dc.html" style="font-weight: 600">{{c.name}}</a><span style="margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF"><span style="padding: 2px 8px; border-radius: 4px; background: {{c.chipBg}}; color: {{c.chipFg}}">{{c.status}}</span><span>{{c.period}}</span><span>{{c.behText}}</span></span></span>
+<sc-if value="{{c.idle}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{c.askUnlink}}" style="flex: none; min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Unlink</button>
+</sc-if>
+</div>
+<sc-if value="{{c.confirming}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="padding-top: 10px; border-top: 1px solid #262D38; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<span style="flex: 1 1 280px; color: #F6BD6B">{{c.warn}}</span>
+<button type="button" onClick="{{c.keep}}" style="min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: #E6E9EE; font: inherit; cursor: pointer">Keep linked</button>
+<button type="button" onClick="{{c.unlink}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #FF9A8F; border-radius: 8px; background: transparent; color: #FF9A8F; font: inherit; font-weight: 600; cursor: pointer">Unlink report</button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">{{availLabel}}</div>
+<div style="margin-top: -8px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{avail}}" as="c" hint-placeholder-count="2">
+<div style="padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; border: 1px solid #262D38; border-radius: 8px; background: #0E1116">
+<span style="flex: 1 1 260px; min-width: 0"><span style="font-weight: 600; color: #F2F4F7">{{c.name}}</span><span style="margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF"><span style="padding: 2px 8px; border-radius: 4px; background: {{c.chipBg}}; color: {{c.chipFg}}">{{c.status}}</span><span>{{c.period}}</span></span></span>
+<button type="button" onClick="{{c.link}}" aria-label="{{c.linkAria}}" style="flex: none; min-height: 44px; padding: 0 20px; border: 1px solid {{accent}}; border-radius: 8px; background: transparent; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer">Link</button>
+</div>
+</sc-for>
+<sc-if value="{{availEmpty}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 16px; border: 1px dashed #3A4352; border-radius: 8px; color: #A9B2BF">{{availEmpty}}</p>
+</sc-if>
+<sc-if value="{{hasPast}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{togglePast}}" aria-pressed="{{pastPressed}}" style="align-self: flex-start; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: {{accent}}; font: inherit; font-size: 13px; cursor: pointer">{{pastLabel}}</button>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 4px; border-top: 1px solid #262D38">
+<a href="Campaigns.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 13px">Create a campaign on the Campaigns page</a>
+<span style="flex-grow: 1"></span>
+<button type="button" onClick="{{closeLink}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Done</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{mEdit}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="rd-edit" style="width: 100%; max-width: 560px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="rd-edit" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Edit report details</h2>
+<p style="margin: 0; color: #C9D1DB">These are the details shown with the report. The text, its line numbers and the evidence are not changed.</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D1DB">Title<input id="rd-title" type="text" value="Supply chain implant in build pipelines" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D1DB">Publisher<input id="rd-pub" type="text" value="Sample Publisher Five" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D1DB; max-width: 220px">Published on<input id="rd-date" type="date" value="2026-10-22" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit"></label>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{closeModal}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Cancel</button>
+<button type="button" onClick="{{closeModal}}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Save</button></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{mDelete}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="rd-del" style="width: 100%; max-width: 560px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="rd-del" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Delete this report?</h2>
+<p style="margin: 0; color: #C9D1DB">"Supply chain implant in build pipelines" is removed for good. This cannot be undone.</p>
+<ul style="margin: 0; padding-left: 18px; color: #C9D1DB; display: flex; flex-direction: column; gap: 6px"><li>The original file, the text, 7 figures, both extractions, 31 behaviors, their mappings and the search entries are deleted.</li>
+<li>Its links to {{delCamps}} are removed.</li>
+<li>Briefs that cite it keep their content. Their references to this report are marked as lost.</li>
+<li>A job running for this report is stopped.</li></ul>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{closeModal}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Keep the report</button>
+<a href="SearchLedger.dc.html" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border: 1px solid #FF9A8F; border-radius: 8px; color: #FF9A8F; font-weight: 600; text-decoration: none">Delete report</a></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{mExt}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="rd-ext" style="width: 100%; max-width: 600px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="rd-ext" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Re-run extraction</h2>
+<p style="margin: 0; color: #C9D1DB">The extraction model reads the confirmed text and the 4 described figures again and writes a new set of behaviors. Use it after the extraction model or its prompt has changed.</p>
+<ul style="margin: 0; padding-left: 18px; color: #C9D1DB; display: flex; flex-direction: column; gap: 6px"><li>It runs as a chain of jobs: extraction, technique mapping, name resolution, scoring and indexing. The report stays ready and keeps what it shows now until the whole chain has finished.</li>
+<li>The new behaviors then replace the current 31. The old ones are kept for the record.</li>
+<li>Verified marks and procedure links belong to the old behaviors and are not carried over.</li>
+<li>Campaign links to the old behaviors stay and are shown as superseded, so you can choose replacements on the campaign page.</li>
+<li>If a job fails, nothing changes.</li></ul>
+<sc-if value="{{extBlocked}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="padding: 10px 14px; border: 1px solid #5A4520; border-radius: 8px; background: #2A2213; color: #F6BD6B">Job #{{busyJob}} is already queued for this report. A report can have one queued or running job at a time.</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{closeModal}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">{{extCloseLabel}}</button>
+<sc-if value="{{extCanQueue}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{queueExt}}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Queue extraction</button>
+</sc-if></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{mTech}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="rd-tech" style="width: 100%; max-width: 600px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<span style="padding: 3px 8px; border-radius: 4px; background: #2A2213; color: #F6BD6B; font-family: 'JetBrains Mono', monospace; font-size: 13px">{{tech.id}}</span>
+<h2 id="rd-tech" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">{{tech.name}}</h2>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 13px"><dt style="color: #A9B2BF">Release</dt><dd style="margin: 0; color: #E6E9EE">ATT&amp;CK {{mappedRel}}, as this mapping records it</dd><dt style="color: #A9B2BF">Tactics</dt><dd style="margin: 0; color: #E6E9EE">{{tech.tactics}}</dd><dt style="color: #A9B2BF">Platforms</dt><dd style="margin: 0; color: #E6E9EE">{{tech.platforms}}</dd><dt style="color: #A9B2BF">Status</dt><dd style="margin: 0; color: {{tech.statusFg}}">{{tech.status}}</dd></dl>
+<p style="margin: 0; color: #C9D1DB">{{tech.desc}}</p>
+<p style="margin: 0; font-size: 13px; color: #A9B2BF">Detection text and data sources are not loaded for releases from 18 on.</p>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h3 style="margin: 0 0 4px; font-size: 13px; font-weight: 600; color: #C9D1DB">Reports mapped to this technique</h3>
+<sc-for list="{{tech.reports}}" as="r" hint-placeholder-count="3">
+<a href="ReportDetail.dc.html" style="min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; border-top: 1px solid #262D38; color: #F2F4F7; text-decoration: none"><span style="flex: 1 1 280px">{{r.title}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{r.meta}}</span></a>
+</sc-for>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{tech.more}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{closeModal}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Close</button></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{mProc}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="rd-proc" style="width: 100%; max-width: 600px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="rd-proc" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Procedures for behavior {{procFor}}</h2>
+<p style="margin: 0; color: #C9D1DB">A procedure is our own name for one specific way of carrying out a technique. It does not change when ATT&amp;CK does. Each change is saved as you make it.</p>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{procs}}" as="q" hint-placeholder-count="2">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 0; border-top: 1px solid #262D38">
+<span style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column"><span style="color: #F2F4F7; font-weight: 500">{{q.name}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{q.meta}}</span></span>
+<button type="button" onClick="{{q.toggle}}" aria-pressed="{{q.pressed}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">{{q.label}}</button>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid #262D38; border-radius: 8px">
+<h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #C9D1DB">New procedure for {{procTech}}</h3>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D1DB">Name<input id="rd-pname" type="text" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D1DB; max-width: 220px">Platform, optional<input id="rd-pplat" type="text" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit"></label>
+<button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer; align-self: flex-start">Create and link</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{closeModal}}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Done</button></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{mapOpen}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="rm-dlg" style="width: 100%; max-width: 600px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h2 id="rm-dlg" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Re-run technique mapping</h2>
+<p style="margin: 4px 0 0; color: #A9B2BF">The mapping model maps the 31 behaviors of the active extraction again, against the current ATT&amp;CK release.</p>
+</div>
+
+<dl style="margin: 0; padding: 12px 14px; border: 1px solid #262D38; border-radius: 8px; background: #0E1116; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; gap: 2px 16px"><dt style="flex: 0 0 130px; color: #A9B2BF">Maps against</dt><dd style="margin: 0; flex: 1 1 240px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #FFFFFF">ATT&amp;CK 20.1 · current release</dd></div>
+<div style="display: flex; flex-wrap: wrap; gap: 2px 16px"><dt style="flex: 0 0 130px; color: #A9B2BF">Mappings now</dt><dd style="margin: 0; flex: 1 1 240px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #E6E9EE">{{mapNow}}</dd></div>
+</dl>
+
+<p style="margin: 0; color: #C9D1DB">{{mapWhy}}</p>
+
+<div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">What the run does</div>
+<ul style="margin: 8px 0 0; padding: 0 0 0 20px; color: #C9D1DB; display: flex; flex-direction: column; gap: 4px">
+<li>It runs as a job. The report stays ready and keeps its current mappings until the job succeeds.</li>
+<li>The new mappings then replace the current ones in one step. The replaced ones are kept for the record, but are no longer shown or searched.</li>
+<li>If the job fails, nothing changes.</li>
+<li>Behaviors, cited lines, verified marks and campaign links are not touched.</li>
+</ul>
+</div>
+
+<sc-if value="{{mapBlocked}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="padding: 8px 14px; border: 1px solid #5A4520; border-radius: 8px; background: #2A2213; color: #F6BD6B; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px">
+<span style="flex: 1 1 300px">Job #{{busyJob}} is already queued for this report. A report can have one queued or running job at a time.</span>
+<a href="Jobs.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #FFFFFF">Open the job</a>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 4px; border-top: 1px solid #262D38">
+<button type="button" onClick="{{closeMap}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">{{mapCloseLabel}}</button>
+<sc-if value="{{mapCanQueue}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{queueMap}}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Queue mapping run</button>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"startWithPanelOpen":{"editor":"boolean","default":true},"linkDialog":{"editor":"select","default":"closed","options":["closed","open","open with links"]},"mappings":{"editor":"select","default":"made against 18.1","options":["made against 18.1","remapped to 20.1","remapped to 20.1, reasons not recorded","made against 20.1"]},"mappingDialog":{"editor":"select","default":"closed","options":["closed","open","job already queued"]},"dialog":{"editor":"select","default":"none","options":["none","edit details","delete","re-run extraction","technique","procedures"]},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+data() {
+return [
+{ id: 'B5', kind: 'report-supported', verified: true, statement: 'A maintainer account for a build dependency is taken over through a reused password, and a new package version is published from it.', techs: [{ id: 'T1078', name: 'Valid Accounts' }, { id: 'T1195.002', name: 'Compromise Software Supply Chain' }], rationale: 'Mapping rationale: the report states the account was accessed with valid credentials and used to publish the package.', cite: 'L52–60', hi: [52, 60], lines: [[51, '### Initial access'], [52, 'The maintainer account for the dependency was accessed with a'], [53, 'password that also appeared in an unrelated credential dump.'], [54, 'No second factor was enrolled on the account.'], [55, ''], [56, '…'], [59, 'Version 4.2.1 was published from the account eleven minutes'], [60, 'after the first successful sign-in.'], [61, '']] },
+{ id: 'B6', kind: 'report-supported', verified: true, statement: 'A trojanized Python package runs an obfuscated post-install script on the build agent, which downloads the second stage.', detail: 'python setup.py install → base64-decoded exec() → HTTPS GET for stage two', techs: [{ id: 'T1195.002', name: 'Compromise Software Supply Chain' }, { id: 'T1059.006', name: 'Python' }, { id: 'T1059.004', name: 'Unix Shell' }], rationale: 'Mapping rationale: execution happens inside the package install hook, through the Python interpreter.', cite: 'L71–88', hi: [71, 88], lines: [[70, '### Stage one: the install hook'], [71, 'The package adds a post-install step to its setup script. The'], [72, 'step decodes an embedded string and passes it to exec().'], [73, ''], [74, '…'], [86, 'The decoded script requests the second stage over HTTPS and'], [87, 'keeps the response in memory.'], [88, ''], [89, '']] },
+{ id: 'B7', kind: 'report-supported', verified: false, statement: 'The implant maps a section into the target and redirects an existing thread to it by rewriting the thread context, without creating a remote thread.', detail: 'NtMapViewOfSection → SetThreadContext → ResumeThread', techs: [{ id: 'T1055.003', name: 'Thread Execution Hijacking' }], rationale: 'Mapping rationale: the text names suspension of an existing thread and a context rewrite to point it at the mapped section.', cite: 'L96–117, F3', hi: [96, 117], figure: 'F3', figureText: 'Decompiled routine showing the section mapping call followed by the thread context write.', lines: [[95, '### Stage two: in-memory execution'], [96, 'The second stage never writes its payload to disk. It starts'], [97, 'a signed updater binary that is already present on the build'], [98, 'agent and suspends its main thread.'], [99, ''], [100, 'A section object backed by the decrypted payload is created'], [101, 'and mapped into the updater process with read and execute'], [102, 'protection. No remote thread is created.'], [103, ''], [105, 'The suspended thread\'s context is then rewritten so that its'], [106, 'instruction pointer refers to the mapped view, and the thread'], [107, 'is resumed.'], [108, '…'], [117, 'The updater continues to run and exits normally afterwards.'], [118, '']] },
+{ id: 'B8', kind: 'inferred', verified: false, statement: 'Signing credentials are read from the build agent\'s environment and used to sign a modified release artifact.', note: 'the report shows the signed artifact but not how the credentials were read.', techs: [{ id: 'T1552.001', name: 'Credentials In Files' }, { id: 'T1553.002', name: 'Code Signing' }], rationale: 'Mapping rationale: inferred from the signed artifact and the agent configuration the report describes.', cite: 'L131–140', hi: [131, 140], lines: [[130, '### Credential access on the build agent'], [131, 'The release artifact published that day carried a valid'], [132, 'signature from the vendor\'s own certificate.'], [133, ''], [134, '…'], [139, 'The signing key was available to jobs on the agent through'], [140, 'its environment configuration.'], [141, '']] },
+{ id: 'B9', kind: 'inferred', verified: false, statement: 'The modified artifact is pushed to the release channel by the pipeline\'s own deploy job, so downstream hosts install it as a normal update.', note: 'distribution is described in one sentence without logs.', techs: [{ id: 'T1072', name: 'Software Deployment Tools' }], rationale: 'Mapping rationale: delivery relies on the existing deployment mechanism rather than new infrastructure.', cite: 'L152–158', hi: [152, 158], lines: [[151, '### Distribution'], [152, 'The pipeline\'s scheduled deploy job uploaded the artifact to'], [153, 'the stable release channel without further review.'], [154, ''], [155, '…'], [158, 'Hosts with automatic updates enabled installed it that night.'], [159, '']] }
+];
+}
+componentDidMount() {
+const dm = { 'edit details': 'edit', 'delete': 'delete', 're-run extraction': 'ext', 'technique': 'tech', 'procedures': 'proc' }[this.props.dialog ?? 'none'];
+if (dm && (this.state || {}).modal === undefined) this.setState(Object.assign({ modal: dm }, dm === 'tech' ? { tech: { id: 'T1195.002', name: 'Compromise Software Supply Chain' } } : {}));
+const st = this.state || {};
+if ((this.props.linkDialog ?? 'closed') !== 'closed') { if (st.dlg === undefined) this.setState({ dlg: true }); }
+else if ((this.props.mappingDialog ?? 'closed') !== 'closed') { if (st.mdlg === undefined) this.setState({ mdlg: true }); }
+else if ((this.props.startWithPanelOpen ?? true) && st.panel === undefined) this.setState({ panel: 'B7' });
+}
+renderVals() {
+const accent = this.props.accent ?? '#F2A33A';
+const st = this.state || {};
+const panel = st.panel || null;
+const filter = st.filter || 'all';
+const overrides = st.verified || {};
+const checked = st.checked || {};
+const extJob = st.extJob || 0;
+const mapMode = this.props.mappings ?? 'made against 18.1';
+const noReason = mapMode === 'remapped to 20.1, reasons not recorded';
+const remapped = mapMode === 'remapped to 20.1' || noReason;
+const stale = mapMode === 'made against 18.1';
+const modal = st.modal || null;
+const mapJob = st.mapJob || ((this.props.mappingDialog ?? 'closed') === 'job already queued' ? 433 : 0);
+const remap = remapped ? {
+B5: [{ id: 'T1078', name: 'Valid Accounts', note: 'revoked in 20.1 · check', check: true, state: 'rev', why: 'T1078 is revoked in ATT&CK 20.1 and the release names nothing usable in its place, so the remap carried the mapping over as it was. If the technique still fits the cited lines, mark it as checked. Otherwise re-run technique mapping on the report.' }, { id: 'T1195.002', name: 'Compromise Software Supply Chain' }],
+B8: [{ id: 'T1552.001', name: 'Credentials In Files' }, { id: 'T1553', name: 'Subvert Trust Controls', note: 'replaces T1553.002 from 18.1' }],
+B6: [{ id: 'T1195.002', name: 'Compromise Software Supply Chain' }, { id: 'T1059', name: 'Command and Scripting Interpreter', note: 'merged from T1059.006 and T1059.004 · check', check: true, why: 'In ATT&CK 20.1 both T1059.006 and T1059.004 are replaced by T1059, so the remap wrote one mapping for the two. It keeps the confidence and rationale of the stronger one (T1059.006). The two 18.1 mappings are kept, inactive. If T1059 fits the cited lines, mark it as checked. Otherwise re-run technique mapping on the report.' }],
+B7: [{ id: 'T1055.003', name: 'Thread Execution Hijacking', note: 'not in 20.1 · still on 18.1 · check', check: true, state: 'absent', why: 'T1055.003 is not in ATT&CK 20.1, so the remap left this mapping on 18.1. Marking it as checked keeps it on 18.1. To map this behavior against 20.1, re-run technique mapping on the report.' }],
+B9: [{ id: 'T1072', name: 'Software Deployment Tools', note: 'deprecated in 20.1 · check', check: true, state: 'dep', why: 'T1072 is deprecated in ATT&CK 20.1 and names no replacement, so the remap carried the mapping over as it was. If the technique still fits the cited lines, mark it as checked. Otherwise re-run technique mapping on the report.' }]
+} : {};
+const all = this.data().map((b) => {
+const techs = (remap[b.id] || b.techs).map((t0) => {
+const t = noReason && t0.check ? Object.assign({}, t0, { note: 'flagged by the remap · check', why: 'The remap to ATT&CK 20.1 flagged this mapping before the service recorded why. Read the technique and the cited lines: if it fits, mark it as checked. Otherwise re-run technique mapping on the report.' }) : t0;
+const check = !!t.check && !checked[b.id];
+return { id: t.id, name: t.name, note: t.check && checked[b.id] ? (t.note || '').replace(' · check', '') + ' · checked by you' : (t.note || ''), noteFg: check ? '#F6BD6B' : '#A9B2BF', check, aria: 'About ' + t.id + ' ' + t.name, open: () => this.setState({ modal: 'tech', tech: { id: t.id, name: t.name, dep: t.state || '' } }), why: t.why || '' };
+});
+return Object.assign({}, b, { verified: overrides[b.id] ?? b.verified, techs, needsCheck: techs.some((t) => t.check), checkWhy: (techs.find((t) => t.check) || {}).why || '' });
+});
+const shown = all.filter((b) => filter === 'all' || (filter === 'unverified' && !b.verified) || (filter === 'inferred' && b.kind === 'inferred') || (filter === 'check' && b.needsCheck));
+const step = (d) => () => {
+const i = shown.findIndex((b) => b.id === panel);
+const n = shown[i + d];
+if (n) this.setState({ panel: n.id });
+};
+const rows = shown.map((b) => Object.assign({}, b, {
+edge: b.id === panel ? accent : '#262D38',
+status: b.verified ? 'verified' : 'not verified',
+statusFg: b.verified ? '#7FD6A8' : '#A9B2BF',
+open: () => this.setState({ panel: b.id, menu: false })
+}));
+const cur = all.find((b) => b.id === panel);
+const sel = cur ? Object.assign({}, cur, {
+hasDetail: !!cur.detail,
+hasNote: !!cur.note,
+hasFigure: !!cur.figure,
+verifyLabel: cur.verified ? 'Remove verified mark' : 'Mark verified',
+toggleVerified: () => this.setState({ verified: Object.assign({}, overrides, { [cur.id]: !cur.verified }) }),
+lines: cur.lines.map((l) => {
+const on = l[0] >= cur.hi[0] && l[0] <= cur.hi[1];
+return { n: l[0], text: l[1] || ' ', bg: on ? '#221C10' : 'transparent', edge: on ? '#F2A33A' : 'transparent', fg: on ? '#F2F4F7' : '#A9B2BF' };
+})
+}) : { techs: [], lines: [] };
+const camps = [
+{ id: 'c1', name: 'December 2026 · Remote management tool abuse', status: 'planned', period: '2026-12-01 to 2026-12-18' },
+{ id: 'c2', name: 'November 2026 · Mail tenant takeover', status: 'active', period: '2026-11-02 to 2026-11-27' },
+{ id: 'c3', name: 'October 2026 · Ransomware precursor activity', status: 'completed', period: '2026-10-05 to 2026-10-30' },
+{ id: 'c4', name: 'September 2026 · Cloud storage exfiltration', status: 'completed', period: '2026-09-07 to 2026-09-25' },
+{ id: 'c5', name: 'August 2026 · Supplier VPN access', status: 'cancelled', period: '2026-08-03 to 2026-08-21' },
+{ id: 'c6', name: 'July 2026 · Web shell persistence', status: 'completed', period: '2026-07-06 to 2026-07-24' }
+];
+const chip = { planned: ['#16263F', '#8FC0FF'], active: ['#12301F', '#7FD6A8'], completed: ['#1E2530', '#C9D1DB'], cancelled: ['#1E2530', '#A9B2BF'] };
+const withLinks = (this.props.linkDialog ?? 'closed') === 'open with links';
+const links = Object.assign({}, withLinks ? { c1: true, c3: true } : {}, st.links || {});
+const behN = Object.assign({}, withLinks ? { c3: 2 } : {}, st.behN || {});
+const open = (c) => c.status === 'planned' || c.status === 'active';
+const deco = (c) => Object.assign({}, c, { chipBg: chip[c.status][0], chipFg: chip[c.status][1] });
+const setLink = (c, on) => () => this.setState({
+links: Object.assign({}, links, { [c.id]: on }),
+behN: Object.assign({}, behN, { [c.id]: 0 }),
+confirm: null,
+note: (on ? 'Linked to ' : 'Unlinked from ') + c.name + '.',
+noteLink: on
+});
+const linked = camps.filter((c) => links[c.id]).map((c) => {
+const n = behN[c.id] || 0;
+const confirming = st.confirm === c.id;
+return Object.assign(deco(c), {
+behText: n ? n + (n === 1 ? ' behavior' : ' behaviors') + ' from this report linked' : 'no behaviors linked yet',
+confirming, idle: !confirming,
+border: confirming ? '#F6BD6B' : '#262D38',
+warn: 'Unlinking also removes the ' + n + (n === 1 ? ' behavior link' : ' behavior links') + ' this report has in the campaign. Briefs already drafted keep their content.',
+askUnlink: n ? () => this.setState({ confirm: c.id, note: null }) : setLink(c, false),
+keep: () => this.setState({ confirm: null }),
+unlink: setLink(c, false)
+});
+});
+const free = camps.filter((c) => !links[c.id]);
+const past = free.filter((c) => !open(c));
+const showPast = !!st.showPast;
+const avail = free.filter((c) => showPast || open(c)).map((c) => Object.assign(deco(c), { link: setLink(c, true), linkAria: 'Link to ' + c.name }));
+const busyJob = mapJob || extJob;
+const toCheck = all.filter((b) => b.needsCheck).length;
+const checkCount = toCheck === 1 ? '1 mapping needs a check' : toCheck + ' mappings need a check';
+const tsel = st.tech || { id: '', name: '' };
+const known = { 'T1078': ['Initial Access, Persistence, Privilege Escalation, Defense Evasion', 'Windows, Linux, macOS, SaaS, IaaS, Identity Provider'], 'T1195.002': ['Initial Access', 'Windows, Linux, macOS'] };
+const tech = {
+id: tsel.id, name: tsel.name,
+tactics: (known[tsel.id] || ['not written for this sample'])[0],
+platforms: (known[tsel.id] || ['', 'not written for this sample'])[1],
+status: tsel.dep === 'absent' ? 'not in the current release · shown from 18.1' : (tsel.dep === 'rev' ? 'revoked in this release' : (tsel.dep ? 'deprecated in this release' : 'in use')),
+statusFg: tsel.dep ? '#F6BD6B' : '#E6E9EE',
+desc: 'The description stored for this technique in this release is shown here, as sanitized text.',
+reports: [
+{ title: 'Supply chain implant in build pipelines', meta: 'this report · 2 behaviors' },
+{ title: 'Edge device persistence in telecom networks', meta: '2026-11-04 · 1 behavior' },
+{ title: 'Help desk social engineering to cloud takeover', meta: '2026-11-03 · 3 behaviors' }
+],
+more: 'Showing 3 of 14 reports'
+};
+const plinks = st.procs || {};
+const procTechId = cur && cur.techs[0] ? cur.techs[0].id : '';
+const procs = cur ? ['Sample procedure one', 'Sample procedure two'].map((name, i) => {
+const key = cur.id + ':' + i;
+const on = !!plinks[key];
+return { name: name + ' for ' + procTechId, meta: procTechId + ' · Windows · linked to ' + (i ? 2 : 5) + ' behaviors', label: on ? 'Unlink' : 'Link', pressed: on ? 'true' : 'false', on, toggle: () => this.setState({ procs: Object.assign({}, plinks, { [key]: !on }) }) };
+}) : [];
+const linkedProcs = procs.filter((q) => q.on).map((q) => q.name);
+const procLine = linkedProcs.length ? 'Procedures: ' + linkedProcs.join(', ') : 'No procedure linked.';
+const CL = [{ id: 'k1', name: 'Build pipeline intrusions', others: 2 }, { id: 'k2', name: 'Mail tenant consent phishing', others: 2 }, { id: 'k3', name: 'Hypervisor ransomware, autumn 2026', others: 0 }];
+const clusterId = st.cluster === undefined ? 'k1' : st.cluster;
+const curCl = CL.find((k) => k.id === clusterId);
+const nRep = (n) => n + (n === 1 ? ' report' : ' reports');
+const clusterOpts = CL.map((k) => ({ name: k.name, meta: k.id === clusterId ? nRep(k.others + 1) + ', this one included' : nRep(k.others), pressed: k.id === clusterId ? 'true' : 'false', edge: k.id === clusterId ? accent : '#3A4352', pick: () => this.setState({ cluster: k.id, clPick: false }) }))
+.concat([{ name: 'No cluster', meta: '', pressed: clusterId ? 'false' : 'true', edge: clusterId ? '#3A4352' : accent, pick: () => this.setState({ cluster: null, clPick: false }) }]);
+const tagList = st.tags || [{ id: 11, key: 'sector', value: 'software' }, { id: 12, key: 'priority', value: 'high' }];
+const tagText = (t) => (t.value ? t.key + ':' + t.value : t.key);
+const tags = tagList.map((t) => ({ text: tagText(t), aria: 'Remove tag ' + tagText(t), remove: () => this.setState({ tags: tagList.filter((x) => x.id !== t.id) }) }));
+const addTag = (e) => {
+let box = null;
+try { box = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('[data-tagform]') : null; } catch (x) { box = null; }
+const get = (id) => {
+let el = box ? box.querySelector('#' + id) : null;
+if (!el && typeof document !== 'undefined') el = document.getElementById(id);
+return el && el.value ? String(el.value).trim() : '';
+};
+const k = get('rd-tag-key').toLowerCase();
+const v = get('rd-tag-val');
+let err = '';
+if (!k) err = 'Enter a key.';
+else if (k === 'campaign') err = 'The key "campaign" is reserved. Use "Link to campaign" above.';
+else if (!/^[a-z0-9][a-z0-9_-]*$/.test(k)) err = 'A key has lower-case letters, digits, hyphens and underscores only, and starts with a letter or a digit.';
+else if (tagList.some((t) => t.key === k && (t.value || '') === v)) err = 'This report already has that tag.';
+if (err) { this.setState({ tagErr: err }); return; }
+this.setState({ tags: tagList.concat([{ id: 100 + (st.tagSeq || 0), key: k, value: v }]), tagSeq: (st.tagSeq || 0) + 1, tagErr: '', tagForm: false });
+};
+const mk = (key, label) => ({ label, on: filter === key, edge: filter === key ? accent : '#3A4352', fg: filter === key ? accent : '#A9B2BF', pick: () => this.setState({ filter: key }) });
+return {
+accent,
+rows,
+sel,
+inCluster: !!curCl, noCluster: !curCl,
+clusterName: curCl ? curCl.name : '', clusterCount: curCl ? nRep(curCl.others + 1) : '',
+clusterBtn: curCl ? 'Change cluster' : 'Add to a cluster',
+clusterPick: !!st.clPick, clusterPickOpen: st.clPick ? 'true' : 'false',
+toggleClusterPick: () => this.setState({ clPick: !st.clPick }),
+clusterOpts,
+tags, hasTags: tags.length > 0, tagsLabel: tags.length ? 'Tags' : 'No tags',
+tagOpen: !!st.tagForm, tagClosed: !st.tagForm,
+openTag: () => this.setState({ tagForm: true, tagErr: '' }),
+closeTag: () => this.setState({ tagForm: false, tagErr: '' }),
+tagErr: st.tagErr || '', tagBad: st.tagErr ? 'true' : 'false', tagEdge: st.tagErr ? '#FF9A8F' : '#3A4352',
+addTag,
+filters: [mk('all', 'All'), mk('unverified', 'Not verified'), mk('inferred', 'Inferred')].concat(remapped ? [mk('check', 'Mapping to check')] : []),
+mapOpen: !!st.mdlg,
+openMap: () => this.setState({ mdlg: true, menu: false }),
+closeMap: () => this.setState({ mdlg: false }),
+queueMap: () => this.setState({ mdlg: false, mapJob: 433 }),
+mapJob,
+mapQueued: !!mapJob,
+mapBlocked: !!busyJob,
+mapCanQueue: !busyJob,
+mapCloseLabel: busyJob ? 'Close' : 'Cancel',
+busyJob,
+showCheck: remapped && !mapJob && toCheck > 0,
+clearCheck: () => this.setState({ checked: Object.assign({}, checked, { [panel]: true }) }),
+extJob, extQueued: !!extJob,
+extBlocked: !!busyJob, extCanQueue: !busyJob, extCloseLabel: busyJob ? 'Close' : 'Cancel',
+queueExt: () => this.setState({ modal: null, extJob: 435 }),
+openExt: () => this.setState({ modal: 'ext', menu: false }),
+openEdit: () => this.setState({ modal: 'edit', menu: false }),
+openDelete: () => this.setState({ modal: 'delete', menu: false }),
+openProc: () => this.setState({ modal: 'proc' }),
+closeModal: () => this.setState({ modal: null }),
+mEdit: modal === 'edit', mDelete: modal === 'delete', mExt: modal === 'ext', mTech: modal === 'tech', mProc: modal === 'proc',
+delCamps: linked.length ? (linked.length === 1 ? '1 campaign' : linked.length + ' campaigns') + ' and the behavior links in them' : 'campaigns, if it had any,',
+tech, procs, procFor: cur ? cur.id : '', procTech: procTechId, procLine,
+ovOpen: !!st.ovOpen, toggleOv: () => this.setState({ ovOpen: !st.ovOpen }),
+saveOv: () => this.setState({ ovOpen: false, ov: true }), clearOv: () => this.setState({ ovOpen: false, ov: false }),
+qualityLine: st.ov ? 'Overridden to 0.60 by you. The computed score is 0.91.' : 'Computed score. No override.',
+pickCheck: () => this.setState({ filter: 'check' }),
+checkText: checkCount + '. The remap to ATT&CK 20.1 could not carry ' + (toCheck === 1 ? 'it' : 'them') + ' over cleanly. Open each one to see why, then mark it as checked, or re-run technique mapping to replace all mappings.',
+checkShow: toCheck === 1 ? 'Show it' : 'Show them',
+mappedRel: stale ? '18.1' : '20.1',
+signChip: remapped ? 'T1553' : 'T1553.002',
+mapState: stale ? 'ATT&CK 20.1 is the current release. These mappings were made against 18.1.' : (remapped ? 'Carried over from 18.1 by a remap, without a model. ' + (toCheck ? checkCount + '.' : 'No mapping is waiting for a check.') : 'Made against the current release.'),
+mapStateFg: stale || remapped ? '#F6BD6B' : '#A9B2BF',
+recordMap: stale ? 'mapped against ATT&CK 18.1 on 2026-10-23' : (remapped ? 'remapped to ATT&CK 20.1 on 2026-11-11, from 18.1' : 'mapped against ATT&CK 20.1 on 2026-11-11'),
+mapNow: stale ? 'ATT&CK 18.1 · model run, 2026-10-23' : (remapped ? 'ATT&CK 20.1 · remap from 18.1, 2026-11-11 · ' + toCheck + ' to check' : 'ATT&CK 20.1 · model run, 2026-11-11'),
+mapWhy: stale ? 'These mappings were made against 18.1. A new run maps the behaviors directly against 20.1.' : (remapped ? 'The remap carried the 18.1 mappings over without a model. A new run replaces them all, including any marked for a check.' : 'The mappings are already on the current release. A new run is only useful after the mapping model or its prompt has changed.'),
+countLabel: 'Showing ' + rows.length + ' of 31 behaviors, in report order',
+drawerOpen: !!panel,
+showBehavior: !!cur,
+showDetails: panel === 'details',
+drawerTitle: cur ? 'Behavior ' + cur.id + ' · ' + cur.kind : 'Report details',
+linkOpen: !!st.dlg,
+openLink: () => this.setState({ dlg: true, menu: false, note: null, confirm: null }),
+closeLink: () => this.setState({ dlg: false, confirm: null }),
+linked, avail,
+hasLinks: linked.length > 0,
+noLinks: linked.length === 0,
+linkLabel: linked.length ? 'Campaigns · ' + linked.length : 'Link to campaign',
+manageLabel: linked.length ? 'Change campaign links' : 'Link to campaign',
+linkedSummary: linked.length === 1 ? 'Linked to 1 campaign' : 'Linked to ' + linked.length + ' campaigns',
+linkedLabel: 'Linked · ' + linked.length,
+availLabel: showPast ? 'Other campaigns' : 'Planned and active campaigns',
+availEmpty: avail.length ? '' : (showPast ? 'This report is linked to every campaign.' : 'No planned or active campaign is left to link.'),
+hasPast: past.length > 0,
+pastPressed: showPast ? 'true' : 'false',
+pastLabel: showPast ? 'Hide completed and cancelled campaigns' : 'Show completed and cancelled campaigns (' + past.length + ')',
+togglePast: () => this.setState({ showPast: !showPast }),
+note: st.note || '',
+noteLink: !!st.noteLink,
+menuOpen: !!st.menu,
+toggleMenu: () => this.setState({ menu: !st.menu }),
+openDetails: () => this.setState({ panel: 'details', menu: false }),
+close: () => this.setState({ panel: null }),
+prev: step(-1),
+next: step(1)
+};
+}
+}
+</script>
+</body>
+</html>

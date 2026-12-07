@@ -1,0 +1,114 @@
+/* The header every artboard shares: the name, the navigation with the
+   current item marked, and the key in use. */
+.frame {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  background: var(--header);
+  border-bottom: 1px solid var(--line);
+}
+
+/* The artboards give the content 1280px and put the gutters outside it. */
+.bar {
+  max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: var(--space-5) var(--page-gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6) var(--space-12);
+}
+
+.wide {
+  max-width: calc(var(--page-width-wide) + 2 * var(--page-gutter));
+}
+
+.brand {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
+  font-size: var(--size-brand);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.mark {
+  color: var(--accent);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  flex-grow: 1;
+}
+
+.item {
+  padding: var(--space-6) var(--space-6);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.item:hover {
+  color: var(--text-muted);
+}
+
+.current,
+.current:hover {
+  color: var(--text-strong);
+  font-weight: var(--weight-semibold);
+  border-bottom: 2px solid var(--accent);
+}
+
+.key {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  border: 0;
+  background: transparent;
+  text-decoration: none;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  line-height: var(--leading-snug);
+  cursor: pointer;
+}
+
+.keyName {
+  color: var(--text);
+}
+
+.operator {
+  color: var(--green);
+}
+
+.submitter {
+  color: var(--blue);
+}
+
+.reader {
+  color: var(--text-secondary);
+}
+
+.noKey {
+  color: var(--amber);
+}
+
+/* Where a page puts a control at the right end of the header ("Add
+   report" on Reports). It has no box of its own, so an empty one takes no
+   room. */
+.slot {
+  display: contents;
+}

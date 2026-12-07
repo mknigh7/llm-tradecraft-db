@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feeds</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 1240px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Feeds.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Feeds</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+
+<section aria-label="Feeds" style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px">
+<div style="flex: 1 1 420px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">Feeds</h1>
+<p style="margin: 4px 0 0; max-width: 80ch; color: #A9B2BF">The RSS and Atom feeds that are read for new articles. A model judges each article against the scope, and an article in scope becomes a report: confirmed automatically, or sent to the review queue. The report rate is the share of a feed's articles that became a report.</p>
+</div>
+<a href="AddFeed.dc.html" style="min-height: 44px; padding: 0 18px; display: flex; align-items: center; border-radius: 8px; background: {{accent}}; color: #14100A; font-weight: 600; text-decoration: none">Add feed</a>
+</section>
+
+<sc-if value="{{intakeOff}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding: 12px 16px; background: #2A2213; border: 1px solid #5A4520; border-radius: 8px; color: #F6BD6B">Feed intake is switched off in the service's settings (FEEDS_ENABLED is false). No feed is read and no article is judged until it is turned on. The numbers below are as they were left.</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div role="group" aria-label="Show" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+<button type="button" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="min-height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 1px solid {{f.border}}; border-radius: 8px; background: {{f.bg}}; color: {{f.fg}}; font: inherit; font-weight: 500; cursor: pointer">{{f.label}}<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{f.n}}</span></button>
+</sc-for>
+</div>
+<div role="group" aria-label="Period counted" style="display: flex; gap: 4px; padding: 4px; background: #0E1116; border: 1px solid #262D38; border-radius: 10px">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="2">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 7px; background: {{p.bg}}; color: {{p.fg}}; font: inherit; font-weight: 600; cursor: pointer">{{p.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{notice}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding: 12px 16px; background: #161B22; border: 1px solid #3A4352; border-radius: 8px; color: #E6E9EE">{{notice}}</div>
+</sc-if>
+
+<section aria-labelledby="fd-list" style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px">
+<h2 id="fd-list" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">{{listLabel}}</h2>
+<div aria-label="Colours of the reports bar" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; color: #C9D1DB; font-size: 13px">
+<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #3987E5"></span>confirmed automatically</span>
+<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #C77F1A"></span>sent to review</span>
+</div>
+</div>
+
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px; overflow-x: auto">
+<div role="table" aria-label="Feeds and what they brought in" style="min-width: 1180px">
+
+<div role="row" style="display: grid; grid-template-columns: minmax(250px, 2.2fr) 80px minmax(200px, 1.5fr) 92px 84px 104px minmax(160px, 1fr) 88px; column-gap: 16px; align-items: center; padding: 0 20px; border-bottom: 1px solid #262D38; background: #12161C">
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="8">
+<div role="columnheader" aria-sort="{{c.sort}}" style="min-width: 0">
+<sc-if value="{{c.sortable}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{c.pick}}" style="min-height: 44px; padding: 0; display: flex; align-items: center; gap: 6px; border: 0; background: transparent; color: {{c.fg}}; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; cursor: pointer">{{c.label}}<span aria-hidden="true" style="color: {{accent}}">{{c.mark}}</span></button>
+</sc-if>
+<sc-if value="{{c.plain}}" hint-placeholder-val="{{false}}">
+<span style="min-height: 44px; display: flex; align-items: center; color: #A9B2BF; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em">{{c.label}}</span>
+</sc-if>
+</div>
+</sc-for>
+</div>
+
+<sc-for list="{{rows}}" as="f" hint-placeholder-count="8">
+<div role="row" style="display: grid; grid-template-columns: minmax(250px, 2.2fr) 80px minmax(200px, 1.5fr) 92px 84px 104px minmax(160px, 1fr) 88px; column-gap: 16px; align-items: center; padding: 8px 20px 12px; border-bottom: 1px solid #1E2530">
+
+<div role="cell" style="min-width: 0">
+<a href="Feed.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: {{f.nameFg}}; text-decoration: none">{{f.name}}</a>
+<div style="margin-top: -6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #A9B2BF; font-size: 13px">
+<span style="padding: 1px 7px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #1E2530; color: #C9D1DB">{{f.kind}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow-wrap: anywhere">{{f.host}}</span>
+</div>
+</div>
+
+<div role="cell" style="font-family: 'JetBrains Mono', monospace; color: #F2F4F7">{{f.articles}}</div>
+
+<div role="cell" style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: 0 0 26px; font-family: 'JetBrains Mono', monospace; font-weight: 500; color: #FFFFFF">{{f.reports}}</span>
+<div style="flex: 1 1 auto; min-width: 0; height: 12px">
+<sc-if value="{{f.hasBar}}" hint-placeholder-val="{{true}}">
+<div title="{{f.barTitle}}" style="width: {{f.barW}}; min-width: 6px; height: 12px; display: flex; gap: 2px; border-radius: 0 4px 4px 0; overflow: hidden">
+<sc-if value="{{f.hasA}}" hint-placeholder-val="{{true}}">
+<div style="flex: {{f.a}} 1 0; background: #3987E5"></div>
+</sc-if>
+<sc-if value="{{f.hasR}}" hint-placeholder-val="{{true}}">
+<div style="flex: {{f.r}} 1 0; background: #C77F1A"></div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</div>
+<div style="color: #A9B2BF; font-size: 13px">{{f.split}}</div>
+</div>
+
+<div role="cell" style="font-family: 'JetBrains Mono', monospace; color: #F2F4F7">{{f.rate}}</div>
+
+<div role="cell" style="font-family: 'JetBrains Mono', monospace; color: #F2F4F7">{{f.perWeek}}</div>
+
+<div role="cell" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9D1DB">{{f.last}}</div>
+
+<div role="cell" style="min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px">
+<span style="padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: {{f.chipBg}}; color: {{f.chipFg}}">{{f.chip}}</span>
+<span style="color: #A9B2BF; font-size: 13px">{{f.readNote}}</span>
+</div>
+
+<div role="cell">
+<button type="button" role="switch" aria-checked="{{f.checked}}" aria-label="{{f.switchLabel}}" onClick="{{f.toggle}}" style="min-height: 44px; padding: 0 4px; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: #C9D1DB; font: inherit; font-size: 13px; cursor: pointer">
+<span aria-hidden="true" style="width: 36px; height: 20px; box-sizing: border-box; padding: 2px; border-radius: 10px; background: {{f.track}}; display: flex; align-items: center; justify-content: {{f.side}}"><span style="width: 16px; height: 16px; border-radius: 8px; background: {{f.knob}}"></span></span>
+{{f.onText}}
+</button>
+</div>
+
+</div>
+</sc-for>
+
+<sc-if value="{{noRows}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 24px 20px; color: #A9B2BF">{{noRows}}</p>
+</sc-if>
+
+</div>
+</div>
+
+<p style="margin: 0; max-width: 100ch; color: #A9B2BF; font-size: 13px">{{totals}} Counted by the day an article was found. An article that two feeds show is counted for the feed that showed it first. A disabled feed is not read; its articles and reports stay. Times are UTC.</p>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"intake":{"editor":"enum","default":"on","options":["on","off"]},"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const intakeOff = (this.props.intake ?? 'on') === 'off';
+
+// Thirteen weeks, oldest first; each week is: confirmed automatically, sent to review, no report.
+const base = [
+{ id: 1, name: 'Sample Vendor One threat research', host: 'research.vendor-one.example', kind: 'primary', auto: true, on: true, every: 60, last: '2026-11-18', read: '14:05', fails: 0,
+w: [1,0,2, 2,1,1, 1,1,2, 3,0,1, 2,0,2, 1,1,1, 2,1,3, 3,1,1, 2,0,2, 1,1,2, 3,1,1, 2,1,2, 3,0,1] },
+{ id: 2, name: 'Sample Vendor Two labs', host: 'labs.vendor-two.example', kind: 'primary', auto: true, on: true, every: 60, last: '2026-11-17', read: '14:10', fails: 0,
+w: [1,0,1, 0,1,2, 1,0,1, 2,0,1, 1,1,0, 1,0,2, 0,0,1, 2,1,1, 1,0,1, 1,0,2, 2,0,1, 1,1,1, 2,0,0] },
+{ id: 3, name: 'Sample Security News Daily', host: 'feeds.news-daily.example', kind: 'aggregator', auto: false, on: true, every: 30, last: '2026-11-19', read: '14:20', fails: 0,
+w: [0,2,28, 0,3,31, 0,1,27, 0,2,30, 0,4,29, 0,2,33, 0,3,26, 0,1,30, 0,2,31, 0,3,28, 0,2,32, 0,4,27, 0,3,30] },
+{ id: 4, name: 'Sample Researcher blog', host: 'researcher.example', kind: 'primary', auto: true, on: true, every: 240, last: '2026-11-12', read: '12:00', fails: 0,
+w: [0,0,0, 1,0,0, 0,0,0, 1,0,0, 0,0,1, 1,0,0, 0,0,0, 0,1,0, 1,0,0, 0,0,0, 1,0,0, 1,0,0, 0,0,0] },
+{ id: 5, name: 'Sample Vendor Three blog', host: 'blog.vendor-three.example', kind: 'primary', auto: false, on: true, every: 60, last: '2026-11-18', read: '14:02', fails: 0,
+w: [0,1,3, 0,0,4, 0,2,2, 0,1,3, 0,1,5, 0,0,3, 0,2,4, 0,1,2, 0,1,4, 0,0,3, 0,2,3, 0,1,4, 0,1,2] },
+{ id: 6, name: 'Sample News Wire', host: 'wire.example', kind: 'aggregator', auto: false, on: true, every: 60, last: '2026-11-17', read: '13:40', fails: 3, err: 'feed_invalid',
+w: [0,1,14, 0,2,16, 0,0,15, 0,1,13, 0,1,17, 0,2,12, 0,0,16, 0,1,15, 0,1,14, 0,0,13, 0,1,16, 0,1,11, 0,0,4] },
+{ id: 7, name: 'Sample Vendor Four advisories', host: 'advisories.vendor-four.example', kind: 'primary', auto: false, on: false, every: 120, last: '2026-10-16', read: '', fails: 0,
+w: [0,0,6, 0,1,7, 0,0,5, 0,0,8, 0,0,6, 0,1,7, 0,0,6, 0,0,5, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0] },
+{ id: 8, name: 'Sample Vendor Five research', host: 'vendor-five.example', kind: 'primary', auto: true, on: true, every: 60, last: 'none yet', read: '', fails: 0, never: true,
+w: [0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0] }
+];
+
+const N = (st.period || '4') === '13' ? 13 : 4;
+const patch = st.patch || {};
+const feeds = base.map((f) => {
+const on = patch[f.id] !== undefined ? patch[f.id] : f.on;
+let a = 0, r = 0, n = 0;
+for (let i = 13 - N; i < 13; i++) { a += f.w[i * 3]; r += f.w[i * 3 + 1]; n += f.w[i * 3 + 2]; }
+const articles = a + r + n;
+return { ...f, on, a, r, articles, reports: a + r, rateNum: articles ? (a + r) / articles : -1, perWeekNum: articles / N, failing: on && f.fails > 0 };
+});
+
+const filter = st.filter || 'all';
+const match = { all: () => true, enabled: (f) => f.on, disabled: (f) => !f.on, failing: (f) => f.failing };
+const sortKey = st.sort || 'reports';
+const by = {
+name: (x, y) => x.name.localeCompare(y.name),
+articles: (x, y) => y.articles - x.articles,
+reports: (x, y) => y.reports - x.reports || y.rateNum - x.rateNum,
+rate: (x, y) => y.rateNum - x.rateNum || y.reports - x.reports,
+perWeek: (x, y) => y.perWeekNum - x.perWeekNum
+};
+const shown = feeds.filter(match[filter]).sort(by[sortKey]);
+const max = Math.max(1, ...feeds.map((f) => f.reports));
+
+const ERR = { feed_invalid: 'not a feed', network: 'network', fetch_status: 'server error', too_large: 'too large' };
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+const health = (f) => {
+if (!f.on) return ['disabled', '#1E2530', '#A9B2BF', 'not read'];
+if (f.never) return ['never read', '#1E2530', '#C9D1DB', 'due at the next tick'];
+if (f.fails > 0) return ['failing', '#2D1614', '#FF9A8F', plural(f.fails, 'read') + ' failed · ' + (ERR[f.err] || f.err)];
+return ['ok', '#12301F', '#7FD6A8', 'read ' + f.read + ' · every ' + f.every + ' min'];
+};
+
+const toggle = (f) => {
+const to = !f.on;
+this.setState({
+patch: { ...patch, [f.id]: to },
+notice: to ? f.name + ' is enabled. It is read at the next tick, within five minutes.' : f.name + ' is disabled. It is not read until it is enabled again; its articles and reports stay.'
+});
+};
+
+const colDefs = [
+['name', 'Feed'], ['articles', 'Articles'], ['reports', 'Reports made'], ['rate', 'Report rate'], ['perWeek', 'A week'],
+[null, 'Last article'], [null, 'Reading'], [null, 'Enabled']
+];
+const sum = (k) => feeds.reduce((t, f) => t + f[k], 0);
+const label = { all: 'All', enabled: 'Enabled', disabled: 'Disabled', failing: 'Failing' };
+
+return {
+accent, intakeOff,
+notice: st.notice || '',
+filters: ['all', 'enabled', 'disabled', 'failing'].map((k) => {
+const on = k === filter;
+return {
+label: label[k], n: feeds.filter(match[k]).length,
+pressed: on ? 'true' : 'false',
+border: on ? accent : '#3A4352', bg: on ? '#1E2530' : 'transparent', fg: on ? '#FFFFFF' : '#C9D1DB',
+pick: () => this.setState({ filter: k })
+};
+}),
+periods: [['4', 'Last 4 weeks'], ['13', 'Last 13 weeks']].map(([k, text]) => {
+const on = (k === '13') === (N === 13);
+return { label: text, pressed: on ? 'true' : 'false', bg: on ? '#2B323D' : 'transparent', fg: on ? '#FFFFFF' : '#A9B2BF', pick: () => this.setState({ period: k }) };
+}),
+listLabel: (filter === 'all' ? 'All feeds' : label[filter] + ' feeds') + ' · last ' + N + ' weeks',
+cols: colDefs.map(([k, text]) => {
+const on = k === sortKey;
+return {
+label: text, sortable: !!k, plain: !k,
+sort: on ? (k === 'name' ? 'ascending' : 'descending') : 'none',
+fg: on ? '#FFFFFF' : '#A9B2BF', mark: on ? (k === 'name' ? '↑' : '↓') : '',
+pick: () => this.setState({ sort: k })
+};
+}),
+rows: shown.map((f) => {
+const h = health(f);
+return {
+name: f.name, host: f.host, kind: f.kind,
+nameFg: f.on ? '#F2F4F7' : '#A9B2BF',
+articles: String(f.articles),
+reports: String(f.reports),
+hasBar: f.reports > 0, hasA: f.a > 0, hasR: f.r > 0, a: f.a, r: f.r,
+barW: Math.round((f.reports / max) * 100) + '%',
+barTitle: f.a + ' confirmed automatically, ' + f.r + ' sent to review',
+split: f.reports === 0 ? 'none' : (f.auto ? f.a + ' automatic · ' + f.r + ' to review' : 'all to review'),
+rate: f.rateNum < 0 ? '–' : Math.round(f.rateNum * 100) + '%',
+perWeek: f.articles ? f.perWeekNum.toFixed(1) : '–',
+last: f.last,
+chip: h[0], chipBg: h[1], chipFg: h[2], readNote: h[3],
+checked: f.on ? 'true' : 'false',
+switchLabel: 'Read ' + f.name,
+track: f.on ? '#7FD6A8' : '#3A4352', knob: f.on ? '#0E1116' : '#A9B2BF', side: f.on ? 'flex-end' : 'flex-start',
+onText: f.on ? 'On' : 'Off',
+toggle: () => toggle(f)
+};
+}),
+noRows: shown.length ? '' : (filter === 'failing' ? 'No enabled feed is failing.' : 'No feed is ' + filter + '.'),
+totals: 'In the last ' + N + ' weeks: ' + sum('articles') + ' articles from ' + plural(feeds.length, 'feed') + ', ' + sum('reports') + ' reports made (' + sum('a') + ' confirmed automatically, ' + sum('r') + ' sent to review).'
+};
+}
+}
+</script>
+</body>
+</html>

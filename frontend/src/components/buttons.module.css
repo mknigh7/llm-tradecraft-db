@@ -1,0 +1,84 @@
+/* Buttons and links drawn as buttons, as the artboards draw them: a
+   primary one on the accent, a secondary one with a border, a quiet one
+   with neither, and the red one for something that deletes. None is less
+   than 44px high. A link keeps its colour under the pointer: the canvas
+   draws no hover state for a button. */
+.button {
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  composes: button;
+  padding: 0 var(--space-9);
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.primary:hover {
+  color: var(--on-accent);
+}
+
+/* A primary button that cannot be pressed now (Campaign, a draft under way). */
+.primary:disabled {
+  background: var(--chip-strong);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.secondary {
+  composes: button;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--line-control);
+  background: transparent;
+  color: var(--text);
+  font-weight: var(--weight-medium);
+}
+
+.secondary:hover,
+.quiet:hover {
+  color: var(--text);
+}
+
+.quiet {
+  composes: button;
+  padding: 0 var(--space-8);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.danger {
+  composes: button;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--red);
+  background: transparent;
+  color: var(--red);
+  font-weight: var(--weight-semibold);
+}
+
+.danger:hover {
+  color: var(--red);
+}
+
+.secondary:disabled,
+.quiet:disabled,
+.danger:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+/* The square button of an icon: "⋯", a close cross. */
+.icon {
+  composes: secondary;
+  min-width: var(--control);
+  padding: 0;
+}

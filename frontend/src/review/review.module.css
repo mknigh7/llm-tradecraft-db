@@ -1,0 +1,130 @@
+/* What the two review pages (Confirm text, Select figures) draw alike in
+   the canvas's ReviewText and ReviewFigures artboards: the row with the
+   way back and the place in the queue, the title row, and the bar at the
+   foot of the window. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-9);
+}
+
+.back {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.place {
+  flex-grow: 1;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.skip {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+}
+
+.title {
+  margin: 0;
+  flex: 1 1 480px;
+  font-size: var(--size-h1-small);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  flex-basis: 100%;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+  overflow-wrap: anywhere;
+}
+
+/* The bar at the foot of the window, as wide as the header. */
+.bar {
+  position: sticky;
+  bottom: 0;
+  background: var(--header);
+  border-top: 1px solid var(--line);
+}
+
+.confirmed {
+  background: var(--green-bg);
+  border-top-color: var(--green-line-strong);
+}
+
+.inner,
+.innerWide {
+  max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: var(--space-5) var(--page-gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+}
+
+.innerWide {
+  max-width: calc(var(--page-width-wide) + 2 * var(--page-gutter));
+}
+
+.strong {
+  color: var(--text-strong);
+}
+
+.cannot {
+  flex: 1 1 320px;
+}
+
+.done {
+  flex: 1 1 320px;
+  color: var(--green-text-soft);
+}
+
+.toQueue {
+  min-height: var(--control-bordered);
+  padding: 0 var(--space-8);
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--green);
+  border-radius: var(--radius);
+  color: var(--green-text-soft);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.toQueue:hover {
+  color: var(--green-text-soft);
+}
+
+.next {
+  min-height: var(--control);
+  padding: 0 var(--space-9);
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius);
+  background: var(--green);
+  color: var(--on-green);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.next:hover {
+  color: var(--on-green);
+}

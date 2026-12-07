@@ -1,0 +1,73 @@
+# The reverse proxy in front of the API and the frontend (design 8.6, 10.1,
+# 10.3). It serves the built frontend under /app/ and passes every other
+# path to the API unchanged, so both are one origin.
+#
+# SITE_ADDRESS is what it listens on. The default is plain HTTP on port
+# 8080 for a local trial; compose.yaml publishes that on loopback only. Set
+# it to the host's name (for example tradecraft.example.org) and Caddy
+# serves HTTPS there, on port 443.
+#
+# SITE_TLS and SITE_AUTO_HTTPS are set by the proxy's image when a
+# certificate and its key are mounted (deploy/proxy-entrypoint.sh;
+# TLS_CERT_FILE and TLS_KEY_FILE of .env): the site is then served with
+# that certificate and none is asked of any authority. Without them, Caddy
+# obtains a certificate for a host name itself, from a public authority,
+# which a host inside a private network cannot do.
+{
+	admin off
+	{$SITE_AUTO_HTTPS}
+}
+
+{$SITE_ADDRESS:http://:8080} {
+	{$SITE_TLS}
+
+	encode zstd gzip
+
+	redir /app /app/ 308
+
+	handle_path /app/* {
+		root * /srv/app
+
+		header {
+			# Design 8.6. Nothing by default; scripts, styles, fonts and
+			# connections from this origin only; images from this origin and
+			# from object URLs, which is how figures are shown.
+			Content-Security-Policy "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; font-src 'self'; connect-src 'self'; img-src 'self' blob:; worker-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "no-referrer"
+			X-Frame-Options "DENY"
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+			# Browsers heed this over HTTPS only.
+			Strict-Transport-Security "max-age=31536000"
+		}
+
+		# Files Vite names by their content never change. One that is
+		# missing is a 404, not the application's page.
+		@assets path /assets/*
+		handle @assets {
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+
+		# The licences of the packages in the bundle, as the build wrote
+		# them. Plain text, so that a browser shows the file.
+		@licences path /third-party-licenses.md
+		handle @licences {
+			header Cache-Control "no-cache"
+			header Content-Type "text/plain; charset=utf-8"
+			file_server
+		}
+
+		# Every other address under /app/ is a page of the application.
+		handle {
+			header Cache-Control "no-cache"
+			rewrite * /index.html
+			file_server
+		}
+	}
+
+	# Everything else is the API's.
+	handle {
+		reverse_proxy {$API_UPSTREAM:api:8000}
+	}
+}

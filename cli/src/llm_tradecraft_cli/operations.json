@@ -1,0 +1,1121 @@
+{
+ "api_version": "0.1.0",
+ "operations": {
+  "add_brief_tag": {
+   "body": "json",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [
+    "brief_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/briefs/{brief_id}/tags"
+  },
+  "add_entity_alias": {
+   "body": "json",
+   "fields": [
+    "alias"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [
+    "entity_id",
+    "kind"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/entities/{kind}/{entity_id}/aliases"
+  },
+  "add_report_tag": {
+   "body": "json",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/tags"
+  },
+  "analyze_report": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/analyses"
+  },
+  "backfill_embeddings": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/embeddings/backfills"
+  },
+  "cancel_job": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "job_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/jobs/{job_id}/cancel"
+  },
+  "check_feed": {
+   "body": "json",
+   "fields": [
+    "url"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/feeds/check"
+  },
+  "confirm_report": {
+   "body": "json",
+   "fields": [
+    "revision"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/confirm"
+  },
+  "confirm_report_figures": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/figures/confirm"
+  },
+  "create_campaign": {
+   "body": "json",
+   "fields": [
+    "name",
+    "objective",
+    "period_end",
+    "period_start",
+    "status"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/campaigns"
+  },
+  "create_cluster": {
+   "body": "json",
+   "fields": [
+    "name",
+    "notes"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/clusters"
+  },
+  "create_feed": {
+   "body": "json",
+   "fields": [
+    "auto_confirm",
+    "backfill_limit",
+    "enabled",
+    "kind",
+    "name",
+    "notes",
+    "poll_minutes",
+    "url"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/feeds"
+  },
+  "create_key": {
+   "body": "json",
+   "fields": [
+    "expires_at",
+    "name",
+    "role"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/keys"
+  },
+  "create_procedure": {
+   "body": "json",
+   "fields": [
+    "description",
+    "name",
+    "platform",
+    "technique_attack_id"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/procedures"
+  },
+  "delete_entity": {
+   "body": null,
+   "header": [],
+   "method": "DELETE",
+   "path": [
+    "entity_id",
+    "kind"
+   ],
+   "query": [
+    "mentions",
+    "remember"
+   ],
+   "returns": "json",
+   "url": "/entities/{kind}/{entity_id}"
+  },
+  "delete_feed": {
+   "body": null,
+   "header": [],
+   "method": "DELETE",
+   "path": [
+    "feed_id"
+   ],
+   "query": [],
+   "returns": null,
+   "url": "/feeds/{feed_id}"
+  },
+  "delete_report": {
+   "body": null,
+   "header": [],
+   "method": "DELETE",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": null,
+   "url": "/reports/{report_id}"
+  },
+  "draft_brief": {
+   "body": "json",
+   "fields": [
+    "report_ids"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [
+    "campaign_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/campaigns/{campaign_id}/briefs"
+  },
+  "get_brief": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "brief_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/briefs/{brief_id}"
+  },
+  "get_campaign": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "campaign_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/campaigns/{campaign_id}"
+  },
+  "get_cluster": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "cluster_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/clusters/{cluster_id}"
+  },
+  "get_counts": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/counts"
+  },
+  "get_current_key": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/keys/current"
+  },
+  "get_entity": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "entity_id",
+    "kind"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/entities/{kind}/{entity_id}"
+  },
+  "get_feed": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "feed_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/feeds/{feed_id}"
+  },
+  "get_feed_stats": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "feed_id",
+    "weeks"
+   ],
+   "returns": "json",
+   "url": "/feeds/stats"
+  },
+  "get_health": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/health"
+  },
+  "get_job": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "job_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/jobs/{job_id}"
+  },
+  "get_report": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}"
+  },
+  "get_report_converted": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/converted"
+  },
+  "get_report_draft": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/draft"
+  },
+  "get_report_enriched": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "report_id"
+   ],
+   "query": [
+    "lines"
+   ],
+   "returns": "json",
+   "url": "/reports/{report_id}/enriched"
+  },
+  "get_report_evidence": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "report_id"
+   ],
+   "query": [
+    "extraction"
+   ],
+   "returns": "json",
+   "url": "/reports/{report_id}/evidence"
+  },
+  "get_report_figure": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "ordinal",
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/figures/{ordinal}"
+  },
+  "get_report_figure_image": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "ordinal",
+    "report_id"
+   ],
+   "query": [],
+   "returns": "binary",
+   "url": "/reports/{report_id}/figures/{ordinal}/image"
+  },
+  "get_report_original": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "binary",
+   "url": "/reports/{report_id}/original"
+  },
+  "get_report_source": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "report_id"
+   ],
+   "query": [
+    "lines"
+   ],
+   "returns": "json",
+   "url": "/reports/{report_id}/source"
+  },
+  "get_technique": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "attack_id"
+   ],
+   "query": [
+    "version"
+   ],
+   "returns": "json",
+   "url": "/techniques/{attack_id}"
+  },
+  "import_attack_release": {
+   "body": "json",
+   "fields": [
+    "make_current",
+    "version"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/attack/imports"
+  },
+  "link_campaign_behavior": {
+   "body": "json",
+   "fields": [
+    "linked"
+   ],
+   "header": [],
+   "method": "PUT",
+   "path": [
+    "behavior_id",
+    "campaign_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/campaigns/{campaign_id}/behaviors/{behavior_id}"
+  },
+  "link_campaign_report": {
+   "body": "json",
+   "fields": [
+    "linked"
+   ],
+   "header": [],
+   "method": "PUT",
+   "path": [
+    "campaign_id",
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/campaigns/{campaign_id}/reports/{report_id}"
+  },
+  "list_attack_versions": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/attack/versions"
+  },
+  "list_campaign_briefs": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "campaign_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/campaigns/{campaign_id}/briefs"
+  },
+  "list_campaigns": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "before",
+    "limit",
+    "q",
+    "status"
+   ],
+   "returns": "json",
+   "url": "/campaigns"
+  },
+  "list_clusters": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "before",
+    "limit",
+    "q"
+   ],
+   "returns": "json",
+   "url": "/clusters"
+  },
+  "list_entities": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "before",
+    "kind",
+    "limit",
+    "q",
+    "source"
+   ],
+   "returns": "json",
+   "url": "/entities"
+  },
+  "list_feed_items": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "decision",
+    "feed_id",
+    "limit",
+    "offset",
+    "state"
+   ],
+   "returns": "json",
+   "url": "/feed-items"
+  },
+  "list_feeds": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/feeds"
+  },
+  "list_jobs": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "before",
+    "kind",
+    "limit",
+    "report_id",
+    "state"
+   ],
+   "returns": "json",
+   "url": "/jobs"
+  },
+  "list_keys": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "after",
+    "limit"
+   ],
+   "returns": "json",
+   "url": "/keys"
+  },
+  "list_mentions": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "before",
+    "decided_by",
+    "kind",
+    "limit",
+    "report_id",
+    "status"
+   ],
+   "returns": "json",
+   "url": "/mentions"
+  },
+  "list_procedures": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "before",
+    "limit",
+    "q",
+    "technique"
+   ],
+   "returns": "json",
+   "url": "/procedures"
+  },
+  "list_rejected_names": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "before",
+    "kind",
+    "limit"
+   ],
+   "returns": "json",
+   "url": "/rejected-names"
+  },
+  "list_report_figures": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/figures"
+  },
+  "list_reports": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "before",
+    "limit",
+    "needs_review",
+    "q",
+    "review_mode",
+    "state"
+   ],
+   "returns": "json",
+   "url": "/reports"
+  },
+  "list_search_values": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/search/values"
+  },
+  "list_tag_briefs": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "tag_id"
+   ],
+   "query": [
+    "before",
+    "limit"
+   ],
+   "returns": "json",
+   "url": "/tags/{tag_id}/briefs"
+  },
+  "list_tag_reports": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "tag_id"
+   ],
+   "query": [
+    "before",
+    "limit"
+   ],
+   "returns": "json",
+   "url": "/tags/{tag_id}/reports"
+  },
+  "list_tags": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "before",
+    "key",
+    "limit"
+   ],
+   "returns": "json",
+   "url": "/tags"
+  },
+  "list_technique_reports": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [
+    "attack_id"
+   ],
+   "query": [
+    "before",
+    "limit"
+   ],
+   "returns": "json",
+   "url": "/techniques/{attack_id}/reports"
+  },
+  "list_techniques": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [
+    "after",
+    "limit",
+    "q",
+    "version"
+   ],
+   "returns": "json",
+   "url": "/techniques"
+  },
+  "map_report": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/mappings"
+  },
+  "remap_attack_mappings": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/attack/remaps"
+  },
+  "remove_brief_tag": {
+   "body": null,
+   "header": [],
+   "method": "DELETE",
+   "path": [
+    "brief_id",
+    "tag_id"
+   ],
+   "query": [],
+   "returns": null,
+   "url": "/briefs/{brief_id}/tags/{tag_id}"
+  },
+  "remove_rejected_name": {
+   "body": null,
+   "header": [],
+   "method": "DELETE",
+   "path": [
+    "name_id"
+   ],
+   "query": [],
+   "returns": null,
+   "url": "/rejected-names/{name_id}"
+  },
+  "remove_report_tag": {
+   "body": null,
+   "header": [],
+   "method": "DELETE",
+   "path": [
+    "report_id",
+    "tag_id"
+   ],
+   "query": [],
+   "returns": null,
+   "url": "/reports/{report_id}/tags/{tag_id}"
+  },
+  "reopen_mention": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "mention_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/mentions/{mention_id}/reopen"
+  },
+  "resolve_mention": {
+   "body": "json",
+   "fields": [
+    "action",
+    "entity_id",
+    "kind",
+    "name",
+    "remember"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [
+    "mention_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/mentions/{mention_id}/resolve"
+  },
+  "retriage_feed_item": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "item_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/feed-items/{item_id}/retriage"
+  },
+  "retry_job": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "job_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/jobs/{job_id}/retry"
+  },
+  "revoke_key": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "key_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/keys/{key_id}/revoke"
+  },
+  "save_report_draft": {
+   "body": "json",
+   "fields": [
+    "markdown",
+    "revision"
+   ],
+   "header": [],
+   "method": "PUT",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/draft"
+  },
+  "search": {
+   "body": "json",
+   "fields": [
+    "all_words",
+    "filters",
+    "limit",
+    "query"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/search"
+  },
+  "set_current_attack_version": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "version"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/attack/versions/{version}/current"
+  },
+  "set_report_cluster": {
+   "body": "json",
+   "fields": [
+    "cluster_id"
+   ],
+   "header": [],
+   "method": "PUT",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/cluster"
+  },
+  "set_report_figure_relevance": {
+   "body": "json",
+   "fields": [
+    "relevance"
+   ],
+   "header": [],
+   "method": "PUT",
+   "path": [
+    "ordinal",
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/figures/{ordinal}"
+  },
+  "submit_feed_item": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "item_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/feed-items/{item_id}/submit"
+  },
+  "submit_report_upload": {
+   "body": "binary",
+   "header": [
+    "Idempotency-Key"
+   ],
+   "method": "POST",
+   "path": [],
+   "query": [
+    "filename",
+    "published_on",
+    "publisher",
+    "title"
+   ],
+   "returns": "json",
+   "url": "/reports/upload"
+  },
+  "submit_report_url": {
+   "body": "json",
+   "fields": [
+    "published_on",
+    "publisher",
+    "title",
+    "url"
+   ],
+   "header": [
+    "Idempotency-Key"
+   ],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/url"
+  },
+  "update_behavior": {
+   "body": "json",
+   "fields": [
+    "add_procedures",
+    "remove_procedures",
+    "verified"
+   ],
+   "header": [],
+   "method": "PATCH",
+   "path": [
+    "behavior_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/behaviors/{behavior_id}"
+  },
+  "update_campaign": {
+   "body": "json",
+   "fields": [
+    "name",
+    "objective",
+    "period_end",
+    "period_start",
+    "status"
+   ],
+   "header": [],
+   "method": "PATCH",
+   "path": [
+    "campaign_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/campaigns/{campaign_id}"
+  },
+  "update_cluster": {
+   "body": "json",
+   "fields": [
+    "name",
+    "notes"
+   ],
+   "header": [],
+   "method": "PATCH",
+   "path": [
+    "cluster_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/clusters/{cluster_id}"
+  },
+  "update_entity": {
+   "body": "json",
+   "fields": [
+    "reproducibility_notes",
+    "tool_kind"
+   ],
+   "header": [],
+   "method": "PATCH",
+   "path": [
+    "entity_id",
+    "kind"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/entities/{kind}/{entity_id}"
+  },
+  "update_feed": {
+   "body": "json",
+   "fields": [
+    "auto_confirm",
+    "backfill_limit",
+    "enabled",
+    "notes",
+    "poll_minutes"
+   ],
+   "header": [],
+   "method": "PATCH",
+   "path": [
+    "feed_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/feeds/{feed_id}"
+  },
+  "update_mapping": {
+   "body": "json",
+   "fields": [
+    "needs_review"
+   ],
+   "header": [],
+   "method": "PATCH",
+   "path": [
+    "mapping_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/mappings/{mapping_id}"
+  },
+  "update_report": {
+   "body": "json",
+   "fields": [
+    "published_on",
+    "publisher",
+    "quality_override",
+    "title"
+   ],
+   "header": [],
+   "method": "PATCH",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}"
+  }
+ }
+}

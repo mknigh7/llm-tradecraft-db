@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campaigns</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 1000px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+
+<section aria-label="Campaigns" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px">
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">Campaigns</h1>
+<p style="margin: 4px 0 0; max-width: 72ch; color: #A9B2BF">Our emulation campaigns. Each one records the reports and behaviors it drew on, and owns the briefs drafted from them.</p>
+</div>
+<button type="button" onClick="{{openDlg}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">New campaign</button>
+</section>
+
+<div role="group" aria-label="Filter by status" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="5">
+<button type="button" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="min-height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 1px solid {{f.border}}; border-radius: 8px; background: {{f.bg}}; color: {{f.fg}}; font: inherit; font-weight: 500; cursor: pointer">{{f.label}}<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{f.n}}</span></button>
+</sc-for>
+</div>
+
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px; overflow-x: auto">
+<table style="width: 100%; min-width: 860px; border-collapse: collapse; text-align: left">
+<thead>
+<tr style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">
+<th scope="col" style="padding: 12px 20px; font-weight: 500; border-bottom: 1px solid #262D38">Campaign</th>
+<th scope="col" style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #262D38">Period</th>
+<th scope="col" style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #262D38">Status</th>
+<th scope="col" style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #262D38; text-align: right">Reports</th>
+<th scope="col" style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #262D38; text-align: right">Behaviors</th>
+<th scope="col" style="padding: 12px 20px 12px 16px; font-weight: 500; border-bottom: 1px solid #262D38">Briefs</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{rows}}" as="c" hint-placeholder-count="6">
+<tr>
+<td style="padding: 6px 20px; border-bottom: 1px solid #1E2530; vertical-align: top">
+<a href="Campaign.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: #F2F4F7; text-decoration: none">{{c.name}}</a>
+<div style="margin: -6px 0 8px; max-width: 56ch; color: #A9B2BF; font-size: 13px">{{c.objective}}</div>
+</td>
+<td style="padding: 18px 16px; border-bottom: 1px solid #1E2530; vertical-align: top; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9D1DB; white-space: nowrap">{{c.start}}<br>{{c.end}}</td>
+<td style="padding: 16px 16px; border-bottom: 1px solid #1E2530; vertical-align: top"><span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; background: {{c.bg}}; color: {{c.fg}}">{{c.status}}</span></td>
+<td style="padding: 18px 16px; border-bottom: 1px solid #1E2530; vertical-align: top; text-align: right; font-family: 'JetBrains Mono', monospace; color: #E6E9EE">{{c.reports}}</td>
+<td style="padding: 18px 16px; border-bottom: 1px solid #1E2530; vertical-align: top; text-align: right; font-family: 'JetBrains Mono', monospace; color: #E6E9EE">{{c.behaviors}}
+<sc-if value="{{c.sup}}" hint-placeholder-val="{{false}}">
+<div style="font-size: 12px; color: #F6BD6B; white-space: nowrap">{{c.sup}}</div>
+</sc-if>
+</td>
+<td style="padding: 18px 20px 18px 16px; border-bottom: 1px solid #1E2530; vertical-align: top; color: {{c.briefFg}}; white-space: nowrap">{{c.briefs}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 24px 20px; color: #A9B2BF">No campaigns have this status.</p>
+</sc-if>
+</div>
+
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">Newest period first. A campaign cannot be deleted; set its status to cancelled instead.</p>
+
+</main>
+
+<sc-if value="{{dlgOpen}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; background: rgba(5, 7, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="cl-dlg" style="width: 100%; max-width: 560px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h2 id="cl-dlg" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">New campaign</h2>
+<p style="margin: 4px 0 0; color: #A9B2BF">You link reports and behaviors after the campaign is created.</p>
+</div>
+<label for="cl-name" style="display: flex; flex-direction: column; gap: 6px; color: #C9D1DB; font-weight: 500">Name
+<input id="cl-name" type="text" placeholder="December 2026 · " style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid {{nameBorder}}; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-weight: 400">
+</label>
+<sc-if value="{{err}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="margin-top: -8px; color: #FF9A8F">{{err}}</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<label for="cl-start" style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px; color: #C9D1DB; font-weight: 500">Period start
+<input id="cl-start" type="date" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid {{startBorder}}; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-weight: 400; color-scheme: dark">
+</label>
+<label for="cl-end" style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px; color: #C9D1DB; font-weight: 500">Period end
+<input id="cl-end" type="date" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid {{endBorder}}; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-weight: 400; color-scheme: dark">
+</label>
+</div>
+<sc-if value="{{dateErr}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="margin-top: -8px; color: #FF9A8F">{{dateErr}}</div>
+</sc-if>
+<label for="cl-obj" style="display: flex; flex-direction: column; gap: 6px; color: #C9D1DB; font-weight: 500">Objective
+<textarea id="cl-obj" rows="3" style="box-sizing: border-box; padding: 10px 14px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-weight: 400; resize: vertical"></textarea>
+</label>
+<label for="cl-status" style="display: flex; flex-direction: column; gap: 6px; color: #C9D1DB; font-weight: 500">Status
+<select id="cl-status" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-weight: 400; color-scheme: dark">
+<option value="planned">planned</option>
+<option value="active">active</option>
+<option value="completed">completed</option>
+<option value="cancelled">cancelled</option>
+</select>
+</label>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{closeDlg}}" style="min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: #E6E9EE; font: inherit; cursor: pointer">Cancel</button>
+<button type="button" onClick="{{create}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Create campaign</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"startWithDialogOpen":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const filter = st.filter || 'all';
+const made = st.made || [];
+const dlgOpen = st.dlg !== undefined ? st.dlg : !!this.props.startWithDialogOpen;
+
+const chip = {
+planned: { bg: '#16263F', fg: '#8FC0FF' },
+active: { bg: '#12301F', fg: '#7FD6A8' },
+completed: { bg: '#1E2530', fg: '#C9D1DB' },
+cancelled: { bg: '#1E2530', fg: '#A9B2BF' }
+};
+
+const base = [
+{ name: 'December 2026 · Remote management tool abuse', objective: 'Test detection of commercial remote management agents installed after a help-desk pretext call.', start: '2026-12-01', end: '2026-12-18', status: 'planned', reports: 2, behaviors: 0, sup: 0, briefs: 0 },
+{ name: 'November 2026 · Mail tenant takeover', objective: 'Emulate consent phishing and session theft against the mail tenant, then test whether mailbox access through an application token is detected.', start: '2026-11-02', end: '2026-11-27', status: 'active', reports: 3, behaviors: 9, sup: 2, briefs: 3 },
+{ name: 'October 2026 · Ransomware precursor activity', objective: 'Emulate the discovery and staging steps reported before encryption, stopping short of impact.', start: '2026-10-05', end: '2026-10-30', status: 'completed', reports: 4, behaviors: 13, sup: 0, briefs: 2 },
+{ name: 'September 2026 · Cloud storage exfiltration', objective: 'Emulate bulk download from cloud storage with stolen sync client tokens.', start: '2026-09-07', end: '2026-09-25', status: 'completed', reports: 5, behaviors: 16, sup: 3, briefs: 4 },
+{ name: 'August 2026 · Supplier VPN access', objective: 'Emulate access through a supplier VPN account. Cancelled when the test environment was withdrawn.', start: '2026-08-03', end: '2026-08-21', status: 'cancelled', reports: 1, behaviors: 2, sup: 0, briefs: 0 },
+{ name: 'July 2026 · Web shell persistence', objective: 'Emulate web shell placement and later use on an internet-facing application server.', start: '2026-07-06', end: '2026-07-24', status: 'completed', reports: 3, behaviors: 8, sup: 0, briefs: 1 }
+];
+const all = [...made, ...base];
+
+const rows = all
+.filter((c) => filter === 'all' || c.status === filter)
+.map((c) => ({
+name: c.name, objective: c.objective || 'No objective recorded.',
+start: c.start || 'no start date', end: c.end ? 'to ' + c.end : 'no end date',
+status: c.status, bg: chip[c.status].bg, fg: chip[c.status].fg,
+reports: c.reports, behaviors: c.behaviors,
+sup: c.sup ? c.sup + ' superseded' : '',
+briefs: c.briefs ? (c.briefs === 1 ? '1 version' : c.briefs + ' versions') : 'none yet',
+briefFg: c.briefs ? '#E6E9EE' : '#A9B2BF'
+}));
+
+const filters = ['all', 'planned', 'active', 'completed', 'cancelled'].map((k) => {
+const on = filter === k;
+return {
+label: k === 'all' ? 'All' : k.charAt(0).toUpperCase() + k.slice(1),
+n: k === 'all' ? all.length : all.filter((c) => c.status === k).length,
+pressed: on ? 'true' : 'false',
+border: on ? accent : '#3A4352', bg: on ? '#1E2530' : 'transparent', fg: on ? '#FFFFFF' : '#C9D1DB',
+pick: () => this.setState({ filter: k })
+};
+});
+
+const create = (e) => {
+let box = null;
+try { box = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('[role=dialog]') : null; } catch (x) { box = null; }
+const get = (id) => {
+let el = box ? box.querySelector('#' + id) : null;
+if (!el && typeof document !== 'undefined') el = document.getElementById(id);
+return el && el.value ? String(el.value).trim() : '';
+};
+const name = get('cl-name');
+const start = get('cl-start');
+const end = get('cl-end');
+if (!name) { this.setState({ err: 'Give the campaign a name.', errAt: 'name' }); return; }
+if (all.some((c) => c.name.toLowerCase() === name.toLowerCase())) { this.setState({ err: 'Another campaign has that name.', errAt: 'name' }); return; }
+if (!start || !end) { this.setState({ err: 'Set both the period start and the period end.', errAt: !start && !end ? 'both' : (!start ? 'start' : 'end') }); return; }
+if (end < start) { this.setState({ err: 'The period end is before the period start.', errAt: 'end' }); return; }
+const status = get('cl-status') || 'planned';
+this.setState({
+dlg: false, err: '', filter: 'all',
+made: [{ name, objective: get('cl-obj'), start, end, status: chip[status] ? status : 'planned', reports: 0, behaviors: 0, sup: 0, briefs: 0 }, ...made]
+});
+};
+
+return {
+accent,
+filters,
+rows,
+noRows: rows.length === 0,
+dlgOpen,
+err: st.errAt === 'name' ? st.err || '' : '',
+dateErr: st.errAt && st.errAt !== 'name' ? st.err || '' : '',
+nameBorder: st.err && st.errAt === 'name' ? '#FF9A8F' : '#3A4352',
+startBorder: st.err && (st.errAt === 'start' || st.errAt === 'both') ? '#FF9A8F' : '#3A4352',
+endBorder: st.err && (st.errAt === 'end' || st.errAt === 'both') ? '#FF9A8F' : '#3A4352',
+openDlg: () => this.setState({ dlg: true, err: '' }),
+closeDlg: () => this.setState({ dlg: false, err: '' }),
+create
+};
+}
+}
+</script>
+</body>
+</html>

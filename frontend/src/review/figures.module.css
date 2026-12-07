@@ -1,0 +1,361 @@
+/* Select figures (the canvas's ReviewFigures artboard). What it shares
+   with Confirm text is in review.module.css. This artboard's 1280px are
+   the page with its gutters inside, so the content is narrower than the
+   header and the bar. */
+.page {
+  flex-grow: 1;
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-9) var(--page-gutter) var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-8);
+}
+
+.card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background: var(--panel);
+  border: 1px solid var(--amber-edge);
+  border-radius: var(--radius);
+}
+
+/* The bar lies over the foot of the window (review.module.css). A
+   button of a card that takes the focus below the window ("Keep" by
+   Tab) is brought into view above the bar and not behind it: it keeps
+   this much free under it when it is scrolled into view. The bar is
+   65px high, 84px where its content wraps; the focus ring adds 4px.
+   Nothing is drawn differently. */
+.card button {
+  scroll-margin-bottom: 96px;
+}
+
+.card[data-decision="relevant"] {
+  border-color: var(--line-control);
+}
+
+.card[data-decision="irrelevant"] {
+  border-color: var(--line);
+}
+
+/* The hatching where a figure has no picture yet, and under one that
+   does not fill its box. */
+.view,
+.viewerBox {
+  border: 1px dashed var(--line-control);
+  border-radius: var(--radius-chip);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--stripe-a) 0 14px,
+    var(--stripe-b) 14px 28px
+  );
+}
+
+.view {
+  height: 168px;
+  padding: var(--space-6);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  text-align: center;
+  cursor: zoom-in;
+  font: inherit;
+  color: inherit;
+}
+
+.picture {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-secondary);
+}
+
+/* The figure's number, on the panel's ground, until its picture is there. */
+.shot {
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-chip);
+  background: var(--panel);
+}
+
+.words {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.caption {
+  font-weight: var(--weight-medium);
+  color: var(--text-value);
+  overflow-wrap: anywhere;
+}
+
+.numbers {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.note {
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+}
+
+.note[data-undecided] {
+  color: var(--amber);
+}
+
+.decision {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.choice {
+  min-height: var(--control);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.keep[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.drop[aria-pressed="true"] {
+  border-color: var(--line-dotted);
+  background: var(--chip-strong);
+  color: var(--text-strong);
+}
+
+/* A decision or the confirmation is under way: not to be pressed now. */
+.choice[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* What stands for the two buttons once nothing can be sent. */
+.decided {
+  grid-column: 1 / -1;
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-weight: var(--weight-semibold);
+}
+
+.refused {
+  font-size: var(--size-m);
+}
+
+.none {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-10);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.noneHead {
+  color: var(--text-strong);
+}
+
+.noneText {
+  color: var(--text-muted);
+}
+
+/* The bar. */
+.counts {
+  flex: 1 1 320px;
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+}
+
+.undecided {
+  color: var(--amber);
+}
+
+.blocked {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  color: var(--amber);
+}
+
+.confirm[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.problem {
+  flex: 1 1 100%;
+  padding: var(--space-5) var(--space-7);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+  color: var(--amber);
+  overflow-wrap: anywhere;
+}
+
+.strong {
+  color: var(--text-strong);
+}
+
+/* The viewer. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--overlay);
+}
+
+.viewer {
+  position: fixed;
+  z-index: 21;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 980px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  background: var(--header);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-dialog-strong);
+  display: flex;
+  flex-direction: column;
+}
+
+.viewerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-6) var(--space-5) var(--space-10);
+  border-bottom: 1px solid var(--line);
+}
+
+.viewerTitle {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.viewerSteps {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.viewerStep,
+.viewerClose {
+  min-height: var(--control);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.viewerStep {
+  min-width: var(--control);
+  font-size: var(--size-l);
+}
+
+.viewerStep[aria-disabled="true"] {
+  color: var(--text-faint);
+  cursor: default;
+}
+
+.viewerClose {
+  padding: 0 var(--space-6);
+}
+
+.viewerBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Where a failing decision's notice stands: no box of its own, so that
+   it takes no room while there is none. */
+.viewerNotice {
+  display: contents;
+}
+
+/* 460px inside its border, as the canvas sizes it. */
+.viewerBox {
+  flex: none;
+  box-sizing: content-box;
+  height: 460px;
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+}
+
+.viewerShot {
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-chip);
+  background: var(--panel);
+}
+
+.viewerWords {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.viewerFoot {
+  padding: var(--space-6) var(--space-10);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+.viewerRefused {
+  flex: 1 1 240px;
+  font-size: var(--size-m);
+}
+
+.viewerDecision {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.viewerDecision .choice,
+.viewerDecision .decided {
+  min-width: 120px;
+}

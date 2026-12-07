@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add a feed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+input::placeholder{color:#8892A0}
+</style>
+</helmet>
+<div style="min-height: 1560px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Feeds.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Feeds</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 920px; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-direction: column; gap: 18px">
+
+<a href="Feeds.dc.html" style="min-height: 44px; display: flex; align-items: center; align-self: flex-start; text-decoration: none">← Feeds</a>
+
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">Add a feed</h1>
+<p style="margin: 4px 0 0; max-width: 76ch; color: #A9B2BF">Give the address of an RSS or Atom feed and check it. The check reads the feed once and stores nothing. A feed can be added only after a check that found entries.</p>
+</div>
+
+<sc-if value="{{editing}}" hint-placeholder-val="{{true}}">
+<section aria-labelledby="af-s1" style="display: flex; flex-direction: column; gap: 16px; padding: 24px; background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<h2 id="af-s1" style="margin: 0; font-size: 16px; font-weight: 600; color: #FFFFFF"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A9B2BF">1</span> · Check the address</h2>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="af-url" style="font-weight: 500; color: #FFFFFF">Feed address</label>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<input id="af-url" type="url" placeholder="https://" value="{{url}}" onChange="{{setUrl}}" aria-describedby="af-url-help" style="flex: 1 1 320px; min-width: 0; min-height: 52px; box-sizing: border-box; padding: 0 16px; border: 1px solid {{urlBorder}}; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-size: 16px">
+<button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 20px; border: 1px solid {{checkBorder}}; border-radius: 8px; background: {{checkBg}}; color: {{checkFg}}; font: inherit; font-weight: 600; cursor: pointer">{{checkLabel}}</button>
+</div>
+<sc-if value="{{urlErr}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; color: #FF9A8F">
+<sc-if value="{{urlErrCode}}" hint-placeholder-val="{{false}}">
+<span style="padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #2D1614; color: #FF9A8F">{{urlErrCode}}</span>
+</sc-if>
+<span>{{urlErr}}</span>
+</div>
+</sc-if>
+<span id="af-url-help" style="color: #A9B2BF; font-size: 13px">RSS 2.0, Atom or RSS 1.0 (RDF), over http or https on the standard port. The address of the feed itself, not of the site.</span>
+</div>
+
+<sc-if value="{{checked}}" hint-placeholder-val="{{true}}">
+<div role="status" style="display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; background: #0E1116; border: 1px solid #262D38; border-radius: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<span style="padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #12301F; color: #7FD6A8">a feed</span>
+<span style="font-weight: 600; color: #FFFFFF">20 entries, the newest from 2026-11-18</span>
+</div>
+<p style="margin: 0; color: #C9D1DB">The 20 entries span 46 days, about 3 a week. No entry was left out for its link.</p>
+<div>
+<h3 style="margin: 0 0 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">Newest entries · 5 of 20</h3>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+<sc-for list="{{entries}}" as="e" hint-placeholder-count="5">
+<li style="padding: 8px 0; display: flex; flex-wrap: wrap; gap: 2px 16px; border-top: 1px solid #1E2530">
+<span style="flex: 0 0 96px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A9B2BF">{{e.date}}</span>
+<span style="flex: 1 1 320px; min-width: 0"><span style="color: #F2F4F7">{{e.title}}</span><span style="display: block; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF; overflow-wrap: anywhere">{{e.link}}</span></span>
+</li>
+</sc-for>
+</ul>
+</div>
+</div>
+</sc-if>
+</section>
+
+<sc-if value="{{checked}}" hint-placeholder-val="{{true}}">
+<section aria-labelledby="af-s2" style="display: flex; flex-direction: column; gap: 20px; padding: 24px; background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<h2 id="af-s2" style="margin: 0; font-size: 16px; font-weight: 600; color: #FFFFFF"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A9B2BF">2</span> · Describe the feed</h2>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="af-name" style="font-weight: 500; color: #FFFFFF">Name</label>
+<input id="af-name" type="text" value="{{name}}" onChange="{{setName}}" maxlength="200" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid {{nameBorder}}; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit">
+<sc-if value="{{nameErr}}" hint-placeholder-val="{{false}}">
+<span role="alert" style="color: #FF9A8F">{{nameErr}}</span>
+</sc-if>
+<span style="color: #A9B2BF; font-size: 13px">One line. A report this feed creates names it as the publisher when the article does not name one.</span>
+</div>
+
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="padding: 0; margin-bottom: 8px; font-weight: 500; color: #FFFFFF">Kind</legend>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 8px">
+<label style="display: flex; gap: 12px; padding: 12px 14px; border: 1px solid {{primary.border}}; border-radius: 8px; background: {{primary.bg}}; cursor: pointer">
+<input type="radio" name="af-kind" checked="{{primary.on}}" onChange="{{pickPrimary}}" style="margin: 3px 0 0; width: 16px; height: 16px; accent-color: {{accent}}">
+<span><span style="display: block; font-weight: 600; color: #F2F4F7">Primary</span><span style="color: #A9B2BF; font-size: 13px">The publisher's own research.</span></span>
+</label>
+<label style="display: flex; gap: 12px; padding: 12px 14px; border: 1px solid {{aggregator.border}}; border-radius: 8px; background: {{aggregator.bg}}; cursor: pointer">
+<input type="radio" name="af-kind" checked="{{aggregator.on}}" onChange="{{pickAggregator}}" style="margin: 3px 0 0; width: 16px; height: 16px; accent-color: {{accent}}">
+<span><span style="display: block; font-weight: 600; color: #F2F4F7">Aggregator</span><span style="color: #A9B2BF; font-size: 13px">News about others' research. Its articles are never confirmed automatically; one in scope waits in review.</span></span>
+</label>
+</div>
+</fieldset>
+
+<label style="display: flex; gap: 12px; align-items: flex-start; min-height: 44px; cursor: {{autoCursor}}">
+<input type="checkbox" checked="{{auto}}" disabled="{{autoDisabled}}" onChange="{{toggleAuto}}" style="margin: 3px 0 0; width: 16px; height: 16px; accent-color: {{accent}}">
+<span><span style="display: block; font-weight: 500; color: {{autoFg}}">Confirm articles in scope automatically</span><span style="color: #A9B2BF; font-size: 13px">{{autoHelp}}</span></span>
+</label>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px 24px">
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px">
+<label for="af-every" style="font-weight: 500; color: #FFFFFF">Read every</label>
+<div style="display: flex; align-items: center; gap: 10px">
+<input id="af-every" type="number" min="1" max="10080" value="{{every}}" onChange="{{setEvery}}" style="width: 110px; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; color-scheme: dark">
+<span style="color: #C9D1DB">minutes</span>
+</div>
+<span style="color: #A9B2BF; font-size: 13px">From 1 minute to 7 days (10,080). Due feeds are picked up every five minutes.</span>
+</div>
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px">
+<label for="af-back" style="font-weight: 500; color: #FFFFFF">On the first read, judge the newest</label>
+<div style="display: flex; align-items: center; gap: 10px">
+<input id="af-back" type="number" min="0" max="500" value="{{backfill}}" onChange="{{setBackfill}}" style="width: 110px; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; color-scheme: dark">
+<span style="color: #C9D1DB">entries</span>
+</div>
+<span style="color: #A9B2BF; font-size: 13px">{{backfillHelp}}</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="af-notes" style="font-weight: 500; color: #FFFFFF">Notes <span style="font-weight: 400; color: #A9B2BF">· optional</span></label>
+<textarea id="af-notes" rows="2" maxlength="2000" style="box-sizing: border-box; padding: 10px 14px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; resize: vertical"></textarea>
+</div>
+
+<label style="display: flex; gap: 12px; align-items: flex-start; min-height: 44px; cursor: pointer">
+<input type="checkbox" checked="{{enabled}}" onChange="{{toggleEnabled}}" style="margin: 3px 0 0; width: 16px; height: 16px; accent-color: {{accent}}">
+<span><span style="display: block; font-weight: 500; color: #F2F4F7">Enabled</span><span style="color: #A9B2BF; font-size: 13px">Unticked, the feed is added and not read until you enable it on the Feeds page.</span></span>
+</label>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px">
+<a href="Feeds.dc.html" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; color: #E6E9EE; text-decoration: none">Cancel</a>
+<button type="button" onClick="{{add}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Add feed</button>
+</div>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{added}}" hint-placeholder-val="{{false}}">
+<section role="status" style="display: flex; flex-direction: column; gap: 14px; padding: 24px; background: #161B22; border: 1px solid #262D38; border-left: 3px solid #8FC0FF; border-radius: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF; flex-grow: 1">Feed added</h2>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; background: #1E2530; color: #C9D1DB">{{addedChip}}</span>
+</div>
+<div style="padding: 12px 16px; background: #0E1116; border: 1px solid #262D38; border-radius: 8px">
+<div style="font-weight: 600; color: #F2F4F7">{{name}}</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #A9B2BF; font-size: 13px">
+<span style="padding: 1px 7px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #1E2530; color: #C9D1DB">{{kind}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow-wrap: anywhere">{{url}}</span>
+</div>
+</div>
+<p style="margin: 0; max-width: 76ch; color: #C9D1DB">{{addedText}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="Feeds.dc.html" style="min-height: 44px; padding: 0 18px; display: flex; align-items: center; border-radius: 8px; background: {{accent}}; color: #14100A; font-weight: 600; text-decoration: none">Go to feeds</a>
+<button type="button" onClick="{{again}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Add another</button>
+</div>
+</section>
+</sc-if>
+
+<section aria-labelledby="af-next-h" style="padding: 16px 20px 18px; background: #12161C; border: 1px solid #262D38; border-radius: 8px">
+<h2 id="af-next-h" style="margin: 0 0 14px; font-size: 14px; font-weight: 600; color: #FFFFFF">What happens to its articles</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 16px 16px">
+<li style="display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 2px solid #8892A0">
+<div style="display: flex; align-items: baseline; gap: 8px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">1</span><span style="font-weight: 500; color: #F2F4F7">Read</span></div>
+<div style="color: #A9B2BF; font-size: 13px">The feed is downloaded on its interval and every new entry is kept.</div>
+</li>
+<li style="display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 2px solid #8892A0">
+<div style="display: flex; align-items: baseline; gap: 8px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">2</span><span style="font-weight: 500; color: #F2F4F7">Judge</span></div>
+<div style="color: #A9B2BF; font-size: 13px">Each article is fetched and a model judges it against the scope.</div>
+</li>
+<li style="display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 2px solid #8892A0">
+<div style="display: flex; align-items: baseline; gap: 8px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">3</span><span style="font-weight: 500; color: #F2F4F7">In scope: a report</span></div>
+<div style="color: #A9B2BF; font-size: 13px">Confirmed automatically where the feed allows it and the model is sure; otherwise it waits in the review queue.</div>
+</li>
+<li style="display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 2px solid #8892A0">
+<div style="display: flex; align-items: baseline; gap: 8px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">4</span><span style="font-weight: 500; color: #F2F4F7">Out of scope: kept</span></div>
+<div style="color: #A9B2BF; font-size: 13px">No report is made. The entry stays on the feed's page with the verdict, and you can make a report of it there.</div>
+</li>
+</ol>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"startOn":{"editor":"enum","default":"checked","options":["empty","not a feed","checked","added"]},"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const start = this.props.startOn ?? 'checked';
+const SAMPLE = 'https://research.vendor-six.example/feed/';
+const NOT_A_FEED = 'The address did not answer with an RSS, Atom or RDF feed.';
+
+const url = st.url !== undefined ? st.url : (start === 'empty' ? '' : (start === 'not a feed' ? 'https://vendor-six.example/blog' : SAMPLE));
+const phase = st.phase || (start === 'not a feed' ? 'invalid' : start);
+const urlErr = st.urlErr !== undefined ? st.urlErr : (start === 'not a feed' ? NOT_A_FEED : '');
+const urlErrCode = st.urlErr !== undefined ? (st.urlErrCode || '') : (start === 'not a feed' ? 'feed_invalid' : '');
+const name = st.name !== undefined ? st.name : (start === 'empty' || start === 'not a feed' ? '' : 'Sample Vendor Six research');
+const kind = st.kind || 'primary';
+const auto = kind === 'primary' && (st.auto !== undefined ? st.auto : false);
+const every = st.every !== undefined ? st.every : '60';
+const backfill = st.backfill !== undefined ? st.backfill : '5';
+const enabled = st.enabled !== undefined ? st.enabled : true;
+const checked = phase === 'checked';
+
+// What the page itself can refuse before it asks the service; the words are the service's.
+const check = () => {
+const u = url.trim();
+let err = '', code = '';
+if (!u) err = 'Enter the address of the feed.';
+else if (/\s/.test(u)) err = 'The URL contains whitespace or a control character.';
+else if (!/^https?:\/\//i.test(u)) err = 'The URL must start with http:// or https://.';
+else if (!/(feed|rss|atom|xml)/i.test(u)) { err = NOT_A_FEED; code = 'feed_invalid'; }
+if (err) this.setState({ phase: 'invalid', urlErr: err, urlErrCode: code });
+else this.setState({ phase: 'checked', urlErr: '', urlErrCode: '', name: st.name || name || 'Sample Vendor Six research' });
+};
+const add = () => {
+const n = name.trim();
+if (!n) { this.setState({ nameErr: 'Give the feed a name.' }); return; }
+if (n.toLowerCase() === 'sample vendor one threat research') { this.setState({ nameErr: 'A feed with that name exists.' }); return; }
+this.setState({ phase: 'added', nameErr: '' });
+};
+const card = (on) => ({ on, border: on ? accent : '#3A4352', bg: on ? '#1B212B' : 'transparent' });
+const nBack = parseInt(backfill, 10) || 0;
+
+return {
+accent,
+editing: phase !== 'added', added: phase === 'added', checked,
+url, name, kind, auto, every, backfill, enabled,
+urlErr, urlErrCode,
+urlBorder: urlErr ? '#FF9A8F' : '#3A4352',
+nameErr: st.nameErr || '', nameBorder: st.nameErr ? '#FF9A8F' : '#3A4352',
+checkLabel: checked ? 'Check again' : 'Check feed',
+checkBg: checked ? 'transparent' : accent, checkFg: checked ? '#E6E9EE' : '#14100A', checkBorder: checked ? '#3A4352' : accent,
+setUrl: (e) => this.setState({ url: e.target.value, phase: 'empty', urlErr: '', urlErrCode: '' }),
+setName: (e) => this.setState({ name: e.target.value, nameErr: '' }),
+setEvery: (e) => this.setState({ every: e.target.value }),
+setBackfill: (e) => this.setState({ backfill: e.target.value }),
+check, add,
+primary: card(kind === 'primary'), aggregator: card(kind === 'aggregator'),
+pickPrimary: () => this.setState({ kind: 'primary' }),
+pickAggregator: () => this.setState({ kind: 'aggregator', auto: false }),
+autoDisabled: kind === 'aggregator',
+autoCursor: kind === 'aggregator' ? 'not-allowed' : 'pointer',
+autoFg: kind === 'aggregator' ? '#A9B2BF' : '#F2F4F7',
+autoHelp: kind === 'aggregator'
+? 'Not offered for an aggregator.'
+: 'Only an article judged in scope with high confidence, long enough to be an article and not a summary of others\' research, becomes a ready report with no human step. Everything else in scope waits in review. Unticked, every report waits in review.',
+toggleAuto: () => this.setState({ auto: !auto }),
+toggleEnabled: () => this.setState({ enabled: !enabled }),
+backfillHelp: nBack === 0 ? 'Nothing that is in the feed now is judged; only what is published from here on.' : 'Of the 20 entries in the feed now, ' + Math.max(0, 20 - nBack) + ' older ones are kept as skipped and never judged.',
+entries: [
+{ date: '2026-11-18', title: 'Loader abuses a signed driver to switch off endpoint sensors', link: 'research.vendor-six.example/2026/11/signed-driver-loader' },
+{ date: '2026-11-13', title: 'Ransomware affiliate moves from remote tools to scheduled tasks', link: 'research.vendor-six.example/2026/11/affiliate-scheduled-tasks' },
+{ date: '2026-11-10', title: 'Webinar: what we learned in 2026', link: 'research.vendor-six.example/2026/11/webinar-2026' },
+{ date: '2026-11-06', title: 'Browser extension stealer hides in an update channel', link: 'research.vendor-six.example/2026/11/extension-stealer' },
+{ date: '2026-11-03', title: 'Living off cloud command lines: a case study', link: 'research.vendor-six.example/2026/11/cloud-command-lines' }
+],
+addedChip: enabled ? 'never read' : 'disabled',
+addedText: enabled
+? 'It is in the feed list and is read at the next tick, within five minutes. ' + (nBack === 0 ? 'Nothing in the feed now is judged.' : 'The newest ' + nBack + (nBack === 1 ? ' entry is' : ' entries are') + ' judged and the older ones are kept as skipped.') + (auto ? ' Articles in scope with high confidence are confirmed automatically.' : ' Every article in scope waits in the review queue.')
+: 'It is in the feed list, disabled. It is not read until you enable it on the Feeds page.',
+again: () => this.setState({ phase: 'empty', url: '', name: '', urlErr: '', urlErrCode: '', nameErr: '', kind: 'primary', auto: false, every: '60', backfill: '5', enabled: true })
+};
+}
+}
+</script>
+</body>
+</html>

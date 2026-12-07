@@ -1,0 +1,57 @@
+/* The places an error is shown, from the canvas's Errors sheet. The
+   whole-page state is in components/Page.module.css. */
+
+/* 1. The notice at the top of the page. */
+.notice {
+  padding: var(--space-4) var(--space-8);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+  background: var(--amber-bg);
+}
+
+/* Reports draws its notice with more room above and below than the
+   Errors sheet does. */
+.roomy {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-6);
+}
+
+.noticeText {
+  flex: 1 1 360px;
+  color: var(--amber);
+}
+
+.noticeHead {
+  color: var(--text-strong);
+}
+
+.noticeAction {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--amber);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.noticeAction:disabled {
+  cursor: default;
+}
+
+/* 2. The message beside the control. */
+.beside {
+  flex: 1 1 320px;
+  color: var(--red);
+}
+
+/* 3. The message under the field. */
+.under {
+  color: var(--red);
+}

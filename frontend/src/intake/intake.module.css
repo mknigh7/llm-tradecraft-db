@@ -1,0 +1,440 @@
+/* Add a report (the canvas's AddReport artboard). */
+.page {
+  width: 100%;
+  max-width: calc(920px + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: var(--space-9) var(--page-gutter) 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+  align-items: flex-start;
+}
+
+.column {
+  flex: 1 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* The form. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+  padding: var(--space-10);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.source {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.sourceButton {
+  min-height: var(--control);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.sourceOn {
+  background: var(--chip-strong);
+  color: var(--text-strong);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* A form that is not the one chosen keeps what it holds, out of sight. */
+.field[hidden] {
+  display: none;
+}
+
+.mainLabel {
+  font-weight: var(--weight-medium);
+  color: var(--text-strong);
+}
+
+.link {
+  min-height: 52px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: var(--size-l);
+}
+
+.link::placeholder {
+  color: var(--text-placeholder);
+}
+
+.help {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.well {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-11) var(--space-9);
+  border: 1px dashed var(--line-dotted);
+  border-radius: var(--radius);
+  background: var(--page);
+  text-align: center;
+}
+
+/* A file is held over the well. */
+.wellOver {
+  border-color: var(--accent);
+}
+
+.wellLead {
+  color: var(--text-secondary);
+}
+
+.file {
+  min-height: var(--control);
+  max-width: 100%;
+  color: var(--text);
+  font: inherit;
+}
+
+.details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-medium);
+  color: var(--text-strong);
+}
+
+.legendNote {
+  font-weight: var(--weight-regular);
+  color: var(--text-muted);
+}
+
+.label {
+  color: var(--text-secondary);
+  font-size: var(--size-m);
+}
+
+.input {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font: inherit;
+}
+
+.date {
+  composes: input;
+  color-scheme: dark;
+}
+
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-7);
+}
+
+.publisher {
+  composes: field;
+  flex: 2 1 240px;
+}
+
+.published {
+  composes: field;
+  flex: 1 1 160px;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+.cancel {
+  min-height: var(--control);
+  padding: 0 var(--space-8);
+  display: flex;
+  align-items: center;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.cancel:hover {
+  color: var(--text);
+}
+
+.add {
+  min-height: var(--control);
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+/* "Report added". */
+.added {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  padding: var(--space-10);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--blue);
+  border-radius: var(--radius);
+}
+
+.addedHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.addedTitle {
+  margin: 0;
+  flex-grow: 1;
+  font-size: var(--size-h3);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.addedTitle:focus-visible {
+  outline: none;
+}
+
+.addedText {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.addedActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.toQueue {
+  min-height: var(--control);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.toQueue:hover {
+  color: var(--on-accent);
+}
+
+.toJob {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* "What happens next". */
+.next {
+  padding: var(--space-8) var(--space-9) 18px;
+  background: var(--header);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.nextHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-8);
+  margin-bottom: var(--space-7);
+}
+
+.nextTitle {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-8);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--text-placeholder);
+}
+
+.stepYou {
+  border-top-color: var(--accent);
+}
+
+.stepHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.stepNumber {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-placeholder);
+}
+
+.stepYou .stepNumber,
+.stepYou .who {
+  color: var(--accent);
+}
+
+.stepTitle {
+  font-weight: var(--weight-medium);
+  color: var(--text-value);
+}
+
+.stepText {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.who {
+  color: var(--text-placeholder);
+  font-weight: var(--weight-semibold);
+}
+
+/* "Added recently". */
+.recent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.recentHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-8);
+}
+
+.all {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.rows {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-8);
+  padding: var(--space-6) var(--space-9);
+  border-bottom: 1px solid var(--line-soft);
+  /* The canvas's 44px are the row's content, inside its padding and its rule. */
+  min-height: calc(var(--control) + 2 * var(--space-6) + 1px);
+}
+
+.rowText {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-weight: var(--weight-medium);
+  color: var(--text-value);
+  overflow-wrap: anywhere;
+}
+
+.rowMeta {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+  overflow-wrap: anywhere;
+}
+
+.rowChip {
+  white-space: nowrap;
+}
+
+.review {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.none {
+  margin: 0;
+  padding: var(--space-6) var(--space-9);
+  color: var(--text-muted);
+}
+
+/* The field the page or the service refused. After the fields' own
+   rules, so that it holds over their borders. */
+.refused {
+  border-color: var(--red);
+}

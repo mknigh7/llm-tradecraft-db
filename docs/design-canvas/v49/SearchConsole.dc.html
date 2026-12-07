@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search console</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+</style>
+</helmet>
+<div style="min-height: 1000px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-wrap: wrap">
+
+<nav aria-label="Main" style="flex: 1 1 200px; max-width: 100%; box-sizing: border-box; padding: 20px 16px; background: #12161C; border-right: 1px solid #262D38; display: flex; flex-direction: column; gap: 4px">
+<a href="#" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; padding: 10px 12px 22px">tradecraft<span style="color: {{accent}}">_db</span></a>
+<a href="#" style="padding: 11px 12px; border-radius: 6px; background: #1E2530; color: #FFFFFF; font-weight: 500; text-decoration: none">Search</a>
+<a href="#" style="padding: 11px 12px; border-radius: 6px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="#" style="padding: 11px 12px; border-radius: 6px; color: #A9B2BF; text-decoration: none; display: flex; justify-content: space-between">Review queue <span style="font-family: 'JetBrains Mono', monospace; color: {{accent}}">6</span></a>
+<a href="#" style="padding: 11px 12px; border-radius: 6px; color: #A9B2BF; text-decoration: none; display: flex; justify-content: space-between">Entities <span style="font-family: 'JetBrains Mono', monospace; color: {{accent}}">11</span></a>
+<a href="#" style="padding: 11px 12px; border-radius: 6px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="#" style="padding: 11px 12px; border-radius: 6px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="#" style="padding: 11px 12px; border-radius: 6px; color: #A9B2BF; text-decoration: none">API keys</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 40px 48px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; flex-direction: column; gap: 14px; max-width: 1100px">
+<label for="console-q" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Search behaviors, procedures and tools across 212 reports</label>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<input id="console-q" type="search" value="process injection that avoids CreateRemoteThread" style="flex: 1 1 320px; min-height: 56px; box-sizing: border-box; padding: 0 18px; border: 1px solid #3A4352; border-radius: 8px; background: #161B22; color: #FFFFFF; font: inherit; font-size: 17px">
+<button type="button" style="min-height: 56px; padding: 0 24px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Search</button>
+<button type="button" style="min-height: 56px; padding: 0 20px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Add report</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 1px solid {{accent}}; border-radius: 22px; background: transparent; color: {{accent}}; font: inherit; font-size: 13px; cursor: pointer">Platform: Windows</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 1px solid {{accent}}; border-radius: 22px; background: transparent; color: {{accent}}; font: inherit; font-size: 13px; cursor: pointer">Technique: T1055.*</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 1px solid #3A4352; border-radius: 22px; background: transparent; color: #A9B2BF; font: inherit; font-size: 13px; cursor: pointer">Actor</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 1px solid #3A4352; border-radius: 22px; background: transparent; color: #A9B2BF; font: inherit; font-size: 13px; cursor: pointer">Published</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 1px solid #3A4352; border-radius: 22px; background: transparent; color: #A9B2BF; font: inherit; font-size: 13px; cursor: pointer">Quality ≥</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 1px solid #3A4352; border-radius: 22px; background: transparent; color: #A9B2BF; font: inherit; font-size: 13px; cursor: pointer">Campaign</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+<section aria-label="Results" style="flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0 0 4px; font-size: 14px; font-weight: 500; color: #A9B2BF">9 behaviors in 5 reports · full-text and vector, fused</h1>
+<sc-for list="{{hits}}" as="h" hint-placeholder-count="4">
+<article style="padding: 18px 20px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 13px; color: #A9B2BF">
+<a href="#" style="font-weight: 500; text-decoration: none">{{h.report}}</a>
+<span style="font-family: 'JetBrains Mono', monospace">{{h.meta}}</span>
+</div>
+<p style="margin: 0; font-size: 15px; color: #F2F4F7">{{h.statement}}</p>
+<code style="display: block; padding: 10px 12px; background: #0E1116; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #C9D1DB; overflow-x: auto; white-space: nowrap">{{h.detail}}</code>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+<span style="padding: 3px 8px; border-radius: 4px; background: #2A2213; color: #F6BD6B">{{h.technique}}</span>
+<span style="padding: 3px 8px; border-radius: 4px; background: #1E2530; color: #C9D1DB">{{h.actor}}</span>
+<span style="color: #A9B2BF">cited {{h.cite}} · confidence {{h.confidence}}</span>
+</div>
+</article>
+</sc-for>
+</section>
+
+<aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section style="padding: 18px 20px; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Waiting on you</h2>
+<a href="#" style="display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; color: #E6E9EE; text-decoration: none; border-bottom: 1px solid #262D38">Drafts to review <span style="font-family: 'JetBrains Mono', monospace; color: {{accent}}">4</span></a>
+<a href="#" style="display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; color: #E6E9EE; text-decoration: none; border-bottom: 1px solid #262D38">Figure selections <span style="font-family: 'JetBrains Mono', monospace; color: {{accent}}">2</span></a>
+<a href="#" style="display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; color: #E6E9EE; text-decoration: none; border-bottom: 1px solid #262D38">Unresolved mentions <span style="font-family: 'JetBrains Mono', monospace; color: {{accent}}">11</span></a>
+<a href="#" style="display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; color: #E6E9EE; text-decoration: none">Failed jobs <span style="font-family: 'JetBrains Mono', monospace; color: #FF8A8A">1</span></a>
+</section>
+<section style="padding: 18px 20px; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Active campaign</h2>
+<p style="margin: 0; font-size: 16px; font-weight: 600; color: #FFFFFF">November: identity-led intrusion</p>
+<p style="margin: 0; color: #A9B2BF">6 reports and 31 behaviors linked. Brief v2 drafted.</p>
+<a href="#" style="min-height: 44px; display: flex; align-items: center">Open campaign</a>
+</section>
+<section style="padding: 18px 20px; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #A9B2BF">
+<h2 style="margin: 0 0 4px; font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase">Corpus</h2>
+<span>ATT&amp;CK Enterprise 20.1 (current)</span>
+<span>212 reports · 3 ingesting</span>
+<span>last ingest 2026-11-10 08:14</span>
+</section>
+</aside>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+accent: this.props.accent ?? '#F2A33A',
+hits: [
+{ report: 'Loader chain abuses signed drivers to disable EDR', meta: 'Sample Publisher One · 2026-11-06 · q 0.88', statement: 'The loader queues an asynchronous procedure call to a suspended thread in a newly created process, then resumes it to run the decrypted payload.', detail: 'QueueUserAPC → ResumeThread on a suspended werfault.exe child', technique: 'T1055.004', actor: 'FIN7', cite: 'L212–228', confidence: 'high' },
+{ report: 'Supply chain implant in build pipelines', meta: 'Sample Publisher Five · 2026-10-22 · q 0.91', statement: 'The implant maps a section into the target and redirects an existing thread to it by rewriting the thread context, without creating a remote thread.', detail: 'NtMapViewOfSection → SetThreadContext → ResumeThread', technique: 'T1055.003', actor: 'Lazarus Group', cite: 'L96–117, F3', confidence: 'high' },
+{ report: 'Edge device persistence in telecom networks', meta: 'Sample Publisher Two · 2026-11-04 · q 0.82', statement: 'Shellcode is written into a hollowed service host process started with a spoofed parent, which the report infers from process telemetry.', detail: 'svchost.exe -k netsvcs started with PPID spoofing', technique: 'T1055.012', actor: 'Volt Typhoon', cite: 'L340–351', confidence: 'medium' },
+{ report: 'Ransomware affiliate playbook: hypervisor targeting', meta: 'Sample Publisher Four · 2026-10-28 · q 0.67', statement: 'A callback pointer in a thread pool work item is overwritten so the payload runs on a worker thread the process already owns.', detail: 'TpAllocWork callback overwrite in the injected process', technique: 'T1055', actor: 'unresolved', cite: 'L58–64', confidence: 'low' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

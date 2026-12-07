@@ -1,0 +1,764 @@
+/* A feed's page, as the Feed artboard draws it. */
+.page {
+  width: 100%;
+  max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: var(--space-9) var(--page-gutter) 56px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+}
+
+/* The head: the name, its chips, the address, the notes, the switch. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-10);
+}
+
+.about {
+  flex: 1 1 480px;
+  min-width: 0;
+}
+
+.nameLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-h1);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.kind {
+  padding: 3px var(--space-5);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  background: var(--chip);
+  color: var(--text-secondary);
+}
+
+.address {
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.notes {
+  margin: var(--space-4) 0 0;
+  max-width: 76ch;
+  color: var(--text-secondary);
+}
+
+.switchBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+/* The two panels: Settings and Reading. */
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: var(--space-9);
+  align-items: start;
+}
+
+.panel {
+  padding: var(--space-8) var(--space-10) var(--space-4);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.overline {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-chip);
+  color: var(--text-muted);
+}
+
+.setting,
+.remove {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-8);
+}
+
+.setting {
+  padding: var(--space-2) 0 var(--space-5);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.remove {
+  padding: var(--space-5) 0 var(--space-4);
+  border-top: 1px solid var(--line-soft);
+}
+
+.settingText {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.settingName {
+  font-weight: var(--weight-medium);
+  color: var(--text-value);
+}
+
+.settingNote {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.word {
+  min-height: var(--control);
+  padding: 0 var(--space-2);
+  display: flex;
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: var(--size-m);
+}
+
+/* A list of facts: the name at the left, 150px wide, its value beside it. */
+.facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fact {
+  padding: 7px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-8);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.lastFact {
+  border-bottom-color: transparent;
+}
+
+.fact dt {
+  flex: 0 0 150px;
+  color: var(--text-muted);
+}
+
+.fact dd {
+  margin: 0;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-value);
+}
+
+.beside {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+/* "Read every": the value with "Change", or the row's own form. */
+.every {
+  padding: 1px 0;
+  align-items: center;
+}
+
+.fact dd.everyValue {
+  display: flex;
+  flex-direction: column;
+}
+
+.everyRead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-6);
+}
+
+.change {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.everyForm {
+  padding: var(--space-4) 0 var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.everyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.minutes {
+  width: 110px;
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font: inherit;
+  color-scheme: dark;
+}
+
+.refused {
+  border-color: var(--red);
+}
+
+.unit {
+  color: var(--text-secondary);
+}
+
+.saved {
+  padding-bottom: var(--space-4);
+  color: var(--green);
+  font-size: var(--size-m);
+}
+
+/* Reading. */
+.readingHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.small {
+  padding: 2px var(--space-4);
+}
+
+.readFailure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+}
+
+.failureText {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--text-value);
+}
+
+/* "What this feed brought in": the period, the four numbers, the chart. */
+.counts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.countsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-10);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--size-h3);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.tiles {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-6);
+}
+
+.tile {
+  padding: var(--space-7) 18px var(--space-8);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tile dt,
+.tileNote {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.tile dd {
+  margin: 0;
+}
+
+.tileValue {
+  font-size: 28px;
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  color: var(--text-strong);
+}
+
+.figure {
+  margin: 0;
+  padding: 18px var(--space-10) var(--space-8);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.figureHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-10);
+}
+
+.caption {
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-8);
+  color: var(--text-secondary);
+  font-size: var(--size-m);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.chart {
+  min-width: 640px;
+  display: flex;
+  gap: var(--space-6);
+}
+
+.axis {
+  flex: none;
+  height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+.plotted {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* The plot: a line at the top, a fainter one half way, the axis below. */
+.plot {
+  height: 160px;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-5);
+  border-bottom: 1px solid var(--line-control);
+  background:
+    linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--line-soft), var(--line-soft)) 0 50% / 100% 1px no-repeat;
+}
+
+.week {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 160px;
+  display: flex;
+  justify-content: center;
+}
+
+/* A week the period does not count. */
+.dim {
+  opacity: 0.4;
+}
+
+.bar {
+  display: block;
+  flex: none;
+}
+
+.auto {
+  fill: var(--series-auto);
+}
+
+.review {
+  fill: var(--series-review);
+}
+
+.none {
+  fill: var(--series-none);
+}
+
+.weekLabels {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.weekLabel {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.faint {
+  color: var(--text-muted);
+}
+
+.figureNote {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+/* "Articles and their reports": the list, and the article beside it. */
+.articles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.articlesLead {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+  align-items: flex-start;
+}
+
+.listColumn {
+  flex: 1 1 440px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+.rows {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.rowButton {
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-5) var(--space-9) var(--space-5) 17px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-8);
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rowButton[aria-pressed="true"] {
+  border-left-color: var(--accent);
+  background: var(--panel-raised);
+}
+
+/* The focus ring inside the row: the list cuts off what is outside it. */
+.rowButton:focus-visible {
+  outline-offset: -2px;
+}
+
+.rowText {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+  overflow-wrap: anywhere;
+}
+
+.rowSub {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.rowEnd {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.rowDay {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.noRows {
+  margin: 0;
+  padding: var(--space-10) var(--space-9);
+  color: var(--text-muted);
+}
+
+.most {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+/* Where the article will be, while it is asked for. */
+.seeking {
+  flex: 1.3 1 520px;
+  min-width: 0;
+}
+
+.article {
+  flex: 1.3 1 520px;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.part {
+  padding: var(--space-8) var(--space-10);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.part:first-child {
+  padding: var(--space-9) var(--space-10);
+}
+
+.articleHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.articleTitle {
+  margin: 0;
+  font-size: var(--size-h3);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.articleLink,
+.articleDates {
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-muted);
+}
+
+.articleLink {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.articleDates {
+  margin-top: var(--space-1);
+}
+
+.what {
+  margin: var(--space-5) 0 0;
+  max-width: 72ch;
+  color: var(--text-secondary);
+}
+
+.report,
+.failure,
+.verdict {
+  display: flex;
+  flex-direction: column;
+}
+
+.report {
+  gap: var(--space-1);
+}
+
+.failure {
+  gap: var(--space-3);
+}
+
+.verdict {
+  gap: var(--space-4);
+}
+
+.reportLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-6);
+}
+
+.reportTitle,
+.reportTitle:hover {
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.reportNote {
+  margin-top: -6px;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.review {
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.summary {
+  margin: var(--space-2) 0 0;
+  max-width: 72ch;
+  color: var(--text-secondary);
+}
+
+.reasons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.reasons li {
+  padding: var(--space-4) var(--space-6);
+  background: var(--page);
+  border-radius: var(--radius-chip);
+  color: var(--text-value);
+  font-size: var(--size-m);
+}
+
+.judged {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.actions {
+  padding: var(--space-8) var(--space-10) var(--space-9);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.actionNote {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+/* "Delete this feed?" */
+.dialogText {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.bullets {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hint {
+  margin: 0;
+  padding: var(--space-5) var(--space-6);
+  background: var(--page);
+  border-radius: var(--radius-chip);
+  color: var(--text-value);
+  font-size: var(--size-m);
+}
+
+.dialogFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}

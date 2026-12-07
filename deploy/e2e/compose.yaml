@@ -1,0 +1,121 @@
+# The test stack of the frontend's browser tests: the API in front of the
+# seeded test database, a stand-in for the embedding model, and the reverse
+# proxy with the built frontend. Started by deploy/e2e/stack.sh, which sets
+# the database address and checks that the API really is on the test
+# database; do not run `docker compose up` here by hand.
+#
+# A project of its own, not an overlay of ../../compose.yaml: that file has
+# the job worker, and no worker may ever run against this stack. A job
+# queued here stays queued.
+name: ltdb-e2e
+
+services:
+  # Not named `api`: it joins the development project's network to reach
+  # the database, and that project's proxy finds its own API by that name.
+  testapi:
+    build:
+      context: ../..
+    image: ltdb-e2e-api
+    environment:
+      # Set by stack.sh from the application's own settings, with the
+      # database name replaced. There is no default: without the script the
+      # project does not start.
+      DATABASE_URL: ${E2E_API_DATABASE_URL:?start the stack with deploy/e2e/stack.sh}
+      # The one model call the API makes itself is the embedding of a search
+      # query. It goes to the stand-in and can reach no model service.
+      LITELLM_BASE_URL: http://standin:4010
+      LITELLM_API_KEY: e2e-not-a-key
+      # A browser suite makes many requests from one key and sends bad keys
+      # on purpose. A test of the limits themselves lowers these.
+      RATE_LIMIT_REQUESTS: ${E2E_RATE_LIMIT_REQUESTS:-1000000}
+      FAILED_AUTH_LIMIT: ${E2E_FAILED_AUTH_LIMIT:-1000000}
+      # The client's address is taken from the forwarded header only when
+      # the request comes from this stack's proxy (design 10.1).
+      FORWARDED_ALLOW_IPS: 172.30.58.2
+    # As the API of ../../compose.yaml, so that the browser tests run
+    # against what a deployment runs.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    networks:
+      - database
+      - model
+      - edge
+    depends_on:
+      standin:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Answers the embedding request with fixed vectors
+  # (src/llm_tradecraft_db/testing/embedding_standin.py).
+  standin:
+    image: ltdb-e2e-api
+    # Built for the testapi service; never fetched from a registry.
+    pull_policy: never
+    command: ["/app/.venv/bin/python", "-m", "llm_tradecraft_db.testing.embedding_standin", "--host", "0.0.0.0", "--port", "4010"]
+    networks:
+      - model
+    ports:
+      # For the tests: POST /_control {"fail": true} makes it answer 503.
+      - "127.0.0.1:${E2E_STANDIN_PORT:-8082}:4010"
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4010/_control')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Serves frontend/dist under /app/ and passes the rest to the API, with
+  # the same Caddyfile as a deployment, so the Content Security Policy is
+  # the real one.
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      SITE_ADDRESS: http://:8080
+      API_UPSTREAM: testapi:8000
+    volumes:
+      - ../Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../frontend/dist:/srv/app:ro
+    # As the proxy of ../../compose.yaml.
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      edge:
+        # Fixed, so the API can trust the forwarded header from it alone.
+        ipv4_address: 172.30.58.2
+    ports:
+      # Loopback only: plain HTTP.
+      - "127.0.0.1:${E2E_PROXY_PORT:-8081}:8080"
+    depends_on:
+      testapi:
+        condition: service_healthy
+
+networks:
+  # The network of the development project, where the Postgres container
+  # is. Only the API joins it, and it reaches the server as `db`.
+  database:
+    external: true
+    name: ${E2E_DATABASE_NETWORK:-llm-tradecraft-db_default}
+  # Between the API and the stand-in.
+  model:
+  # Between the proxy and the API only. Not the development project's subnet.
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.58.0/24
+          gateway: 172.30.58.1
+          # Addresses given out by themselves come from the upper half, so
+          # none of them takes the proxy's fixed one.
+          ip_range: 172.30.58.128/25

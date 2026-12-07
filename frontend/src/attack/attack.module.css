@@ -1,0 +1,551 @@
+/* ATT&CK releases, as the canvas's AttackReleases artboard draws it: the
+   heading with "Import a release", the notices of what was queued, the
+   current release, the mappings on other releases, the list of releases
+   and what an import does. */
+
+.top {
+  margin-top: calc(-1 * var(--space-6));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-10);
+}
+
+.about {
+  flex: 1 1 420px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-h1);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.lead {
+  margin: var(--space-2) 0 0;
+  max-width: 76ch;
+  color: var(--text-muted);
+}
+
+/* The artboard's primary button here is narrower than the shared one. */
+.go.go {
+  padding: 0 var(--space-8);
+}
+
+.overline {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-chip);
+  color: var(--text-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* "ATT&CK 20.1 is now the current release." */
+.doneNotice {
+  padding: var(--space-6) var(--space-8);
+  border: 1px solid var(--green-line);
+  border-radius: var(--radius);
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+/* The notice of something queued: an import, a remap. */
+.notice {
+  padding: var(--space-4) var(--space-8);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.noticeText {
+  flex: 1 1 420px;
+  overflow-wrap: anywhere;
+}
+
+.noticeVersion {
+  font-family: var(--font-mono);
+}
+
+.work .noticeVersion {
+  color: var(--text-strong);
+}
+
+.noticeLink {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+}
+
+.work {
+  background: var(--blue-bg);
+  color: var(--text-secondary);
+}
+
+.work .noticeLink,
+.work .noticeLink:hover {
+  color: var(--blue);
+}
+
+.done {
+  border-color: var(--green-line);
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.done .noticeLink,
+.done .noticeLink:hover {
+  color: var(--green);
+}
+
+.failed {
+  border-color: var(--red-line);
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.failed .noticeLink,
+.failed .noticeLink:hover {
+  color: var(--red);
+}
+
+.ended {
+  background: var(--chip);
+  color: var(--text-secondary);
+}
+
+.notice .again {
+  border-color: var(--blue);
+  color: var(--blue);
+  font-weight: var(--weight-semibold);
+}
+
+.againNote {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  color: var(--text-secondary);
+}
+
+.currentPart {
+  padding: var(--space-9) var(--space-10);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.currentName {
+  margin: 0;
+  font-size: var(--size-h2);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.currentText {
+  margin: 0;
+  max-width: 84ch;
+  color: var(--text-secondary);
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.panel {
+  padding: var(--space-8) var(--space-10);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.behind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-10);
+}
+
+.behindWords {
+  flex: 1 1 520px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.behindHead {
+  margin: 0;
+  color: var(--text-value);
+  font-weight: var(--weight-medium);
+}
+
+.behindText {
+  margin: 0;
+  max-width: 92ch;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.result {
+  padding-top: var(--space-7);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.resultHead {
+  margin: var(--space-3) 0 0;
+  font-size: var(--size-body);
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+}
+
+.resultText {
+  margin: calc(-1 * var(--space-4)) 0 0;
+  max-width: 92ch;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.checkList {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.checkRow {
+  padding: var(--space-4) var(--space-8);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-9);
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--page);
+}
+
+.checkNames {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.checkTitle {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.checkMeta {
+  display: block;
+  margin-top: calc(-1 * var(--space-4));
+  font-size: var(--size-m);
+  color: var(--text-muted);
+}
+
+.resultFoot {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-s);
+  color: var(--text-muted);
+}
+
+.list {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.release {
+  padding: var(--space-8) var(--space-10) var(--space-8) 21px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6) var(--space-12);
+  border-bottom: 1px solid var(--line-soft);
+  border-left: 3px solid transparent;
+}
+
+.release.current {
+  border-left-color: var(--accent);
+  background: var(--panel-raised);
+}
+
+.version {
+  flex: 0 0 150px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.versionName {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-h3);
+  font-weight: var(--weight-medium);
+  color: var(--text-strong);
+}
+
+.currentChip {
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.facts {
+  flex: 1 1 560px;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-10);
+}
+
+.released {
+  flex: 0 0 104px;
+}
+
+.techniques {
+  flex: 0 0 88px;
+}
+
+.mapped {
+  flex: 0 0 112px;
+}
+
+.imported {
+  flex: 0 0 140px;
+}
+
+.importJob {
+  flex: 0 0 110px;
+}
+
+.warnings {
+  flex: 0 0 150px;
+}
+
+.detection {
+  flex: 1 1 130px;
+}
+
+.key {
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text);
+}
+
+.plain {
+  margin: 0;
+  color: var(--text);
+}
+
+.jobLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  margin: calc(-1 * var(--space-6)) 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+}
+
+.warnLink,
+.warnLink:hover {
+  color: var(--amber);
+}
+
+.warnLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  margin: calc(-1 * var(--space-6)) 0;
+  font-size: var(--size-m);
+}
+
+.quiet {
+  color: var(--text-secondary);
+}
+
+.quietSmall {
+  color: var(--text-secondary);
+  font-size: var(--size-m);
+}
+
+.loaded {
+  margin: 0;
+  color: var(--text);
+}
+
+.notLoaded {
+  margin: 0;
+  color: var(--amber);
+}
+
+.rowEnd {
+  flex: 0 0 150px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.inUse {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.empty {
+  padding: var(--space-12) var(--space-10);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.listNote {
+  margin: 0;
+  max-width: 100ch;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.how {
+  margin: 0;
+  padding: 0 0 0 var(--space-9);
+  max-width: 100ch;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.command {
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+}
+
+/* The three dialogs: the artboard's corners and spacing; the remap's is 580 wide. */
+.dialog.dialog {
+  border-radius: var(--radius-dialog);
+  gap: var(--space-6);
+}
+
+.remapDialog.remapDialog {
+  max-width: 580px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.dialogText {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.dialogNote {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.rules {
+  margin: 0;
+  padding: 0 0 0 var(--space-9);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-weight: var(--weight-medium);
+  color: var(--text-value);
+}
+
+.input {
+  margin-top: calc(-1 * var(--space-3));
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+}
+
+.input.refused {
+  border-color: var(--red);
+}
+
+.alert {
+  color: var(--red);
+}
+
+.box {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.check {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.hint {
+  margin: calc(-1 * var(--space-3)) 0 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.foot {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}

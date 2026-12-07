@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 2340px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Feeds.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Feeds</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+
+<a href="Feeds.dc.html" style="min-height: 44px; display: flex; align-items: center; align-self: flex-start; text-decoration: none">← Feeds</a>
+
+<sc-if value="{{gone}}" hint-placeholder-val="{{false}}">
+<section role="status" aria-labelledby="fe-gone" style="max-width: 720px; padding: 20px 24px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; gap: 10px">
+<h1 id="fe-gone" style="margin: 0; font-size: 20px; font-weight: 600; color: #FFFFFF">Feed deleted</h1>
+<p style="margin: 0; color: #C9D1DB">"Sample Vendor One threat research" is no longer read. Its 61 articles and the verdicts on them were deleted. The reports made from them stay.</p>
+<div><a href="Feeds.dc.html" style="min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; border: 1px solid #3A4352; border-radius: 8px; color: #E6E9EE; font-weight: 600; text-decoration: none">Go to feeds</a></div>
+</section>
+</sc-if>
+
+<sc-if value="{{live}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+
+<section aria-labelledby="fe-name" style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px">
+<div style="flex: 1 1 480px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<h1 id="fe-name" style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">Sample Vendor One threat research</h1>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #1E2530; color: #C9D1DB">primary</span>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: {{state.bg}}; color: {{state.fg}}">{{state.chip}}</span>
+</div>
+<div style="margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A9B2BF; overflow-wrap: anywhere">https://research.vendor-one.example/feed/</div>
+<p style="margin: 8px 0 0; max-width: 76ch; color: #C9D1DB">The vendor's research team: campaign write-ups with endpoint detail.</p>
+</div>
+<button type="button" role="switch" aria-checked="{{on.checked}}" onClick="{{toggleOn}}" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 10px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">
+<span aria-hidden="true" style="width: 36px; height: 20px; box-sizing: border-box; padding: 2px; border-radius: 10px; background: {{on.track}}; display: flex; align-items: center; justify-content: {{on.side}}"><span style="width: 16px; height: 16px; border-radius: 8px; background: {{on.knob}}"></span></span>
+{{on.text}}
+</button>
+</section>
+
+<sc-if value="{{offNote}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding: 12px 16px; background: #161B22; border: 1px solid #3A4352; border-radius: 8px; color: #E6E9EE">This feed is disabled. It is not read until it is enabled again; its articles and reports stay.</div>
+</sc-if>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px; align-items: start">
+
+<section aria-labelledby="fe-set" style="padding: 16px 24px 8px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; gap: 8px">
+<h2 id="fe-set" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">Settings</h2>
+<div style="padding: 4px 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; border-bottom: 1px solid #1E2530">
+<div style="flex: 1 1 280px; min-width: 0">
+<div id="fe-auto" style="font-weight: 500; color: #F2F4F7">Confirm articles in scope automatically</div>
+<div style="color: #A9B2BF; font-size: 13px">{{autoNote}}</div>
+</div>
+<button type="button" role="switch" aria-checked="{{auto.checked}}" aria-labelledby="fe-auto" onClick="{{toggleAuto}}" style="min-height: 44px; padding: 0 4px; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: #C9D1DB; font: inherit; font-size: 13px; cursor: pointer">
+<span aria-hidden="true" style="width: 36px; height: 20px; box-sizing: border-box; padding: 2px; border-radius: 10px; background: {{auto.track}}; display: flex; align-items: center; justify-content: {{auto.side}}"><span style="width: 16px; height: 16px; border-radius: 8px; background: {{auto.knob}}"></span></span>
+{{auto.text}}
+</button>
+</div>
+<dl style="margin: 0; display: flex; flex-direction: column">
+<div style="padding: 1px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; border-bottom: 1px solid #1E2530">
+<dt id="fe-every-l" style="flex: 0 0 150px; color: #A9B2BF">Read every</dt>
+<dd style="margin: 0; flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column">
+<sc-if value="{{every.reading}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px">
+<span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F2F4F7">{{every.text}}</span><span style="color: #A9B2BF; font-size: 13px"> {{every.also}}</span></span>
+<button type="button" onClick="{{openEvery}}" aria-label="Change how often the feed is read" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer">Change</button>
+</div>
+</sc-if>
+<sc-if value="{{every.editing}}" hint-placeholder-val="{{false}}">
+<div style="padding: 8px 0 10px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<input id="fe-every" type="number" min="1" max="10080" value="{{every.draft}}" onChange="{{setDraft}}" onKeyDown="{{keyEvery}}" aria-labelledby="fe-every-l" aria-describedby="fe-every-help" aria-invalid="{{every.bad}}" style="width: 110px; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid {{every.edge}}; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; color-scheme: dark">
+<span style="color: #C9D1DB">minutes</span>
+<button type="button" onClick="{{saveEvery}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Save</button>
+<button type="button" onClick="{{cancelEvery}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Cancel</button>
+</div>
+<div id="fe-every-help" style="color: #A9B2BF; font-size: 13px">From 1 minute to 7 days (10,080). Due feeds are picked up every five minutes.</div>
+<sc-if value="{{every.err}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="color: #FF9A8F; font-size: 13px">{{every.err}}</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{every.note}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding-bottom: 8px; color: #7FD6A8; font-size: 13px">{{every.note}}</div>
+</sc-if>
+</dd>
+</div>
+<div style="padding: 7px 0; display: flex; flex-wrap: wrap; gap: 2px 16px; border-bottom: 1px solid #1E2530">
+<dt style="flex: 0 0 150px; color: #A9B2BF">First read judged</dt>
+<dd style="margin: 0; flex: 1 1 200px; min-width: 0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F2F4F7">the newest 5</span><span style="color: #A9B2BF; font-size: 13px"> older entries were skipped</span></dd>
+</div>
+<div style="padding: 7px 0; display: flex; flex-wrap: wrap; gap: 2px 16px">
+<dt style="flex: 0 0 150px; color: #A9B2BF">Added</dt>
+<dd style="margin: 0; flex: 1 1 200px; min-width: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F2F4F7">2026-08-12 09:30</dd>
+</div>
+</dl>
+<div style="padding: 10px 0 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; border-top: 1px solid #1E2530">
+<div style="flex: 1 1 280px; min-width: 0">
+<div style="font-weight: 500; color: #F2F4F7">Delete this feed</div>
+<div style="color: #A9B2BF; font-size: 13px">Removes the feed with its articles and the verdicts on them. Its reports stay.</div>
+</div>
+<button type="button" onClick="{{openDelete}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #FF9A8F; border-radius: 8px; background: transparent; color: #FF9A8F; font: inherit; font-weight: 600; cursor: pointer">Delete feed</button>
+</div>
+</section>
+
+<section aria-labelledby="fe-read" style="padding: 16px 24px 8px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<h2 id="fe-read" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">Reading</h2>
+<span style="padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: {{read.bg}}; color: {{read.fg}}">{{read.chip}}</span>
+</div>
+<sc-if value="{{read.error}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px">
+<div><span style="padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #2D1614; color: #FF9A8F">{{read.code}}</span></div>
+<p style="margin: 0; color: #F2F4F7">{{read.error}}</p>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">A failed read waits a full interval before the next. Nothing is lost: entries still in the feed are picked up when it answers again.</p>
+</div>
+</sc-if>
+<dl style="margin: 0; display: flex; flex-direction: column">
+<sc-for list="{{read.facts}}" as="t" hint-placeholder-count="4">
+<div style="padding: 7px 0; display: flex; flex-wrap: wrap; gap: 2px 16px; border-bottom: 1px solid {{t.line}}">
+<dt style="flex: 0 0 150px; color: #A9B2BF">{{t.k}}</dt>
+<dd style="margin: 0; flex: 1 1 200px; min-width: 0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F2F4F7">{{t.v}}</span><span style="color: #A9B2BF; font-size: 13px"> {{t.note}}</span></dd>
+</div>
+</sc-for>
+</dl>
+</section>
+
+</div>
+
+<section aria-labelledby="fe-met" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px">
+<h2 id="fe-met" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">What this feed brought in</h2>
+<div role="group" aria-label="Period counted" style="display: flex; gap: 4px; padding: 4px; background: #0E1116; border: 1px solid #262D38; border-radius: 10px">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="2">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 7px; background: {{p.bg}}; color: {{p.fg}}; font: inherit; font-weight: 600; cursor: pointer">{{p.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
+<div style="padding: 14px 18px 16px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; gap: 2px">
+<dt style="color: #A9B2BF; font-size: 13px">{{t.k}}</dt>
+<dd style="margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; color: #FFFFFF">{{t.v}}</dd>
+<dd style="margin: 0; color: #A9B2BF; font-size: 13px">{{t.note}}</dd>
+</div>
+</sc-for>
+</dl>
+
+<figure style="margin: 0; padding: 18px 24px 16px; background: #161B22; border: 1px solid #262D38; border-radius: 8px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px">
+<figcaption style="font-weight: 600; color: #F2F4F7">Articles a week, by what became of them</figcaption>
+<div aria-label="Colours" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; color: #C9D1DB; font-size: 13px">
+<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #3987E5"></span>report, confirmed automatically</span>
+<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #C77F1A"></span>report, sent to review</span>
+<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #6B7686"></span>no report</span>
+</div>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 640px; display: flex; gap: 12px">
+<div aria-hidden="true" style="flex: none; height: 160px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1; color: #A9B2BF">
+<span>{{axis.top}}</span><span>{{axis.mid}}</span><span>0</span>
+</div>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="height: 160px; display: flex; align-items: flex-end; gap: 10px; border-bottom: 1px solid #3A4352; background: linear-gradient(#262D38, #262D38) 0 0 / 100% 1px no-repeat, linear-gradient(#1E2530, #1E2530) 0 50% / 100% 1px no-repeat">
+<sc-for list="{{weeks}}" as="w" hint-placeholder-count="13">
+<div role="img" aria-label="{{w.title}}" title="{{w.title}}" style="flex: 1 1 0; min-width: 0; height: 160px; display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; opacity: {{w.opacity}}">
+<sc-for list="{{w.segs}}" as="s" hint-placeholder-count="3">
+<div style="width: 100%; max-width: 28px; height: {{s.h}}; background: {{s.bg}}; border-radius: {{s.radius}}"></div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 10px">
+<sc-for list="{{weeks}}" as="w" hint-placeholder-count="13">
+<span style="flex: 1 1 0; min-width: 0; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{w.labelFg}}; white-space: nowrap">{{w.label}}</span>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">Each bar is the week that starts on that Monday; the week of 16 Nov is not over. {{chartNote}} "No report" is an article judged out of scope, one that is a report already, or one whose judging failed.</p>
+</figure>
+</section>
+
+<section aria-labelledby="fe-art" style="display: flex; flex-direction: column; gap: 12px">
+<div>
+<h2 id="fe-art" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Articles and their reports</h2>
+<p style="margin: 2px 0 0; color: #A9B2BF">Every entry the feed has shown, newest first, whatever became of it. The newest 12 of 61.</p>
+</div>
+
+<div role="group" aria-label="What became of the article" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="6">
+<button type="button" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="min-height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 1px solid {{f.border}}; border-radius: 8px; background: {{f.bg}}; color: {{f.fg}}; font: inherit; font-weight: 500; cursor: pointer">{{f.label}}<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{f.n}}</span></button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<div style="flex: 1 1 440px; min-width: 0; background: #161B22; border: 1px solid #262D38; border-radius: 8px; overflow: hidden">
+<sc-for list="{{rows}}" as="i" hint-placeholder-count="8">
+<button type="button" onClick="{{i.pick}}" aria-pressed="{{i.pressed}}" style="width: 100%; min-height: 64px; box-sizing: border-box; padding: 10px 20px 10px 17px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; text-align: left; border: 0; border-bottom: 1px solid #1E2530; border-left: 3px solid {{i.edge}}; background: {{i.bg}}; color: #E6E9EE; font: inherit; cursor: pointer">
+<span style="flex: 1 1 220px; min-width: 0"><span style="font-weight: 600; color: #F2F4F7">{{i.title}}</span><span style="display: block; color: #A9B2BF; font-size: 13px">{{i.sub}}</span></span>
+<span style="flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span style="padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: {{i.chipBg}}; color: {{i.chipFg}}">{{i.chip}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B2BF">{{i.date}}</span></span>
+</button>
+</sc-for>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 24px 20px; color: #A9B2BF">{{noRows}}</p>
+</sc-if>
+</div>
+
+<sc-if value="{{has}}" hint-placeholder-val="{{true}}">
+<article aria-labelledby="fe-item" style="flex: 1.3 1 520px; min-width: 0; background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+
+<div style="padding: 20px 24px; border-bottom: 1px solid #1E2530">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<h3 id="fe-item" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">{{d.title}}</h3>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: {{d.chipBg}}; color: {{d.chipFg}}">{{d.chip}}</span>
+</div>
+<div style="margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A9B2BF; overflow-wrap: anywhere">item #{{d.id}} · {{d.link}}</div>
+<div style="margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A9B2BF">published {{d.date}} · found {{d.found}}</div>
+<p style="margin: 10px 0 0; max-width: 72ch; color: #C9D1DB">{{d.what}}</p>
+</div>
+
+<sc-if value="{{d.hasReport}}" hint-placeholder-val="{{true}}">
+<section aria-labelledby="fe-rep" style="padding: 16px 24px; border-bottom: 1px solid #1E2530; display: flex; flex-direction: column; gap: 2px">
+<h4 id="fe-rep" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">Report</h4>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px">
+<a href="ReportDetail.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: #F2F4F7; text-decoration: none">{{d.report}}</a>
+<span style="padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: {{d.rBg}}; color: {{d.rFg}}">{{d.rstate}}</span>
+</div>
+<div style="margin-top: -6px; color: #A9B2BF; font-size: 13px">{{d.reportNote}}</div>
+<sc-if value="{{d.toReview}}" hint-placeholder-val="{{false}}">
+<div><a href="ReviewText.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; text-decoration: none">Review the text</a></div>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{d.error}}" hint-placeholder-val="{{false}}">
+<section aria-labelledby="fe-err" style="padding: 16px 24px; border-bottom: 1px solid #1E2530; display: flex; flex-direction: column; gap: 6px">
+<h4 id="fe-err" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">Why it was not judged</h4>
+<div><span style="padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #2D1614; color: #FF9A8F">{{d.errCode}}</span></div>
+<p style="margin: 0; max-width: 72ch; color: #F2F4F7">{{d.error}}</p>
+</section>
+</sc-if>
+
+<sc-if value="{{d.hasVerdict}}" hint-placeholder-val="{{true}}">
+<section aria-labelledby="fe-ver" style="padding: 16px 24px; border-bottom: 1px solid #1E2530; display: flex; flex-direction: column; gap: 8px">
+<h4 id="fe-ver" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #A9B2BF">The model's verdict</h4>
+<dl style="margin: 0; display: flex; flex-direction: column">
+<sc-for list="{{d.verdict}}" as="v" hint-placeholder-count="3">
+<div style="padding: 7px 0; display: flex; flex-wrap: wrap; gap: 2px 16px; border-bottom: 1px solid #1E2530">
+<dt style="flex: 0 0 150px; color: #A9B2BF">{{v.k}}</dt>
+<dd style="margin: 0; flex: 1 1 220px; min-width: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F2F4F7">{{v.v}}</dd>
+</div>
+</sc-for>
+</dl>
+<p style="margin: 4px 0 0; max-width: 72ch; color: #C9D1DB">{{d.summary}}</p>
+<ul aria-label="Reasons" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{d.reasons}}" as="r" hint-placeholder-count="2">
+<li style="padding: 8px 12px; background: #0E1116; border-radius: 4px; color: #F2F4F7; font-size: 13px">{{r}}</li>
+</sc-for>
+</ul>
+<p style="margin: 0; color: #A9B2BF; font-size: 13px">{{d.judged}}</p>
+</section>
+</sc-if>
+
+<section aria-label="Actions" style="padding: 16px 24px 20px; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{d.canMove}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" onClick="{{makeReport}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Make a report</button>
+<button type="button" onClick="{{judgeAgain}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Judge again</button>
+</div>
+</sc-if>
+<p style="margin: 0; max-width: 72ch; color: #A9B2BF; font-size: 13px">{{d.actionNote}}</p>
+</section>
+
+</article>
+</sc-if>
+
+</div>
+</section>
+
+</div>
+</sc-if>
+
+</main>
+
+<sc-if value="{{mDelete}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 20; background: rgba(5, 7, 10, 0.72); display: flex; align-items: flex-start; justify-content: center; padding: 96px 16px 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="fe-del" style="width: 100%; max-width: 560px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px; background: #161B22; border: 1px solid #3A4352; border-radius: 10px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="fe-del" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Delete this feed?</h2>
+<p style="margin: 0; color: #C9D1DB">"Sample Vendor One threat research" is removed for good. This cannot be undone.</p>
+<ul style="margin: 0; padding-left: 18px; color: #C9D1DB; display: flex; flex-direction: column; gap: 6px"><li>The feed is no longer read.</li>
+<li>Its 61 articles are deleted with the model's verdict on each, the ones judged out of scope included.</li>
+<li>The reports made from them stay. They no longer say which feed and which verdict they came from.</li>
+<li>An article of this feed that another feed shows later is treated as new and judged again.</li></ul>
+<p style="margin: 0; padding: 10px 12px; background: #0E1116; border-radius: 4px; color: #F2F4F7; font-size: 13px">{{delHint}}</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{closeDelete}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Keep the feed</button>
+<sc-if value="{{canDisable}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{disableInstead}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Disable instead</button>
+</sc-if>
+<button type="button" onClick="{{deleteFeed}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #FF9A8F; border-radius: 8px; background: transparent; color: #FF9A8F; font: inherit; font-weight: 600; cursor: pointer">Delete feed</button></div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"reading":{"editor":"enum","default":"ok","options":["ok","failing"]},"show":{"editor":"enum","default":"the page","options":["the page","interval being changed","delete dialog","deleted"]},"$preview":{"width":1440,"height":2340}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const failing = (this.props.reading ?? 'ok') === 'failing';
+const on = st.on !== undefined ? st.on : true;
+const auto = st.auto !== undefined ? st.auto : true;
+const sw = (v, onText, offText) => ({ checked: v ? 'true' : 'false', track: v ? '#7FD6A8' : '#3A4352', knob: v ? '#0E1116' : '#A9B2BF', side: v ? 'flex-end' : 'flex-start', text: v ? onText : offText });
+
+// Thirteen weeks, oldest first: confirmed automatically, sent to review, no report.
+const W = [1,0,2, 2,1,1, 1,1,2, 3,0,1, 2,0,2, 1,1,1, 2,1,3, 3,1,1, 2,0,2, 1,1,2, 3,1,1, 2,1,2, 3,0,1];
+const LABELS = ['24 Aug', '31 Aug', '7 Sep', '14 Sep', '21 Sep', '28 Sep', '5 Oct', '12 Oct', '19 Oct', '26 Oct', '2 Nov', '9 Nov', '16 Nov'];
+const N = (st.period || '4') === '13' ? 13 : 4;
+let a = 0, r = 0, n = 0, top = 0;
+for (let i = 0; i < 13; i++) {
+top = Math.max(top, W[i * 3] + W[i * 3 + 1] + W[i * 3 + 2]);
+if (i >= 13 - N) { a += W[i * 3]; r += W[i * 3 + 1]; n += W[i * 3 + 2]; }
+}
+top += top % 2;
+const PLOT = 160;
+const articles = a + r + n, reports = a + r;
+const tokens = articles * 17820;
+const k = (x) => (x >= 1000 ? Math.round(x / 1000) + 'k' : String(x));
+const plural = (c, word) => c + ' ' + word + (c === 1 ? '' : 's');
+
+// The interval and the delete. "show" opens one of their states on the canvas.
+const show = this.props.show ?? 'the page';
+const every = st.every !== undefined ? st.every : 60;
+const editing = st.editing !== undefined ? st.editing : show === 'interval being changed';
+const draft = st.draft !== undefined ? st.draft : String(every);
+const gone = st.gone !== undefined ? st.gone : show === 'deleted';
+const modal = !gone && (st.modal !== undefined ? st.modal : show === 'delete dialog');
+const nextRead = failing ? '2026-11-19 14:05' : '2026-11-19 15:05';
+const span = (m) => (m % 1440 === 0 ? plural(m / 1440, 'day') : (m % 60 === 0 ? plural(m / 60, 'hour') : ''));
+const saveEvery = () => {
+const t = String(draft).trim();
+const num = Number(t);
+if (!/^[0-9]+$/.test(t) || num < 1 || num > 10080) { this.setState({ editing: true, draft: t, everyErr: 'Enter a whole number of minutes, from 1 to 10080.' }); return; }
+this.setState({ every: num, editing: false, draft: String(num), everyErr: '', saved: num !== every });
+};
+const cancelEvery = () => this.setState({ editing: false, draft: String(every), everyErr: '' });
+
+const weeks = LABELS.map((label, i) => {
+const c = [[W[i * 3], '#3987E5'], [W[i * 3 + 1], '#C77F1A'], [W[i * 3 + 2], '#6B7686']].filter((s) => s[0] > 0);
+const inPeriod = i >= 13 - N;
+return {
+label, labelFg: inPeriod ? '#C9D1DB' : '#A9B2BF', opacity: inPeriod ? '1' : '0.4',
+title: 'Week of ' + label + ': ' + W[i * 3] + ' confirmed automatically, ' + W[i * 3 + 1] + ' sent to review, ' + W[i * 3 + 2] + ' with no report',
+segs: c.map((s, j) => ({ h: Math.max(3, Math.round((s[0] / top) * PLOT) - 2) + 'px', bg: s[1], radius: j === c.length - 1 ? '4px 4px 0 0' : '0' }))
+};
+});
+
+const items = [
+{ id: 4131, date: '2026-11-19', found: '2026-11-19 13:05', title: 'Remote monitoring tools installed after a phishing call', slug: 'remote-monitoring-after-phishing', state: 'new' },
+{ id: 4127, date: '2026-11-18', found: '2026-11-18 16:05', title: 'Loader abuses a signed driver to switch off endpoint sensors', slug: 'signed-driver-loader', state: 'ingested', decision: 'auto', rstate: 'ready',
+v: ['in_scope', 'high', 'primary_research'], summary: 'First-hand analysis of a loader that installs a vulnerable signed driver and uses it to end security processes before the payload runs.', reasons: ['Describes the commands and the driver load on the host step by step.', 'The publisher\'s own investigation, not a summary of another report.'] },
+{ id: 4119, date: '2026-11-17', found: '2026-11-17 11:05', title: 'Quarterly product update: new console themes', slug: 'product-update-q4', state: 'out_of_scope', decision: 'reject',
+v: ['out_of_scope', 'high', 'marketing'], summary: 'A product announcement about changes to the vendor\'s management console.', reasons: ['No attacker behavior is described.'] },
+{ id: 4102, date: '2026-11-15', found: '2026-11-15 08:05', title: 'Ransomware affiliate moves from remote tools to scheduled tasks', slug: 'affiliate-scheduled-tasks', state: 'ingested', decision: 'auto', rstate: 'ready',
+v: ['in_scope', 'high', 'incident_report'], summary: 'An incident response case in which an affiliate keeps access with scheduled tasks and moves through the network with built-in administration tools.', reasons: ['Gives the task names, command lines and the order of events on the hosts.'] },
+{ id: 4096, date: '2026-11-14', found: '2026-11-14 09:05', title: 'Credential theft campaign against help desks', slug: 'help-desk-credential-theft', state: 'ingested', decision: 'review', rstate: 'awaiting review',
+v: ['in_scope', 'medium', 'incident_report'], summary: 'A campaign that calls help desks to have sign-in methods reset, then signs in and registers its own device.', reasons: ['Attacker behavior is described, mostly on the identity provider and little on the endpoint.', 'Parts of the article repeat an earlier advisory by another publisher.'] },
+{ id: 4088, date: '2026-11-13', found: '2026-11-13 15:05', title: 'Webinar: what we learned in 2026', slug: 'webinar-2026', state: 'out_of_scope', decision: 'reject',
+v: ['out_of_scope', 'high', 'marketing'], summary: 'An invitation to a webinar with a short list of its topics.', reasons: ['An event announcement with no technical content.'] },
+{ id: 4071, date: '2026-11-12', found: '2026-11-12 10:05', title: 'Browser extension stealer hides in an update channel', slug: 'extension-stealer', state: 'ingested', decision: 'auto', rstate: 'ready',
+v: ['in_scope', 'high', 'primary_research'], summary: 'Analysis of a browser extension that takes session cookies and receives its instructions through the extension update mechanism.', reasons: ['Details how the extension is installed, what it reads and where it sends it.'] },
+{ id: 4064, date: '2026-11-11', found: '2026-11-11 18:05', title: 'Patch notes for the November advisory', slug: 'november-advisory-notes', state: 'out_of_scope', decision: 'reject',
+v: ['out_of_scope', 'medium', 'advisory'], summary: 'A list of fixed vulnerabilities with their identifiers and affected versions.', reasons: ['Names vulnerabilities and says nothing of how any was used.'] },
+{ id: 4050, date: '2026-11-10', found: '2026-11-10 12:05', title: 'Intrusion set returns with new persistence on Linux hosts', slug: 'linux-persistence-returns', state: 'duplicate', rstate: 'ready' },
+{ id: 4043, date: '2026-11-08', found: '2026-11-08 07:05', title: 'Macro-less document lures deliver a remote access tool', slug: 'macro-less-lures', state: 'failed', err: 'network' },
+{ id: 4031, date: '2026-11-06', found: '2026-11-06 14:05', title: 'Living off cloud command lines: a case study', slug: 'cloud-command-lines', state: 'ingested', decision: 'auto', rstate: 'ready',
+v: ['in_scope', 'high', 'incident_report'], summary: 'A case in which stolen keys are used from a workstation with the cloud provider\'s own command-line tools.', reasons: ['Lists the commands run and what each one was used for.'] },
+{ id: 4012, date: '2026-11-04', found: '2026-11-04 09:05', title: 'Phishing kit proxies sign-in pages in real time', slug: 'real-time-phishing-kit', state: 'ingested', decision: 'review', rstate: 'ready', confirmedBy: 'Sample operator one',
+v: ['in_scope', 'medium', 'primary_research'], summary: 'Analysis of a phishing kit that relays the sign-in page and takes the session after the second factor.', reasons: ['Technical and first-hand, with little that happens on an endpoint.'] }
+];
+const ERR = { network: 'A network request failed.', timeout: 'The job ran past its time limit and was stopped.', conversion_empty: 'The document has no text that could be extracted. A page built by JavaScript or a scanned PDF gives this result.' };
+const patch = st.patch || {};
+const all = items.map((i) => ({ ...i, ...(patch[i.id] || {}) }));
+
+const group = (i) => (i.state === 'ingested' ? 'report' : (i.state === 'new' || i.state === 'triaging' ? 'waiting' : i.state));
+const chipOf = (i) => {
+if (i.state === 'ingested' && i.decision === 'auto') return ['report · automatic', '#16263F', '#8FC0FF'];
+if (i.state === 'ingested' && i.decision === 'review') return ['report · to review', '#2A2213', '#F6BD6B'];
+if (i.state === 'ingested') return ['report · by operator', '#1E2530', '#C9D1DB'];
+if (i.state === 'out_of_scope') return ['out of scope', '#1E2530', '#A9B2BF'];
+if (i.state === 'duplicate') return ['duplicate', '#1E2530', '#A9B2BF'];
+if (i.state === 'failed') return ['failed', '#2D1614', '#FF9A8F'];
+if (i.state === 'triaging') return ['being judged', '#16263F', '#8FC0FF'];
+return ['waiting', '#1E2530', '#C9D1DB'];
+};
+const rChip = (s) => (s === 'ready' ? ['#12301F', '#7FD6A8'] : (s === 'awaiting review' ? ['#2A2213', '#F6BD6B'] : ['#1E2530', '#C9D1DB']));
+const subOf = (i) => {
+if (i.state === 'ingested') return 'Report: ' + i.rstate;
+if (i.state === 'out_of_scope') return i.v[2].replace('_', ' ') + ' · ' + i.v[1] + ' confidence';
+if (i.state === 'duplicate') return 'Its article is a report already';
+if (i.state === 'failed') return 'Judging failed: ' + i.err;
+if (i.state === 'triaging') return 'A triage job has it';
+return 'Waits for a triage job';
+};
+
+const filter = st.filter || 'all';
+const shown = all.filter((i) => filter === 'all' || group(i) === filter);
+const sel = st.sel !== undefined ? st.sel : 4096;
+const cur = shown.find((i) => i.id === sel) || shown[0] || null;
+
+let d = {};
+if (cur) {
+const c = chipOf(cur);
+const rc = rChip(cur.rstate);
+const settled = cur.state === 'out_of_scope' || cur.state === 'failed';
+let what = '', reportNote = '', actionNote = '';
+if (cur.state === 'new') what = 'Found at the last read and not judged yet. Triage jobs are handed out newest first, within the daily limit.';
+else if (cur.state === 'triaging') what = 'A new triage job has it. The article is fetched again and judged against the scope as it is now.';
+else if (cur.state === 'out_of_scope') what = 'Judged out of scope. No report was made and nothing of the article is stored but this entry and the verdict.';
+else if (cur.state === 'failed') what = 'Its triage job failed, so the article was never judged.';
+else if (cur.state === 'duplicate') what = 'Its article is a report already, so no second report was made. The report came from a link an operator submitted, or from another address that leads to the same article.';
+else if (cur.decision === 'auto') what = 'Judged in scope with high confidence. The report was confirmed with no human step and went on through the pipeline.';
+else if (cur.decision === 'review') what = 'Judged in scope, without what automatic confirmation needs. The report was sent to the review queue.';
+else what = 'An operator made a report of it. It is fetched like a link that was submitted and then waits for review.';
+
+if (cur.state === 'duplicate') reportNote = 'The report that has this article. It was not created by this entry.';
+else if (cur.decision === 'auto') reportNote = 'Confirmed automatically; no operator read the text.';
+else if (cur.decision === 'operator') reportNote = 'Being fetched. It appears in the review queue when the ingest job finishes.';
+else if (cur.rstate === 'awaiting review') reportNote = 'Waits in the review queue for its text to be confirmed.';
+else reportNote = 'Confirmed by ' + cur.confirmedBy + ' in the review queue.';
+
+if (settled) actionNote = '"Make a report" fetches the article like a link you submit; the report then waits for review. "Judge again" queues a new triage job against the scope as it is now.';
+else if (cur.state === 'new' || cur.state === 'triaging') actionNote = 'Nothing to do until it is judged.';
+else actionNote = 'Nothing to do here. Deleting the report keeps this entry and clears the link.';
+
+d = {
+id: cur.id, title: cur.title, link: 'research.vendor-one.example/2026/11/' + cur.slug, date: cur.date, found: cur.found,
+chip: c[0], chipBg: c[1], chipFg: c[2], what,
+hasReport: !!cur.rstate, report: cur.title, rstate: cur.rstate || '', rBg: rc[0], rFg: rc[1], reportNote,
+toReview: cur.state === 'ingested' && cur.rstate === 'awaiting review',
+error: cur.state === 'failed' ? ERR[cur.err] : '', errCode: cur.err || '',
+hasVerdict: !!cur.v && cur.state !== 'triaging',
+verdict: cur.v ? [{ k: 'Scope', v: cur.v[0] }, { k: 'Confidence', v: cur.v[1] }, { k: 'Kind of article', v: cur.v[2] }] : [],
+summary: cur.summary || '', reasons: cur.reasons || [],
+judged: 'Judged ' + cur.found.slice(0, 10) + ' against scope version 3, with prompt triage-1.',
+canMove: settled, actionNote
+};
+}
+
+const move = (p) => { if (cur) this.setState({ filter: 'all', sel: cur.id, patch: { ...patch, [cur.id]: p } }); };
+const names = { all: 'All', report: 'Report made', out_of_scope: 'Out of scope', duplicate: 'Duplicate', failed: 'Failed', waiting: 'Waiting' };
+
+const readFacts = failing
+? [{ k: 'Last read', v: '2026-11-19 13:05', note: 'failed' }, { k: 'Last success', v: '2026-11-19 10:05', note: '' }, { k: 'Failures in a row', v: '3', note: '' }, { k: 'Next read', v: on ? '2026-11-19 14:05' : 'none', note: on ? '' : 'the feed is disabled' }]
+: [{ k: 'Last read', v: '2026-11-19 14:05', note: 'succeeded' }, { k: 'Failures in a row', v: '0', note: '' }, { k: 'Next read', v: on ? '2026-11-19 15:05' : 'none', note: on ? 'picked up within five minutes of that' : 'the feed is disabled' }];
+
+return {
+accent,
+live: !gone, gone, mDelete: modal, canDisable: on,
+delHint: on ? 'To stop reading it and keep all of this, disable the feed instead.' : 'The feed is disabled, so it is not read now. All of this is kept for as long as the feed is.',
+openDelete: () => this.setState({ modal: true }),
+closeDelete: () => this.setState({ modal: false }),
+disableInstead: () => this.setState({ modal: false, on: false }),
+deleteFeed: () => this.setState({ modal: false, gone: true }),
+every: {
+reading: !editing, editing, draft, text: plural(every, 'minute'), also: span(every),
+err: st.everyErr || '', bad: st.everyErr ? 'true' : 'false', edge: st.everyErr ? '#FF9A8F' : '#3A4352',
+note: !editing && st.saved ? (on ? 'Saved. The read planned for ' + nextRead + ' stays; after it the feed is read every ' + plural(every, 'minute') + '.' : 'Saved. It counts from the first read after the feed is enabled.') : ''
+},
+openEvery: () => this.setState({ editing: true, draft: String(every), everyErr: '', saved: false }),
+setDraft: (e) => this.setState({ draft: e.target.value, everyErr: '' }),
+keyEvery: (e) => { if (e.key === 'Enter') saveEvery(); else if (e.key === 'Escape') cancelEvery(); },
+saveEvery, cancelEvery,
+state: on ? { chip: 'enabled', bg: '#12301F', fg: '#7FD6A8' } : { chip: 'disabled', bg: '#1E2530', fg: '#A9B2BF' },
+on: sw(on, 'Enabled', 'Disabled'), offNote: !on,
+toggleOn: () => this.setState({ on: !on }),
+auto: sw(auto, 'On', 'Off'),
+toggleAuto: () => this.setState({ auto: !auto }),
+autoNote: auto ? 'An article judged in scope with high confidence becomes a ready report with no human step. Everything else in scope waits in review.' : 'Every report this feed creates waits in the review queue.',
+read: {
+chip: !on ? 'not read' : (failing ? 'failing' : 'ok'),
+bg: !on ? '#1E2530' : (failing ? '#2D1614' : '#12301F'), fg: !on ? '#A9B2BF' : (failing ? '#FF9A8F' : '#7FD6A8'),
+error: failing ? 'A network request failed.' : '', code: failing ? 'network' : '',
+facts: readFacts.map((f, i) => ({ ...f, line: i === readFacts.length - 1 ? 'transparent' : '#1E2530' }))
+},
+periods: [['4', 'Last 4 weeks'], ['13', 'Last 13 weeks']].map(([key, text]) => {
+const sel2 = (key === '13') === (N === 13);
+return { label: text, pressed: sel2 ? 'true' : 'false', bg: sel2 ? '#2B323D' : 'transparent', fg: sel2 ? '#FFFFFF' : '#A9B2BF', pick: () => this.setState({ period: key }) };
+}),
+tiles: [
+{ k: 'Articles', v: String(articles), note: (articles / N).toFixed(1) + ' a week' },
+{ k: 'Reports made', v: String(reports), note: a + ' confirmed automatically · ' + r + ' sent to review' },
+{ k: 'Report rate', v: Math.round((reports / articles) * 100) + '%', note: reports + ' of ' + plural(articles, 'article') + ' became a report' },
+{ k: 'Triage tokens', v: k(tokens), note: k(Math.round(tokens / reports)) + ' for each report made' }
+],
+axis: { top: String(top), mid: String(top / 2) },
+weeks,
+chartNote: N === 13 ? 'All thirteen weeks are counted above.' : 'The four weeks counted above are at full strength.',
+filters: Object.keys(names).map((key) => {
+const sel2 = key === filter;
+return {
+label: names[key], n: key === 'all' ? all.length : all.filter((i) => group(i) === key).length,
+pressed: sel2 ? 'true' : 'false',
+border: sel2 ? accent : '#3A4352', bg: sel2 ? '#1E2530' : 'transparent', fg: sel2 ? '#FFFFFF' : '#C9D1DB',
+pick: () => this.setState({ filter: key })
+};
+}),
+rows: shown.map((i) => {
+const sel2 = cur && i.id === cur.id;
+const c = chipOf(i);
+return {
+title: i.title, sub: subOf(i), date: i.date, chip: c[0], chipBg: c[1], chipFg: c[2],
+pressed: sel2 ? 'true' : 'false', edge: sel2 ? accent : 'transparent', bg: sel2 ? '#1B212B' : 'transparent',
+pick: () => this.setState({ sel: i.id })
+};
+}),
+noRows: shown.length ? '' : 'None of the newest 12 articles is in this group.',
+has: !!cur,
+d,
+makeReport: () => move({ state: 'ingested', decision: 'operator', rstate: 'ingesting' }),
+judgeAgain: () => move({ state: 'triaging' })
+};
+}
+}
+</script>
+</body>
+</html>

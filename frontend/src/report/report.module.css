@@ -1,0 +1,1365 @@
+/* A report's pages, as the ReportDetail artboard draws them: the shell
+   the three tabs share, the evidence tab, and what its panels hold. */
+
+/* The page: 880px of content for the evidence, 1080px for the two other
+   tabs, the gutters outside it. */
+.page {
+  width: 100%;
+  max-width: calc(var(--report) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: var(--space-8) var(--page-gutter) 64px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+}
+
+.wide {
+  max-width: calc(var(--report-wide) + 2 * var(--page-gutter));
+}
+
+/* The Full text tab: room under the text for the citation card. */
+.tall {
+  padding-bottom: 96px;
+}
+
+.back {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  font-size: var(--size-m);
+  text-decoration: none;
+}
+
+.grow {
+  flex-grow: 1;
+}
+
+/* The header. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-display-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-tight);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.headRow {
+  margin-top: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+.headRow .state {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.quality {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-secondary);
+}
+
+/* What "Copy enriched Markdown" or "Download original" came to. */
+.said {
+  display: flex;
+  justify-content: flex-end;
+  text-align: right;
+  font-size: var(--size-m);
+}
+
+.saidText {
+  color: var(--text-muted);
+}
+
+/* The notice of the report's newest job. */
+.job {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-radius: var(--radius);
+}
+
+.jobText {
+  overflow-wrap: anywhere;
+}
+
+.jobError {
+  white-space: pre-wrap;
+}
+
+.jobLink {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+}
+
+/* A mapping run under way. */
+.mapping {
+  padding: var(--space-4) var(--space-8);
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-8);
+  border: 1px solid var(--line);
+  background: var(--blue-bg);
+  color: var(--text-secondary);
+}
+
+.mapping .jobText {
+  flex: 1 1 420px;
+}
+
+.mapping .jobLink,
+.mapping .jobLink:hover {
+  color: var(--blue);
+}
+
+/* Any other job under way. */
+.work {
+  padding: var(--space-5) var(--space-8);
+  gap: var(--space-4) var(--space-8);
+  border: 1px solid var(--blue-line);
+  background: var(--blue-bg);
+}
+
+.work .jobText {
+  flex: 1 1 320px;
+  color: var(--blue);
+}
+
+.work .jobLink {
+  font-weight: var(--weight-medium);
+}
+
+/* A job that failed, and one that was cancelled. */
+.failed,
+.ended {
+  padding: var(--space-5) var(--space-8);
+  gap: var(--space-4) var(--space-8);
+  border: 1px solid var(--red-line);
+  background: var(--red-bg);
+}
+
+.failed .jobText {
+  flex: 1 1 320px;
+  color: var(--red);
+}
+
+.ended {
+  border-color: var(--line);
+  background: var(--panel);
+}
+
+.ended .jobText {
+  flex: 1 1 320px;
+  color: var(--text-secondary);
+}
+
+/* Mappings to check. */
+.check {
+  padding: var(--space-4) var(--space-8);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-8);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.checkText {
+  flex: 1 1 420px;
+}
+
+.checkShow,
+.checkShow:hover {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  display: flex;
+  align-items: center;
+  color: var(--text-strong);
+  text-decoration: underline;
+}
+
+/* The tabs. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.tab,
+.tab:hover {
+  padding: var(--space-6) var(--space-7);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.tabCount {
+  font-family: var(--font-mono);
+}
+
+.currentTab,
+.currentTab:hover {
+  color: var(--text-strong);
+  font-weight: var(--weight-semibold);
+  border-bottom: 2px solid var(--accent);
+}
+
+.currentTab .tabCount {
+  font-weight: var(--weight-regular);
+  color: var(--text-muted);
+}
+
+/* The evidence tab. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.filter {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--size-m);
+  cursor: pointer;
+}
+
+.filterOn {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.caveat {
+  margin: 0;
+  padding: var(--space-5) var(--space-7);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: var(--size-m);
+  overflow-wrap: anywhere;
+}
+
+.missing {
+  margin: 0;
+  padding: var(--space-5) var(--space-7);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-size: var(--size-m);
+}
+
+.behaviors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-8) 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text-value);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardOpen {
+  border-color: var(--accent);
+}
+
+.statement {
+  font-size: var(--size-brand);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.cardLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.techniqueChip {
+  padding: 3px var(--space-4);
+  border-radius: var(--radius-chip);
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.verified {
+  color: var(--green);
+}
+
+.toCheck {
+  color: var(--amber);
+}
+
+.evidenceLink {
+  color: var(--accent);
+}
+
+.count {
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-s);
+  color: var(--text-muted);
+}
+
+/* A report with no evidence to show, and a tab that is not built. */
+.none {
+  padding: var(--space-12) var(--space-10);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.noneHead {
+  font-size: var(--size-l);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.noneText {
+  color: var(--text-secondary);
+}
+
+.noneLink {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+}
+
+/* A part's read, in its place (InPlace.tsx). */
+.refused {
+  margin: 0;
+  color: var(--red);
+  font-size: var(--size-m);
+  overflow-wrap: anywhere;
+}
+
+.failing {
+  padding: var(--space-4) var(--space-7);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+  background: var(--amber-bg);
+}
+
+.failingText {
+  flex: 1 1 260px;
+  color: var(--amber);
+  font-size: var(--size-m);
+}
+
+.failingAction {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--amber);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.failingAction:disabled {
+  cursor: default;
+}
+
+/* The behavior's panel. */
+.panelStatement {
+  margin: 0;
+  font-size: var(--size-xl);
+  line-height: 1.45;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.uncertainty {
+  margin: 0;
+  font-size: var(--size-m);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sectionHead {
+  margin: 0;
+  font-size: var(--size-m);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+.detail {
+  display: block;
+  padding: var(--space-5) var(--space-6);
+  background: var(--page);
+  border-radius: var(--radius-s);
+  font-family: var(--font-mono);
+  font-size: var(--size-s);
+  color: var(--text-secondary);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.mappingRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.mappingButton {
+  min-height: var(--control);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: left;
+}
+
+.mappingName {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-dotted);
+}
+
+.rationale {
+  margin: 0;
+  font-size: var(--size-m);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.procedures {
+  margin: 0;
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.why {
+  padding: var(--space-5) var(--space-7);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+  background: var(--amber-bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.whyText {
+  flex: 1 1 260px;
+  font-size: var(--size-m);
+  color: var(--amber);
+}
+
+.source {
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+.sourceLines {
+  min-width: 440px;
+  padding: var(--space-5) 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-s);
+  line-height: var(--leading-prose);
+}
+
+.line {
+  display: flex;
+  gap: var(--space-7);
+  padding: 0 var(--space-7) 0 0;
+  border-left: 3px solid transparent;
+  color: var(--text-muted);
+}
+
+.cited {
+  background: var(--cited);
+  border-left-color: var(--accent);
+  color: var(--text-value);
+}
+
+.lineNumber {
+  flex: 0 0 40px;
+  text-align: right;
+  color: var(--text-faint);
+  user-select: none;
+}
+
+.lineText {
+  white-space: pre-wrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fullText {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  font-size: var(--size-m);
+}
+
+.figure {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.figureBox,
+.figureBox:hover {
+  flex: 0 0 150px;
+  height: 104px;
+  border: 1px dashed var(--line-dashed);
+  border-radius: var(--radius-s);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+/* The picture fills the box (FigureImage.tsx). */
+.figureFill {
+  width: 100%;
+  height: 100%;
+}
+
+.figureCaption {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.figureLabel {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.figureText {
+  color: var(--text-value);
+  overflow-wrap: anywhere;
+}
+
+/* The details panel. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.roomy {
+  gap: var(--space-5);
+}
+
+.score {
+  font-family: var(--font-mono);
+  font-size: var(--size-display);
+  font-weight: var(--weight-medium);
+  color: var(--accent);
+  line-height: 1.1;
+}
+
+.small {
+  font-size: var(--size-m);
+  color: var(--text-muted);
+}
+
+p.small {
+  margin: 0;
+}
+
+.warn {
+  color: var(--amber);
+}
+
+.plain {
+  color: var(--text);
+}
+
+.smallLink {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  font-size: var(--size-m);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+}
+
+.entity {
+  padding: var(--space-2) 9px;
+  border-radius: var(--radius-chip);
+  background: var(--chip);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.technique {
+  padding: var(--space-2) 9px;
+  border-radius: var(--radius-chip);
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.more {
+  padding: var(--space-2) 9px;
+  border-radius: var(--radius-chip);
+  background: var(--chip);
+  color: var(--text-secondary);
+}
+
+.campaigns {
+  display: flex;
+  flex-direction: column;
+}
+
+.campaign {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.cluster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line-soft);
+}
+
+.tags {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line-soft);
+}
+
+.tag {
+  min-height: var(--control-bordered);
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-s);
+}
+
+.tagText {
+  padding: 0 var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--size-s);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.recordHead {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font);
+  font-size: var(--size-m);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+/* The technique panel. */
+.dialogChip {
+  padding: 3px var(--space-4);
+  border-radius: var(--radius-chip);
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+}
+
+.facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-3) var(--space-8);
+  font-size: var(--size-m);
+}
+
+.facts dt {
+  color: var(--text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.facts dd.warn {
+  color: var(--amber);
+}
+
+.description {
+  margin: 0;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mapped {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mappedHead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--size-m);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+.mappedReport,
+.mappedReport:hover {
+  min-height: var(--control);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-6);
+  border-top: 1px solid var(--line);
+  color: var(--text-value);
+  text-decoration: none;
+}
+
+.mappedTitle {
+  flex: 1 1 280px;
+  overflow-wrap: anywhere;
+}
+
+.mappedMeta {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+/* The procedures of a behavior. */
+.procedureList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.procedure {
+  min-height: 60px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-8);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--line);
+}
+
+.procedureWords {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.procedureName {
+  color: var(--text-value);
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.procedureMeta {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.noProcedures {
+  margin: 0;
+  padding: var(--space-8);
+  border: 1px dashed var(--line-control);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+}
+
+/* What changes a report. */
+
+/* A primary button the artboard draws 16px from its edges: "Link to
+   campaign", "Mark verified", "Mark as checked", "Add tag". */
+.link,
+.narrow {
+  padding: 0 var(--space-8);
+}
+
+/* "Done" of the campaigns dialog. */
+.done {
+  padding: 0 22px;
+}
+
+/* A button at the start of its line in a panel's column. */
+.start {
+  align-self: flex-start;
+}
+
+/* "Re-run technique mapping" in the notice of mappings to check. */
+.checkRerun {
+  min-height: var(--control);
+  padding: 0 var(--space-8);
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--amber);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+/* A button drawn as accent text: "Override score", "Show completed and
+   cancelled campaigns". */
+.textButton {
+  min-height: var(--control);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.pastToggle {
+  composes: textButton;
+  padding: 0 var(--space-2);
+  font-size: var(--size-m);
+}
+
+/* A field of a form in the panel. */
+.input {
+  min-height: var(--control);
+  width: 100%;
+  padding: 0 var(--space-6);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font: inherit;
+}
+
+.invalid,
+.tagInput.invalid {
+  border-color: var(--red);
+}
+
+.formError {
+  flex-basis: 100%;
+  color: var(--red);
+  font-size: var(--size-m);
+  overflow-wrap: anywhere;
+}
+
+.formButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* "Override score". */
+.override {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.scoreLabel {
+  flex: 0 1 140px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+}
+
+/* The cluster picker. */
+.clusterPick,
+.tagForm {
+  padding: var(--space-6) var(--space-7);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--page);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.option {
+  min-height: var(--control);
+  padding: var(--space-3) var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-6);
+  text-align: left;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.optionOn {
+  border-color: var(--accent);
+}
+
+.optionName {
+  flex: 1 1 200px;
+  min-width: 0;
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.optionMeta {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+/* A tag with its "Remove", inside one border. */
+.tagRemovable {
+  padding: 0 var(--space-2) 0 var(--space-5);
+}
+
+.tagRemove {
+  min-height: var(--control);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-left: 1px solid var(--line-control);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-family: var(--font);
+  font-size: var(--size-m);
+  cursor: pointer;
+}
+
+/* "Add tag". */
+.tagForm {
+  gap: var(--space-5);
+}
+
+.tagFields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.tagLabel {
+  flex: 1 1 160px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--size-m);
+  color: var(--text-secondary);
+}
+
+.tagInput {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+}
+
+.tagKey {
+  text-transform: lowercase;
+}
+
+/* The dialogs. */
+.dialogText {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.bullets {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.short {
+  max-width: 220px;
+}
+
+/* A job of the report is under way: nothing more can be queued. */
+.blocked {
+  padding: var(--space-5) var(--space-7);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.blockedRow {
+  composes: blocked;
+  padding: var(--space-4) var(--space-7);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+.blockedText {
+  flex: 1 1 300px;
+}
+
+.blockedLink,
+.blockedLink:hover {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  color: var(--text-strong);
+}
+
+/* The foot of a dialog under a rule: the campaigns and the mapping dialog. */
+.ruledFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.footLink {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  font-size: var(--size-m);
+}
+
+/* The mapping dialog. */
+.runFacts {
+  margin: 0;
+  padding: var(--space-6) var(--space-7);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--page);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.runFact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-8);
+}
+
+.runFact dt {
+  flex: 0 0 130px;
+  color: var(--text-muted);
+}
+
+.runFact dd {
+  margin: 0;
+  flex: 1 1 240px;
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text);
+}
+
+.runFact:first-child dd {
+  color: var(--text-strong);
+}
+
+.overline {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-chip);
+  color: var(--text-muted);
+}
+
+.runDoes {
+  margin: var(--space-4) 0 0;
+  padding: 0 0 0 var(--space-9);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The campaigns dialog. */
+.linkNote {
+  padding: var(--space-5) var(--space-7);
+  border: 1px solid var(--green-line);
+  border-radius: var(--radius);
+  background: var(--green-bg);
+  color: var(--green);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  overflow-wrap: anywhere;
+}
+
+.linkNoteLink,
+.linkNoteLink:hover {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  color: var(--text-strong);
+}
+
+.campaignList {
+  margin-top: calc(-1 * var(--space-4));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.linkedRow {
+  padding: var(--space-5) var(--space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--page);
+}
+
+.confirming {
+  border-color: var(--amber);
+}
+
+.campaignRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.availableRow {
+  composes: campaignRow;
+  padding: var(--space-5) var(--space-7);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--page);
+}
+
+.campaignWords {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.campaignName {
+  font-weight: var(--weight-semibold);
+}
+
+span.campaignName {
+  color: var(--text-value);
+}
+
+.campaignMeta {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.campaignMeta .statusChip {
+  padding: var(--space-1) var(--space-4);
+  font-weight: var(--weight-regular);
+}
+
+.fixed {
+  flex: none;
+}
+
+.linkButton {
+  flex: none;
+  min-height: var(--control);
+  padding: 0 var(--space-9);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.confirm {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.confirmText {
+  flex: 1 1 280px;
+  color: var(--amber);
+}
+
+/* The procedures dialog: a new procedure. */
+.newProcedure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-7);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.newProcedureHead {
+  margin: 0;
+  font-size: var(--size-m);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.techniqueSelect {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font: inherit;
+}
+
+/* What a write came to, in the foot of a behavior's panel. */
+.footSaid {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* A dialog whose content is one form: the dialog's own spacing between
+   its parts, and its foot. */
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.dialogFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+/* The artboard's fields stand inside their labels and take the label's
+   size. */
+.dialogForm input,
+.newProcedure input {
+  font-size: var(--size-m);
+}

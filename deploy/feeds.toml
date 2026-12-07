@@ -1,0 +1,451 @@
+# The seed list of feeds for feed intake (design 6.12).
+#
+#   uv run llm-tradecraft-admin feeds import deploy/feeds.toml
+#
+# Each feed here was read with `llm-tradecraft-admin feeds test` and gave
+# at least one entry. A source is left out when it has no feed that can
+# be read, or one larger than FEED_MAX_BYTES.
+#
+# An import creates the feeds that are new and updates the others, matched
+# by name. `enabled` is used only when a feed is new: a feed that was
+# disabled stays disabled. Left out here, so the defaults apply:
+# poll_minutes = 240, backfill_limit = 5, enabled = true.
+#
+# kind = "aggregator" is news about others' research. Its articles never
+# reach `ready` by themselves: one that is in scope waits in review.
+# kind = "primary" with auto_confirm = true lets an in-scope article of
+# high confidence through with no human step, while FEED_AUTO_CONFIRM is on.
+
+[[feed]]
+name = "The Hacker News"
+url = "https://feeds.feedburner.com/TheHackersNews"
+kind = "aggregator"
+auto_confirm = false
+notes = "News; the watchlist's starting point and its pointer to vendors' research"
+
+[[feed]]
+name = "Microsoft Security Blog"
+url = "https://www.microsoft.com/en-us/security/blog/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Microsoft Threat Intelligence and Defender Experts: campaign write-ups"
+
+[[feed]]
+name = "Sekoia"
+url = "https://blog.sekoia.io/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Sekoia TDR: malware and campaign analysis"
+
+[[feed]]
+name = "Securelist"
+url = "https://securelist.com/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Kaspersky GReAT: APT tooling analysis with endpoint detail"
+
+[[feed]]
+name = "kqlquery.com"
+url = "https://kqlquery.com/index.xml"
+kind = "primary"
+auto_confirm = true
+notes = "A researcher's blog: large-sample technique analyses"
+
+[[feed]]
+name = "Sophos"
+url = "https://news.sophos.com/en-us/category/threat-research/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Sophos X-Ops, Counter Threat Unit and MDR: threat research"
+
+[[feed]]
+name = "Seqrite Labs"
+url = "https://www.seqrite.com/blog/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Regional APT campaign analysis with host execution chains"
+
+[[feed]]
+name = "Group-IB"
+url = "https://www.group-ib.com/blog/rss/"
+kind = "primary"
+auto_confirm = true
+notes = "Threat actor and fraud research"
+
+[[feed]]
+name = "Horizon3.ai"
+url = "https://horizon3.ai/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Attack research and exploitation write-ups"
+
+[[feed]]
+name = "JFrog Security Research"
+url = "https://research.jfrog.com/rss.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Software supply chain and package malware research"
+
+[[feed]]
+name = "Nextron Systems"
+url = "https://www.nextron-systems.com/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Detection research; malware and webshell analysis"
+
+[[feed]]
+name = "Sysdig Threat Research"
+url = "https://sysdig.com/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Cloud and container threat research; the whole Sysdig blog"
+
+[[feed]]
+name = "Jamf Threat Labs"
+url = "https://www.jamf.com/blog/rss/"
+kind = "primary"
+auto_confirm = true
+notes = "macOS and iOS threat research; the whole Jamf blog"
+
+[[feed]]
+name = "Symantec Threat Hunter Team"
+url = "https://www.security.com/rss/v1/blogs/rss.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Broadcom: threat intelligence on intrusions and tooling"
+
+[[feed]]
+name = "Socket"
+url = "https://socket.dev/api/blog/feed.atom"
+kind = "primary"
+auto_confirm = true
+notes = "Malicious packages and supply chain attacks"
+
+[[feed]]
+name = "Check Point Research"
+url = "https://research.checkpoint.com/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Malware, APT and vulnerability research"
+
+[[feed]]
+name = "SensePost"
+url = "https://sensepost.com/rss.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Orange Cyberdefense: offensive research"
+
+[[feed]]
+name = "The DFIR Report"
+url = "https://thedfirreport.com/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Full intrusion reports with commands and timelines"
+
+[[feed]]
+name = "Google Threat Intelligence"
+url = "https://feeds.feedburner.com/threatintelligence/pvexyqv7v0v"
+kind = "primary"
+auto_confirm = true
+notes = "Mandiant and GTIG: intrusion and actor reports"
+
+[[feed]]
+name = "Huntress"
+url = "https://www.huntress.com/blog/rss.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Intrusion analysis from a managed EDR; the whole Huntress blog"
+
+[[feed]]
+name = "Arctic Wolf"
+url = "https://arcticwolf.com/resources/blog/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Arctic Wolf Labs: campaign and ransomware tradecraft"
+
+[[feed]]
+name = "K7 Labs"
+url = "https://labs.k7computing.com/index.php/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Malware analysis"
+
+[[feed]]
+name = "ZeroBEC"
+url = "https://zerobec.com/feed.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Phishing and BEC campaign analysis"
+
+[[feed]]
+name = "Datadog Security Labs"
+url = "https://securitylabs.datadoghq.com/rss/feed.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Cloud and supply chain threat research"
+
+[[feed]]
+name = "Cisco Talos"
+url = "https://blog.talosintelligence.com/rss/"
+kind = "primary"
+auto_confirm = true
+notes = "Malware, actor and vulnerability research"
+
+[[feed]]
+name = "Bitdefender Labs"
+url = "https://www.bitdefender.com/nuxt/api/en-us/rss/labs/"
+kind = "primary"
+auto_confirm = true
+notes = "Malware and campaign research"
+
+[[feed]]
+name = "Bitdefender Business Insights"
+url = "https://www.bitdefender.com/nuxt/api/en-us/rss/businessinsights/"
+kind = "primary"
+auto_confirm = true
+notes = "Bitdefender's business blog; carries some of its incident research"
+
+[[feed]]
+name = "Recorded Future"
+url = "https://www.recordedfuture.com/feed"
+kind = "primary"
+auto_confirm = true
+notes = "Insikt Group research among the company's other posts"
+
+[[feed]]
+name = "CERT-UA"
+url = "https://cert.gov.ua/api/articles/rss"
+kind = "primary"
+auto_confirm = true
+notes = "Ukraine's CERT: advisories on intrusions with tooling detail"
+
+[[feed]]
+name = "Confiant"
+url = "https://blog.confiant.com/feed"
+kind = "primary"
+auto_confirm = true
+notes = "Malvertising and web supply chain research"
+
+[[feed]]
+name = "Proofpoint Threat Insight"
+url = "https://www.proofpoint.com/us/threat-insight-blog.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Email-borne campaigns and actor tracking"
+
+[[feed]]
+name = "Zscaler ThreatLabz"
+url = "https://www.zscaler.com/blogs/feeds/security-research"
+kind = "primary"
+auto_confirm = true
+notes = "Malware and campaign analysis"
+
+[[feed]]
+name = "SOCRadar"
+url = "https://socradar.io/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Threat reports among the company's other posts"
+
+[[feed]]
+name = "ReliaQuest"
+url = "https://reliaquest.com/rss.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Intrusion and ransomware tradecraft from incident response"
+
+[[feed]]
+name = "VMRay"
+url = "https://www.vmray.com/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Sandbox-based malware analysis"
+
+[[feed]]
+name = "BlackFog"
+url = "https://www.blackfog.com/feed/"
+kind = "aggregator"
+auto_confirm = false
+notes = "Ransomware reporting; mostly summaries"
+
+[[feed]]
+name = "OpenSourceMalware"
+url = "https://opensourcemalware.com/rss.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Malicious open source packages"
+
+[[feed]]
+name = "Sonatype"
+url = "https://www.sonatype.com/blog/rss.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Malicious packages and supply chain attacks; the whole Sonatype blog"
+
+[[feed]]
+name = "BleepingComputer"
+url = "https://www.bleepingcomputer.com/feed/"
+kind = "aggregator"
+auto_confirm = false
+notes = "News; early coverage of incidents and of vendors' research"
+
+[[feed]]
+name = "Akamai Security Research"
+url = "https://feeds.feedburner.com/akamai/blog"
+kind = "primary"
+auto_confirm = true
+notes = "The whole Akamai blog; its security research is part of it"
+
+[[feed]]
+name = "Gen Digital Threat Labs"
+url = "https://www.gendigital.com/blog/rss/v1/blogs/rss.xml/15040"
+kind = "primary"
+auto_confirm = true
+notes = "Avast, Norton and Avira researchers: malware and scam research"
+
+[[feed]]
+name = "Acronis TRU"
+url = "https://www.acronis.com/en-us/tru/feed.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Threat Research Unit: malware and campaign analysis"
+
+[[feed]]
+name = "Malwarebytes"
+url = "https://www.malwarebytes.com/blog/feed/index.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Threat intelligence among consumer security news"
+
+[[feed]]
+name = "S-RM"
+url = "https://www.s-rminform.com/latest-thinking/rss.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Incident response findings"
+
+[[feed]]
+name = "r136a1.dev"
+url = "https://r136a1.dev/feed.xml"
+kind = "primary"
+auto_confirm = true
+notes = "A researcher's blog: malware analysis"
+
+[[feed]]
+name = "GreyNoise"
+url = "https://www.greynoise.io/blog/rss.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Exploitation and scanning activity seen on the internet"
+
+[[feed]]
+name = "Volexity"
+url = "https://www.volexity.com/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Intrusion and APT analysis from incident response"
+
+[[feed]]
+name = "ESET WeLiveSecurity"
+url = "https://www.welivesecurity.com/en/rss/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "ESET Research among the site's other posts"
+
+[[feed]]
+name = "adamnet.works"
+url = "https://adamnet.works/rss.xml"
+kind = "primary"
+auto_confirm = true
+notes = "A researcher's blog"
+
+[[feed]]
+name = "Andrea Fortuna"
+url = "https://andreafortuna.org/feed.xml"
+kind = "primary"
+auto_confirm = true
+notes = "A researcher's blog: forensics and malware analysis"
+
+[[feed]]
+name = "Zero Salarium"
+url = "https://www.zerosalarium.com/feeds/posts/default"
+kind = "primary"
+auto_confirm = true
+notes = "A researcher's blog: EDR evasion techniques"
+
+[[feed]]
+name = "TechJack Solutions briefing"
+url = "https://techjacksolutions.com/feed/"
+kind = "aggregator"
+auto_confirm = false
+notes = "A weekly briefing of others' research"
+
+[[feed]]
+name = "hendryadrian.com"
+url = "https://www.hendryadrian.com/feed/"
+kind = "aggregator"
+auto_confirm = false
+notes = "A recap of others' threat research"
+
+[[feed]]
+name = "SafeDep"
+url = "https://safedep.io/rss.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Malicious packages and supply chain attacks"
+
+[[feed]]
+name = "ANY.RUN"
+url = "https://any.run/cybersecurity-blog/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Sandbox-based malware analysis"
+
+[[feed]]
+name = "Morphisec"
+url = "https://www.morphisec.com/blog/?feed=rss2"
+kind = "primary"
+auto_confirm = true
+notes = "Malware and intrusion chain analysis"
+
+[[feed]]
+name = "Point Wild"
+url = "https://www.pointwild.com/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Malware behavior analysis"
+
+[[feed]]
+name = "Darktrace"
+url = "https://www.darktrace.com/blog/rss.xml"
+kind = "primary"
+auto_confirm = true
+notes = "Intrusion analyses from its SOC; the whole Darktrace blog"
+
+[[feed]]
+name = "Forescout Vedere Labs"
+url = "https://www.forescout.com/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Vedere Labs research among the company's other posts"
+
+[[feed]]
+name = "GBHackers"
+url = "https://gbhackers.com/feed/"
+kind = "aggregator"
+auto_confirm = false
+notes = "News; secondary coverage of others' research"
+
+[[feed]]
+name = "Cyber Security News"
+url = "https://cybersecuritynews.com/feed/"
+kind = "aggregator"
+auto_confirm = false
+notes = "News; secondary coverage of others' research"
+
+[[feed]]
+name = "Unit 42"
+url = "https://unit42.paloaltonetworks.com/feed/"
+kind = "primary"
+auto_confirm = true
+notes = "Palo Alto Networks: process-chain APT and malware analysis"

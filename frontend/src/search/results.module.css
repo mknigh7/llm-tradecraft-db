@@ -1,0 +1,410 @@
+/* The page after a search, as the SearchResults artboard draws it. */
+.page {
+  width: 100%;
+  max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: 36px var(--page-gutter) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+/* "Add report", in the header: a link, whose 44px are inside its border. */
+.add {
+  min-height: var(--control-bordered);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.add:hover {
+  color: var(--text);
+}
+
+/* The search box, the filter chips and the open picker. */
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.searchLabel {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.searchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+/* The field holds the search that was made: its edge is the accent. */
+.searchInput {
+  flex: 1 1 320px;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: var(--size-xl);
+}
+
+.searchButton {
+  min-height: 56px;
+  padding: 0 var(--space-10);
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+/* "Clear" is a link: its 56px are inside its border, and the row's other
+   controls stretch to it, as in the canvas. */
+.clear {
+  min-height: 58px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.clear:hover {
+  color: var(--text);
+}
+
+/* "Waiting on you": four numbers in a line. */
+.waiting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-10);
+  padding: var(--space-2) var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--size-m);
+}
+
+.waitingLabel {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.waitingItem {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.waitingItem:hover {
+  color: var(--text);
+}
+
+.waitingNumber {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.failed {
+  color: var(--red-strong);
+}
+
+/* The matching reports. */
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* "Matched by words only." */
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  padding: var(--space-6) var(--space-8);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+}
+
+.wordsText {
+  flex: 1 1 360px;
+  color: var(--amber);
+}
+
+.wordsHead {
+  color: var(--text-strong);
+}
+
+.wordsAction {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--amber);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.wordsAction[aria-disabled="true"] {
+  cursor: default;
+}
+
+.wordsAgain {
+  flex: 1 1 100%;
+  color: var(--amber);
+  font-size: var(--size-m);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-8);
+  margin-bottom: var(--space-2);
+}
+
+.headline {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+}
+
+.headNote {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+/* A hit: one report. */
+.hit {
+  padding: 18px var(--space-9);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.hitHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-8);
+}
+
+.hitTitle {
+  min-width: 0;
+  font-size: var(--size-xl);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.hitTitle:hover {
+  color: var(--text-strong);
+}
+
+.hitMeta {
+  font-family: var(--font-mono);
+  font-size: var(--size-s);
+  color: var(--text-muted);
+}
+
+.hitLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+}
+
+.actor {
+  padding: 3px var(--space-4);
+  border-radius: var(--radius-chip);
+  background: var(--chip);
+  color: var(--text-secondary);
+}
+
+/* The cluster chip is a link, tall enough to press without making its
+   line taller. */
+.cluster {
+  min-height: var(--control);
+  margin: -11px 0;
+  padding: 0 var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.clusterName {
+  padding: 3px var(--space-4);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-chip);
+  color: var(--text-secondary);
+}
+
+.summary {
+  color: var(--text-muted);
+}
+
+/* The passages that matched. */
+.passages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.passage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-7);
+  padding: var(--space-5) var(--space-6);
+  background: var(--page);
+  border-radius: var(--radius-s);
+}
+
+.kind {
+  flex: 0 0 150px;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.kindSub {
+  color: var(--text-secondary);
+}
+
+.text {
+  flex: 1 1 420px;
+  min-width: 0;
+  color: var(--text-value);
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--size-s);
+}
+
+/* The citation: "B17 · L96–117". Each part is a link, tall enough to
+   press without making the passage taller. */
+.cite {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  white-space: nowrap;
+  color: var(--accent);
+}
+
+.citeLink {
+  min-height: var(--control);
+  margin: -11px 0;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.citeDot {
+  white-space: pre;
+}
+
+/* "No report meets these filters." */
+.empty {
+  padding: var(--space-11) var(--space-9);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.emptyHead {
+  font-size: var(--size-xl);
+  color: var(--text-strong);
+}
+
+.emptyText {
+  color: var(--text-secondary);
+}
+
+.emptyLink {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.footer {
+  margin: 0;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  font-size: var(--size-s);
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-8);
+}
+
+.moreButton {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+/* A command or a script keeps its lines. */
+.mono {
+  white-space: pre-wrap;
+}

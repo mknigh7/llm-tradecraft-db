@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inventory ledger</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1F4FD8}a:hover{color:#163A9E}
+</style>
+</helmet>
+<div style="min-height: 1000px; box-sizing: border-box; background: #F5F6F8; color: #14181F; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #D9DDE4">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="#" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 15px; color: #14181F; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">/db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="#" style="padding: 12px 12px; color: #14181F; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Reports</a>
+<a href="#" style="padding: 12px 12px; color: #4A5361; text-decoration: none">Review queue</a>
+<a href="#" style="padding: 12px 12px; color: #4A5361; text-decoration: none">Entities</a>
+<a href="#" style="padding: 12px 12px; color: #4A5361; text-decoration: none">Campaigns</a>
+<a href="#" style="padding: 12px 12px; color: #4A5361; text-decoration: none">Search</a>
+</nav>
+<button type="button" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 4px; background: {{accent}}; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Add report</button>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 32px 24px 48px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em">Report inventory</h1>
+<p style="margin: 0; color: #4A5361">Every report in the corpus, and what each one is waiting on.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 0 1 380px">
+<label for="ledger-filter" style="font-size: 12px; color: #4A5361">Filter by title, actor, or technique ID</label>
+<input id="ledger-filter" type="search" placeholder="T1055, FIN7, loader…" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #AEB5C0; border-radius: 4px; background: #FFFFFF; font: inherit; color: #14181F">
+</div>
+</div>
+
+<section aria-label="Waiting on an operator" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 6px; text-decoration: none; color: #14181F">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 32px; font-weight: 500">4</span>
+<span style="font-weight: 600">Drafts to review</span>
+<span style="color: #4A5361; font-size: 13px">Confirming freezes the text and its line numbers.</span>
+</a>
+<a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 6px; text-decoration: none; color: #14181F">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 32px; font-weight: 500">2</span>
+<span style="font-weight: 600">Figure selections</span>
+<span style="color: #4A5361; font-size: 13px">Pick which images are worth describing.</span>
+</a>
+<a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 6px; text-decoration: none; color: #14181F">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 32px; font-weight: 500">11</span>
+<span style="font-weight: 600">Unresolved mentions</span>
+<span style="color: #4A5361; font-size: 13px">Names that matched no alias exactly.</span>
+</a>
+<a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 6px; text-decoration: none; color: #14181F">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 32px; font-weight: 500">1</span>
+<span style="font-weight: 600">Failed job</span>
+<span style="color: #4A5361; font-size: 13px">Extraction stopped; retry or inspect.</span>
+</a>
+</section>
+
+<section aria-label="Reports" style="background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 6px; overflow-x: auto">
+<table style="width: 100%; min-width: 960px; border-collapse: collapse; text-align: left">
+<thead>
+<tr style="font-size: 12px; color: #4A5361; text-transform: uppercase; letter-spacing: 0.05em">
+<th scope="col" style="padding: 12px 20px; font-weight: 500; border-bottom: 1px solid #D9DDE4">Report</th>
+<th scope="col" style="padding: 12px 12px; font-weight: 500; border-bottom: 1px solid #D9DDE4">Published</th>
+<th scope="col" style="padding: 12px 12px; font-weight: 500; border-bottom: 1px solid #D9DDE4">Actors</th>
+<th scope="col" style="padding: 12px 12px; font-weight: 500; border-bottom: 1px solid #D9DDE4">Techniques</th>
+<th scope="col" style="padding: 12px 12px; font-weight: 500; border-bottom: 1px solid #D9DDE4; text-align: right">Quality</th>
+<th scope="col" style="padding: 12px 20px; font-weight: 500; border-bottom: 1px solid #D9DDE4">State</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{reports}}" as="r" hint-placeholder-count="7">
+<tr>
+<td style="padding: 14px 20px; border-bottom: 1px solid #ECEEF2">
+<a href="#" style="font-weight: 500; text-decoration: none">{{r.title}}</a>
+<div style="color: #4A5361; font-size: 13px">{{r.publisher}}</div>
+</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEF2; font-family: 'IBM Plex Mono', monospace; font-size: 13px; white-space: nowrap">{{r.date}}</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEF2">{{r.actors}}</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEF2; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #2B3340">{{r.techniques}}</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEF2; font-family: 'IBM Plex Mono', monospace; font-size: 13px; text-align: right">{{r.quality}}</td>
+<td style="padding: 14px 20px; border-bottom: 1px solid #ECEEF2; white-space: nowrap">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 3px; font-size: 12px; font-weight: 600; background: {{r.bg}}; color: {{r.fg}}">{{r.state}}</span>
+</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</section>
+
+<p style="margin: 0; color: #4A5361; font-size: 13px">Showing 7 of 212 reports · ATT&amp;CK Enterprise 20.1 is current</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1F4FD8","options":["#1F4FD8","#0B6E69","#B4530A"]},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const S = {
+ready: { state: 'Ready', bg: '#E1F2E8', fg: '#0D5C36' },
+review: { state: 'Awaiting review', bg: '#FCE9CC', fg: '#7A4100' },
+figures: { state: 'Figure selection', bg: '#FCE9CC', fg: '#7A4100' },
+enriching: { state: 'Enriching', bg: '#E2E9FB', fg: '#1B3F9E' },
+ingesting: { state: 'Ingesting', bg: '#E9ECF0', fg: '#3A4350' },
+failed: { state: 'Failed', bg: '#F9E0E0', fg: '#8F1218' }
+};
+const rows = [
+['Loader chain abuses signed drivers to disable EDR', 'Sample Publisher One', '2026-11-06', 'FIN7', 'T1068 · T1562.001 · T1055.004', '—', 'review'],
+['Edge device persistence in telecom networks', 'Sample Publisher Two', '2026-11-04', 'Volt Typhoon', 'T1190 · T1505.003 · T1003.003', '0.82', 'ready'],
+['Help desk social engineering to cloud takeover', 'Sample Publisher Three', '2026-11-03', 'Scattered Spider', 'T1566.004 · T1621 · T1078.004', '0.74', 'ready'],
+['OAuth application abuse in mail tenants', 'Sample Publisher One', '2026-10-30', 'APT29', '—', '—', 'figures'],
+['Ransomware affiliate playbook: hypervisor targeting', 'Sample Publisher Four', '2026-10-28', 'Unresolved (2)', 'T1486 · T1021.004', '—', 'enriching'],
+['Living-off-the-land lateral movement survey', 'Sample Publisher Two', '2026-10-27', '—', '—', '—', 'failed'],
+['Supply chain implant in build pipelines', 'Sample Publisher Five', '2026-10-22', 'Lazarus Group', 'T1195.002 · T1059.006 · T1027', '0.91', 'ready']
+];
+return {
+accent: this.props.accent ?? '#1F4FD8',
+reports: rows.map((r) => Object.assign({ title: r[0], publisher: r[1], date: r[2], actors: r[3], techniques: r[4], quality: r[5] }, S[r[6]]))
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,619 @@
+/* A campaign's page, as the Campaign artboard draws it. */
+.page {
+  width: 100%;
+  max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: var(--space-9) var(--page-gutter) 56px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+}
+
+/* The name with its status, the period, the objective; "Edit campaign". */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-8) var(--space-12);
+}
+
+.about {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+
+.nameRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-h1);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.period {
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--size-m);
+  color: var(--text-muted);
+}
+
+.objective {
+  margin: var(--space-5) 0 0;
+  max-width: 72ch;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.objectiveLabel,
+.noObjective {
+  color: var(--text-muted);
+}
+
+.noObjective {
+  margin: var(--space-5) 0 0;
+}
+
+/* "Campaign saved." */
+.saved {
+  padding: var(--space-6) var(--space-8);
+  border: 1px solid var(--green-line);
+  border-radius: var(--radius);
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+/* The four numbers. */
+.stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-6);
+}
+
+.stat {
+  padding: var(--space-6) var(--space-8);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.statLabel {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.statValue {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-h2);
+  font-weight: var(--weight-medium);
+  color: var(--text-strong);
+}
+
+.statValue.warn {
+  color: var(--amber);
+}
+
+/* The two columns. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+  align-items: flex-start;
+}
+
+.linked {
+  flex: 1 1 620px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.briefs {
+  flex: 0 1 400px;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-8);
+  /* As high as its button, also for a key that is shown none. */
+  min-height: var(--control);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--size-l);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+/* "N linked behaviors are superseded." */
+.superseded {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  padding: var(--space-6) var(--space-8);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius);
+}
+
+.supersededText {
+  flex: 1 1 320px;
+  color: var(--amber);
+}
+
+.supersededText strong {
+  font-weight: var(--weight-semibold);
+}
+
+.amberButton {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--amber-line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--amber);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.amberButton[aria-pressed="true"] {
+  background: var(--amber-bg-strong);
+}
+
+/* A linked report's card. */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-8);
+  padding: var(--space-6) var(--space-4) var(--space-6) var(--space-9);
+}
+
+.cardAbout {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.reportTitle {
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.reportTitle:hover {
+  color: var(--text-value);
+}
+
+.cardMeta {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+/* A button that is words alone: in the accent, or quiet. */
+.textButton,
+.quietButton {
+  min-height: var(--control);
+  padding: 0 var(--space-6);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.textButton {
+  color: var(--accent);
+  font-weight: var(--weight-semibold);
+}
+
+.quietButton {
+  color: var(--text-secondary);
+}
+
+.behaviors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-soft);
+}
+
+.behavior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-8);
+  padding: var(--space-6) var(--space-4) var(--space-6) 17px;
+  border-bottom: 1px solid var(--line-soft);
+  border-left: 3px solid transparent;
+}
+
+.behavior.old {
+  border-left-color: var(--amber);
+}
+
+.behaviorAbout {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.statement {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.behaviorMeta {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.technique,
+.supersededChip {
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-chip);
+}
+
+.technique {
+  background: var(--chip);
+  color: var(--text-secondary);
+}
+
+.supersededChip {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.behaviorButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* A refusal of a row's write, under its buttons. */
+.rowSaid {
+  flex: 1 1 100%;
+  display: flex;
+}
+
+.none {
+  margin: 0;
+  padding: var(--space-6) var(--space-9);
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text-muted);
+}
+
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+}
+
+/* Nothing is linked yet. */
+.nothing {
+  margin: 0;
+  padding: var(--space-8) var(--space-9);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+}
+
+/* "Draft a brief": 18px at its sides; grey while a draft is under way. */
+button.draft {
+  padding: 0 18px;
+}
+
+button.draft[aria-disabled="true"] {
+  background: var(--chip-strong);
+  color: var(--text-muted);
+}
+
+.small {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.versions {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.version {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-7) var(--space-9);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.versionTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.versionName {
+  flex-grow: 1;
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+}
+
+.versionWhen {
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.versionMade {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.failed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.reason {
+  color: var(--red-soft);
+  font-size: var(--size-m);
+  overflow-wrap: anywhere;
+}
+
+.failedActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-8);
+}
+
+.retry {
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.jobLink,
+.openBrief {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.openBrief {
+  align-self: flex-start;
+  font-weight: var(--weight-semibold);
+}
+
+.inPanel {
+  padding: var(--space-7) var(--space-9);
+}
+
+/* The dialogs that pick. */
+.pickList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pickList.labelled {
+  margin-top: calc(-1 * var(--space-4));
+}
+
+.listLabel {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-chip);
+  color: var(--text-muted);
+}
+
+.pick {
+  min-height: 52px;
+  padding: var(--space-5) var(--space-7);
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  text-align: left;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pick[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+/* A source of a draft: white while included, grey when left out. */
+.source {
+  padding: var(--space-4) var(--space-7);
+  color: var(--text-muted);
+}
+
+.source[aria-pressed="true"] {
+  color: var(--text-strong);
+}
+
+.pickWords {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pickTitle {
+  font-weight: var(--weight-semibold);
+  color: var(--text-value);
+}
+
+.pickMeta {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--size-m);
+}
+
+.pickLine {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+/* A report's state in the picker: the chip, 2px high at its sides. */
+.pickState {
+  padding: var(--space-1) var(--space-4);
+  font-weight: var(--weight-regular);
+}
+
+.pickTag {
+  flex: none;
+  min-width: 64px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--accent);
+}
+
+.sourceTag {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.source[aria-pressed="true"] .sourceTag {
+  color: var(--accent);
+}
+
+.pickEmpty {
+  margin: 0;
+  padding: var(--space-8);
+  border: 1px dashed var(--line-control);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+}
+
+.searchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.searchInput {
+  flex: 1 1 280px;
+  min-height: var(--control);
+  padding: 0 var(--space-7);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text-strong);
+  font: inherit;
+}
+
+.notes {
+  margin: 0;
+  padding: 0 0 0 18px;
+  color: var(--text-secondary);
+  font-size: var(--size-m);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.inText {
+  color: var(--text);
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* The superseded behavior in "Choose a replacement". */
+.oldBox {
+  padding: var(--space-6) var(--space-7);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-line);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius);
+}
+
+.oldLabel {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-chip);
+  color: var(--amber);
+}
+
+.oldText {
+  margin-top: var(--space-2);
+  color: var(--text-value);
+  overflow-wrap: anywhere;
+}
+
+.oldMeta {
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  color: var(--amber-text-soft);
+}
+
+.unlinkText {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.unlinkTitle {
+  color: var(--text-strong);
+  font-weight: var(--weight-semibold);
+}

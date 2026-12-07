@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add report</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2A33A}a:hover{color:#FFC470}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #6FB6FF;outline-offset:2px}
+input::placeholder{color:#8892A0}
+</style>
+</helmet>
+<div style="min-height: 1000px; box-sizing: border-box; background: #0E1116; color: #E6E9EE; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #12161C; border-bottom: 1px solid #262D38">
+<div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="SearchLedger.dc.html" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #E6E9EE; text-decoration: none; min-height: 44px; display: flex; align-items: center">tradecraft<span style="color: {{accent}}">_db</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+<a href="SearchLedger.dc.html" style="padding: 12px 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-bottom: 2px solid {{accent}}">Reports</a>
+<a href="ReviewQueue.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Review queue</a>
+<a href="Entities.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Entities</a>
+<a href="Campaigns.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Campaigns</a>
+<a href="Clusters.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Clusters</a>
+<a href="Jobs.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">Jobs</a>
+<a href="AttackReleases.dc.html" style="padding: 12px 12px; color: #A9B2BF; text-decoration: none">ATT&amp;CK releases</a>
+</nav>
+<a href="KeyEntry.dc.html" aria-label="Key in use: Sample operator one, role operator. Open the key page" style="min-height: 44px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.35">
+<span style="color: #E6E9EE">Sample operator one</span>
+<span style="color: #7FD6A8">operator key</span>
+</a>
+</div>
+</header>
+
+<main style="max-width: {{mainW}}; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-direction: column; gap: 18px">
+
+<a href="SearchLedger.dc.html" style="min-height: 44px; display: flex; align-items: center; align-self: flex-start; text-decoration: none">← Reports</a>
+
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #FFFFFF">Add a report</h1>
+<p style="margin: 4px 0 0; color: #A9B2BF">Give a link or a file. The text is converted to Markdown and then waits for you to confirm it. No model sees it before that.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<sc-if value="{{editing}}" hint-placeholder-val="{{true}}">
+<section aria-label="New report" style="display: flex; flex-direction: column; gap: 20px; padding: 24px; background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+
+<div role="group" aria-label="Source" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #0E1116; border: 1px solid #262D38; border-radius: 10px">
+<button type="button" onClick="{{pickUrl}}" aria-pressed="{{url.pressed}}" style="min-height: 44px; border: 0; border-radius: 7px; background: {{url.bg}}; color: {{url.fg}}; font: inherit; font-weight: 600; cursor: pointer">From a link</button>
+<button type="button" onClick="{{pickFile}}" aria-pressed="{{file.pressed}}" style="min-height: 44px; border: 0; border-radius: 7px; background: {{file.bg}}; color: {{file.fg}}; font: inherit; font-weight: 600; cursor: pointer">Upload a file</button>
+</div>
+
+<sc-if value="{{isUrl}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="ar-url" style="font-weight: 500; color: #FFFFFF">Report link</label>
+<input id="ar-url" type="url" placeholder="https://" style="min-height: 52px; box-sizing: border-box; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; font-size: 16px">
+<span style="color: #A9B2BF; font-size: 13px">The page or file at the link is downloaded once and a snapshot is stored, so the report survives if the link dies.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isFile}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="ar-file" style="font-weight: 500; color: #FFFFFF">Report file</label>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 20px; border: 1px dashed #56617A; border-radius: 8px; background: #0E1116; text-align: center">
+<span style="color: #C9D1DB">Drop a file here, or choose one</span>
+<span style="color: #A9B2BF; font-size: 13px">HTML, PDF, plain text or Markdown, up to 100 MiB. The type is read from the content, not from the file name.</span>
+<input id="ar-file" type="file" accept=".html,.htm,.pdf,.txt,.md,.markdown" style="min-height: 44px; max-width: 100%; color: #E6E9EE; font: inherit">
+</div>
+<span style="color: #A9B2BF; font-size: 13px">An uploaded file has no source link; the file name is kept with the report.</span>
+</div>
+</sc-if>
+
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 14px">
+<legend style="padding: 0; margin-bottom: 4px; font-weight: 500; color: #FFFFFF">Details <span style="font-weight: 400; color: #A9B2BF">· optional, editable later</span></legend>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="ar-title" style="color: #C9D1DB; font-size: 13px">Title</label>
+<input id="ar-title" type="text" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit">
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 2 1 240px; display: flex; flex-direction: column; gap: 6px">
+<label for="ar-pub" style="color: #C9D1DB; font-size: 13px">Publisher</label>
+<input id="ar-pub" type="text" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit">
+</div>
+<div style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px">
+<label for="ar-date" style="color: #C9D1DB; font-size: 13px">Published on</label>
+<input id="ar-date" type="date" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #3A4352; border-radius: 8px; background: #0E1116; color: #FFFFFF; font: inherit; color-scheme: dark">
+</div>
+</div>
+</fieldset>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px">
+<a href="SearchLedger.dc.html" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; color: #E6E9EE; text-decoration: none">Cancel</a>
+<button type="button" onClick="{{submit}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: {{accent}}; color: #14100A; font: inherit; font-weight: 600; cursor: pointer">Add report</button>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{sent}}" hint-placeholder-val="{{false}}">
+<section role="status" style="display: flex; flex-direction: column; gap: 14px; padding: 24px; background: #161B22; border: 1px solid #262D38; border-left: 3px solid #8FC0FF; border-radius: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF; flex-grow: 1">Report added</h2>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; background: #1E2530; color: #C9D1DB">ingesting</span>
+</div>
+<p style="margin: 0; color: #C9D1DB">The ingest job is downloading it, storing a snapshot and converting it to Markdown. You don't need to stay on this page. When it finishes, the report appears in the review queue under "Text to confirm".</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="ReviewQueue.dc.html" style="min-height: 44px; padding: 0 18px; display: flex; align-items: center; border-radius: 8px; background: {{accent}}; color: #14100A; font-weight: 600; text-decoration: none">Go to review queue</a>
+<button type="button" onClick="{{again}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #3A4352; border-radius: 8px; background: transparent; color: #E6E9EE; font: inherit; font-weight: 500; cursor: pointer">Add another</button>
+<a href="Jobs.dc.html" style="min-height: 44px; padding: 0 12px; display: flex; align-items: center; text-decoration: none">Open the job</a>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{strip}}" hint-placeholder-val="{{true}}">
+<section aria-labelledby="ar-next-h" style="padding: 16px 20px 18px; background: #12161C; border: 1px solid #262D38; border-radius: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 14px">
+<h2 id="ar-next-h" style="margin: 0; font-size: 14px; font-weight: 600; color: #FFFFFF">What happens next</h2>
+<span style="color: #A9B2BF; font-size: 13px">Steps marked "you" stop and wait in the review queue. Feeds using a submitter API key go through the same review.</span>
+</div>
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 16px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<li style="display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 2px solid {{s.ring}}">
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span aria-hidden="true" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{s.ring}}">{{s.n}}</span>
+<span style="font-weight: 500; color: #F2F4F7">{{s.title}}</span>
+</div>
+<div style="color: #A9B2BF; font-size: 13px"><span style="color: {{s.ring}}; font-weight: 600">{{s.who}}</span> · {{s.what}}</div>
+</li>
+</sc-for>
+</ol>
+</section>
+</sc-if>
+
+<section aria-labelledby="ar-recent" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px">
+<h2 id="ar-recent" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #A9B2BF; letter-spacing: 0.06em; text-transform: uppercase">Added recently</h2>
+<a href="SearchLedger.dc.html" style="min-height: 44px; display: flex; align-items: center; text-decoration: none">All reports</a>
+</div>
+<div style="background: #161B22; border: 1px solid #262D38; border-radius: 8px">
+<sc-for list="{{recent}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 12px 20px; border-bottom: 1px solid #1E2530; min-height: 44px">
+<div style="flex: 1 1 300px; min-width: 0">
+<div style="font-weight: 500; color: #F2F4F7">{{r.title}}</div>
+<div style="color: #A9B2BF; font-size: 13px">{{r.meta}}</div>
+</div>
+<span style="padding: 3px 10px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; background: {{r.bg}}; color: {{r.fg}}; white-space: nowrap">{{r.state}}</span>
+<sc-if value="{{r.reviewable}}" hint-placeholder-val="{{false}}">
+<a href="ReviewText.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 600; text-decoration: none; white-space: nowrap">Review text</a>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+</div>
+
+<sc-if value="{{side}}" hint-placeholder-val="{{false}}">
+<aside aria-labelledby="ar-next" style="flex: 0 1 340px; min-width: 260px; padding: 20px; background: #12161C; border: 1px solid #262D38; border-radius: 8px">
+<h2 id="ar-next" style="margin: 0 0 14px; font-size: 14px; font-weight: 600; color: #FFFFFF">What happens next</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<li style="display: flex; gap: 12px">
+<span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 13px; border: 1px solid {{s.ring}}; color: {{s.ring}}; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{s.n}}</span>
+<div>
+<div style="font-weight: 500; color: #F2F4F7">{{s.title}}</div>
+<div style="color: #A9B2BF; font-size: 13px">{{s.who}} · {{s.what}}</div>
+</div>
+</li>
+</sc-for>
+</ol>
+<p style="margin: 16px 0 0; padding-top: 14px; border-top: 1px solid #262D38; color: #A9B2BF; font-size: 13px">Steps marked "you" stop and wait in the review queue. Feeds can also submit reports with a submitter API key; they go through the same review.</p>
+</aside>
+</sc-if>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A33A","options":["#F2A33A","#6FB6FF","#7FD6A8"]},"startOn":{"editor":"select","default":"link","options":["link","file","submitted"]},"stepsLayout":{"editor":"select","default":"strip","options":["strip","side"]},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const accent = this.props.accent ?? '#F2A33A';
+const start = this.props.startOn ?? 'link';
+const mode = st.mode || (start === 'file' ? 'file' : 'url');
+const sent = st.sent !== undefined ? st.sent : start === 'submitted';
+const seg = (on) => ({ pressed: on ? 'true' : 'false', bg: on ? '#2B323D' : 'transparent', fg: on ? '#FFFFFF' : '#A9B2BF' });
+const you = accent;
+const strip = (this.props.stepsLayout ?? 'strip') !== 'side';
+return {
+accent,
+editing: !sent, sent,
+strip, side: !strip, mainW: strip ? '920px' : '1120px',
+isUrl: mode === 'url', isFile: mode === 'file',
+url: seg(mode === 'url'), file: seg(mode === 'file'),
+pickUrl: () => this.setState({ mode: 'url' }),
+pickFile: () => this.setState({ mode: 'file' }),
+submit: () => this.setState({ sent: true }),
+again: () => this.setState({ sent: false }),
+steps: [
+{ n: 1, title: 'Ingest', who: 'automatic', what: 'download, snapshot, convert to Markdown', ring: '#8892A0' },
+{ n: 2, title: 'Confirm the text', who: 'you', what: 'edit the draft, then freeze it', ring: you },
+{ n: 3, title: 'Capture figures', who: 'automatic', what: 'find and download the images', ring: '#8892A0' },
+{ n: 4, title: 'Select figures', who: 'you', what: 'keep the ones worth describing', ring: you },
+{ n: 5, title: 'Enrich', who: 'automatic', what: 'behaviors, techniques, entities, quality score, search index; then ready', ring: '#8892A0' }
+],
+recent: [
+{ title: 'Phishing kit targets identity provider sign-in pages', meta: 'Sample Publisher Five · added 6 h ago from a link', state: 'awaiting review', bg: '#2A2213', fg: '#F6BD6B', reviewable: true },
+{ title: 'Kernel callback removal in recent intrusions', meta: 'Sample Publisher Four · added 11 h ago from a file', state: 'figure selection', bg: '#2A2213', fg: '#F6BD6B', reviewable: false },
+{ title: 'Remote management tools in intrusion sets', meta: 'Sample Publisher Two · added 4 min ago from a link', state: 'ingesting', bg: '#1E2530', fg: '#C9D1DB', reviewable: false }
+]
+};
+}
+}
+</script>
+</body>
+</html>
