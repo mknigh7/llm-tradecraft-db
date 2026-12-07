@@ -1,8 +1,7 @@
 # Dependabot version updates, weekly. Minor and patch updates come as one
 # grouped pull request for each package manager; a new major version comes
 # as a pull request of its own. Security updates are separate, switched on
-# in the repository's settings, and are not held back by the waiting time
-# below.
+# in the repository's settings.
 #
 # Container images are left out on purpose: they are named by a moving
 # tag of one major version (PostgreSQL 17, Node 24, Caddy 2), and a new
@@ -14,8 +13,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    cooldown:
-      default-days: 7
     groups:
       python:
         patterns: ["*"]
@@ -26,8 +23,6 @@ updates:
     directory: /frontend
     schedule:
       interval: weekly
-    cooldown:
-      default-days: 7
     groups:
       frontend:
         patterns: ["*"]
@@ -52,8 +47,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    cooldown:
-      default-days: 7
     groups:
       actions:
         patterns: ["*"]

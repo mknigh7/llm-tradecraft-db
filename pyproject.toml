@@ -43,14 +43,10 @@ testpaths = ["tests"]
 line-length = 100
 
 [tool.uv]
-# A release is taken only once it is seven days old, so that a bad one
-# has time to be noticed and withdrawn. The lock file records this, and
-# `uv lock --check` fails where the setting differs, so it is set here
-# and not left to each machine.
-exclude-newer = "7 days"
-# reportpdf is our own PDF converter, a separate project released on PyPI;
-# the wait does not apply to it.
-exclude-newer-package = { reportpdf = false }
+# No waiting time before a new release is taken, whatever a machine's own
+# uv configuration file says (`exclude-newer`): the lock file records such a wait,
+# and `uv sync --locked` then fails wherever the setting differs.
+exclude-newer = false
 
 [tool.uv.workspace]
 members = ["cli"]
