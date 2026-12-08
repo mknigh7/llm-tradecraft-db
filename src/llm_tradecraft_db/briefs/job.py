@@ -113,8 +113,8 @@ key, and file name between backticks, character for character as the \
 behavior gives it.
 - quotes, in each step: for every behavior the step names, at least one \
 quote: the behavior's number and the words under it that the step carries \
-out, copied exactly from its statement, a technical detail, or its cited \
-text, without the leading `|`. A line `[...]` in cited text stands for \
+out, copied exactly from its statement, a technical detail, a procedure, or \
+its cited text, without the leading `|`. A line `[...]` in cited text stands for \
 report lines left out: a quote does not run over it. A quote is used to find the place and is \
 not kept, so copy it as it stands, addresses included.
 - platforms: the operating systems and environments the steps need.
