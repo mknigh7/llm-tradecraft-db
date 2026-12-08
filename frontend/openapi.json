@@ -1705,6 +1705,30 @@
     "title": "ClusterRef",
     "type": "object"
    },
+   "CodeElsewhere": {
+    "description": "Code of a step that its own behaviors do not hold and another\nstep's does.",
+    "properties": {
+     "behavior_ids": {
+      "description": "The behaviors of the brief's other steps that hold it.",
+      "items": {
+       "type": "integer"
+      },
+      "title": "Behavior Ids",
+      "type": "array"
+     },
+     "code": {
+      "description": "As written between backticks in the procedure.",
+      "title": "Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "behavior_ids"
+    ],
+    "title": "CodeElsewhere",
+    "type": "object"
+   },
    "Confidence": {
     "enum": [
      "low",
@@ -6891,6 +6915,21 @@
       "description": "What the step quotes of its behaviors, each quote found word for word when the brief was drafted. A behavior of the step that none of these names was quoted nowhere: the step may not describe it. Null for a brief drafted before steps had citations.",
       "title": "Cites"
      },
+     "elsewhere": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/CodeElsewhere"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The code of the procedure that is in none of the step's behaviors and is in a behavior of another step of the brief: carried over from that step. Null for a brief drafted before this was looked up; such a brief lists this code in `unsourced`.",
+      "title": "Elsewhere"
+     },
      "procedure": {
       "description": "How to carry the step out.",
       "title": "Procedure",
@@ -6912,7 +6951,7 @@
         "type": "null"
        }
       ],
-      "description": "The commands, paths, and keys of the procedure, as written between backticks, that are in none of the step's behaviors: changed or made up by the model. A placeholder such as `<C2_HOST>` stands for any text. Null for a brief drafted before steps had citations.",
+      "description": "The commands, paths, and keys of the procedure, as written between backticks, that are in none of the step's behaviors, nor in those of `elsewhere`: changed or made up by the model. A placeholder such as `<C2_HOST>` stands for any text. Null for a brief drafted before steps had citations.",
       "title": "Unsourced"
      }
     },

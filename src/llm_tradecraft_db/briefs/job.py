@@ -210,6 +210,16 @@ class StepCite(BaseModel):
     end_line: int | None = Field(description="For `lines`, the last.")
 
 
+class CodeElsewhere(BaseModel):
+    """Code of a step that its own behaviors do not hold and another
+    step's does."""
+
+    code: str = Field(description="As written between backticks in the procedure.")
+    behavior_ids: list[int] = Field(
+        description="The behaviors of the brief's other steps that hold it."
+    )
+
+
 class Step(BaseModel):
     title: str
     behavior_ids: list[int] = Field(description="The behaviors the step emulates.")
@@ -227,9 +237,17 @@ class Step(BaseModel):
     unsourced: list[str] | None = Field(
         default=None,
         description="The commands, paths, and keys of the procedure, as written between "
-        "backticks, that are in none of the step's behaviors: changed or made up by "
-        "the model. A placeholder such as `<C2_HOST>` stands for any text. Null for a "
-        "brief drafted before steps had citations.",
+        "backticks, that are in none of the step's behaviors, nor in those of "
+        "`elsewhere`: changed or made up by the model. A placeholder such as "
+        "`<C2_HOST>` stands for any text. Null for a brief drafted before steps had "
+        "citations.",
+    )
+    elsewhere: list[CodeElsewhere] | None = Field(
+        default=None,
+        description="The code of the procedure that is in none of the step's behaviors "
+        "and is in a behavior of another step of the brief: carried over from that "
+        "step. Null for a brief drafted before this was looked up; such a brief lists "
+        "this code in `unsourced`.",
     )
 
 
@@ -724,21 +742,32 @@ def _holds(text: str, parts: list[str]) -> bool:
     return False
 
 
-def _unsourced(procedure: str, chosen: list[Offered]) -> list[str]:
-    """The code in a procedure that none of the step's behaviors holds. A
-    placeholder stands for any text."""
-    out: list[str] = []
+def _unsourced(
+    procedure: str, chosen: list[Offered], others: list[Offered]
+) -> tuple[list[str], list[CodeElsewhere]]:
+    """The code in a procedure that none of the step's behaviors holds:
+    first what no behavior of the brief's other steps holds either, then
+    what one of them does. A placeholder stands for any text."""
+    nowhere: list[str] = []
+    elsewhere: list[CodeElsewhere] = []
     for code in _codes(procedure):
         # White space around a placeholder is part of what is compared.
         parts = [_plain(f"x{part}x")[1:-1] for part in _PLACEHOLDER.split(code)]
         # Nothing but a placeholder, or too short to look up.
         if not any(part.strip() for part in parts) or len(code) < MIN_CODE:
             continue
-        if not any(
-            _holds(passage.text, parts) for behavior in chosen for passage in behavior.passages
-        ):
-            out.append(code)
-    return out[:MAX_LIST]
+
+        def held(behavior: Offered, parts: list[str] = parts) -> bool:
+            return any(_holds(passage.text, parts) for passage in behavior.passages)
+
+        if any(held(behavior) for behavior in chosen):
+            continue
+        holders = [behavior.behavior_id for behavior in others if held(behavior)]
+        if holders:
+            elsewhere.append(CodeElsewhere(code=code, behavior_ids=holders))
+        else:
+            nowhere.append(code)
+    return nowhere[:MAX_LIST], elsewhere[:MAX_LIST]
 
 
 def relabelled(text: str, inputs: Inputs, counted: dict[str, int]) -> str:
@@ -783,7 +812,7 @@ def check(answer: Any, inputs: Inputs, dropped: dict[str, int]) -> Content | Non
     if objective is None or not isinstance(raw_steps, list) or not 1 <= len(raw_steps) <= MAX_STEPS:
         return None
     by_number = {behavior.number: behavior for behavior in inputs.behaviors}
-    steps = []
+    drafts: list[tuple[str, str, list[Offered], list[StepCite]]] = []
     for raw in raw_steps:
         if not isinstance(raw, dict):
             return None
@@ -802,15 +831,31 @@ def check(answer: Any, inputs: Inputs, dropped: dict[str, int]) -> Content | Non
         cites = _cites(raw.get("quotes"), chosen, dropped)
         if cites is None:
             return None
+        drafts.append((" ".join(title.split()), procedure, chosen, cites))
+    steps = []
+    for at, (title, procedure, chosen, cites) in enumerate(drafts):
+        # The behaviors of the other steps, each once, in the brief's order.
+        mine = {behavior.number for behavior in chosen}
+        others = list(
+            {
+                behavior.number: behavior
+                for other, (_, _, theirs, _) in enumerate(drafts)
+                if other != at
+                for behavior in theirs
+                if behavior.number not in mine
+            }.values()
+        )
+        unsourced, elsewhere = _unsourced(procedure, chosen, others)
         actions = dict.fromkeys(action for behavior in chosen for action in behavior.actions)
         steps.append(
             Step(
-                title=" ".join(title.split()),
+                title=title,
                 behavior_ids=[behavior.behavior_id for behavior in chosen],
                 procedure=procedure,
                 actions=[ActionRef(external_id=key, name=name) for key, name in actions],
                 cites=cites,
-                unsourced=_unsourced(procedure, chosen),
+                unsourced=unsourced,
+                elsewhere=elsewhere,
             )
         )
 
@@ -916,6 +961,8 @@ def work(context: JobContext) -> Drafted:
             for step in content.steps
         ),
         unsourced=sum(len(step.unsourced or []) for step in content.steps),
+        # Code a step carries over from another step's behavior.
+        elsewhere=sum(len(step.elsewhere or []) for step in content.steps),
         relabelled=relabelled_count,
         dropped=dict(sorted(dropped.items())),
     )

@@ -181,6 +181,35 @@ export function unsourcedWords(step: Pick<Step, "unsourced">): string {
   return `Not found in these behaviors: ${codes.map((code) => `\`${code}\``).join(", ")}. The model changed it or made it up.`;
 }
 
+/** The code a step carries over, each with the numbers of the brief's
+    other steps whose behaviors hold it. A behavior that is in none of the
+    steps gives no number. */
+export function carriedOver(
+  step: Pick<Step, "elsewhere">,
+  steps: readonly Pick<Step, "behavior_ids">[],
+): { code: string; where: string }[] {
+  return (step.elsewhere ?? []).map((one) => {
+    const numbers = steps.flatMap((other, index) =>
+      other !== step && other.behavior_ids.some((id) => one.behavior_ids.includes(id)) ? [index + 1] : [],
+    );
+    const where =
+      numbers.length === 0
+        ? ""
+        : numbers.length === 1
+          ? ` (step ${numbers[0]})`
+          : ` (steps ${numbers.slice(0, -1).join(", ")} and ${numbers[numbers.length - 1]})`;
+    return { code: one.code, where };
+  });
+}
+
+/** "Carried over from another step, …: `a` (step 2), `b` (steps 1 and 3).",
+    or "" when the step carries nothing over. */
+export function elsewhereWords(step: Pick<Step, "elsewhere">, steps: readonly Pick<Step, "behavior_ids">[]): string {
+  const each = carriedOver(step, steps).map((one) => `\`${one.code}\`${one.where}`);
+  if (each.length === 0) return "";
+  return `Carried over from another step, not in this step's behaviors: ${each.join(", ")}.`;
+}
+
 /** A source's title as drafted, or "Report 215" when none was kept. */
 export function sourceTitle(source: Pick<Source, "report_id" | "title"> | undefined, reportId: number): string {
   const title = source?.title ?? null;

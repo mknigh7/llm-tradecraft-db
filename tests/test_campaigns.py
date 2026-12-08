@@ -1,5 +1,6 @@
 """Emulation campaigns, their links, and brief drafting (design 5.3, 8.2, 9)."""
 
+import dataclasses
 from datetime import date
 
 import pytest
@@ -339,6 +340,7 @@ def test_a_brief_is_drafted_from_the_linked_behaviors(
         "cites": 2,
         "unquoted": 0,
         "unsourced": 1,
+        "elsewhere": 0,
         "relabelled": 0,
         "dropped": {"quote_not_found": 1, "quote_other_behavior": 1, "unknown_name": 1},
         "brief_id": listed["id"],
@@ -376,6 +378,7 @@ def test_a_brief_is_drafted_from_the_linked_behaviors(
                 ],
                 # The task's `/tr` is not in the behavior.
                 "unsourced": ["schtasks /create /tn Updater /tr <PAYLOAD_PATH>"],
+                "elsewhere": [],
             }
         ],
         "platforms": ["Windows"],
@@ -727,7 +730,9 @@ def test_code_in_a_procedure_is_looked_up_in_the_steps_behaviors() -> None:
         "Read `wsc.conf`, `wsc.conf.bak` and `wsc.dll`; run `ssh <TARGET_ADDRESS>`, `dll32 wsc.dll,Run` "
         "and ``rundll32 `wsc.dll,Run``. Stop `ld_rundll32 wsc.dll,Run`."
     )
-    assert brief_job._unsourced(procedure, [offered(1)]) == [
+    unsourced, elsewhere = brief_job._unsourced(procedure, [offered(1)], [])
+    assert elsewhere == []
+    assert unsourced == [
         "rundll32 <DLL>,Start <A> <B> <C>",
         "C:\\ProgramData\\Intle\\wsc.dll",
         # Part of a longer name, a command with only a placeholder after
@@ -737,6 +742,57 @@ def test_code_in_a_procedure_is_looked_up_in_the_steps_behaviors() -> None:
         "dll32 wsc.dll,Run",
         "rundll32 `wsc.dll,Run",
         "ld_rundll32 wsc.dll,Run",
+    ]
+
+
+def test_code_of_another_steps_behavior_is_carried_over_not_unsourced() -> None:
+    def other(number: int, text: str) -> brief_job.Offered:
+        return dataclasses.replace(offered(number), passages=brief_job._passage("detail", text))
+
+    answer = draft(
+        objective="Show it.",
+        actors=[],
+        tools=[],
+        steps=[
+            {
+                "title": "Load",
+                "behaviors": [1],
+                "quotes": [],
+                "procedure": "Start `rundll32 wsc.dll,Run`.",
+            },
+            {
+                "title": "Persist",
+                "behaviors": [2, 3],
+                # The first step's, its own, one of no behavior, and one of
+                # a behavior that no step uses.
+                "procedure": "Keep `wsc.dll,Run` with `sc create Updater`, `sc delete Updater` and `whoami /all`.",
+                "quotes": [],
+            },
+            {
+                "title": "Again",
+                "behaviors": [3, 1],
+                "quotes": [],
+                "procedure": "Run `sc create Updater` and `wsc.dll,Run` again.",
+            },
+        ],
+        platforms=[],
+        uncertainties=[],
+        not_reproduced=[],
+    )
+    unused = other(4, "whoami /all")
+    content = brief_job.check(
+        answer,
+        inputs(offered(1), other(2, "sc create Updater binPath= x"), other(3, "net use"), unused),
+        {},
+    )
+    first, second, third = content.steps
+    assert (first.unsourced, first.elsewhere) == ([], [])
+    assert second.unsourced == ["sc delete Updater", "whoami /all"]
+    assert [(one.code, one.behavior_ids) for one in second.elsewhere] == [("wsc.dll,Run", [101])]
+    # A behavior of the step itself is not another step's.
+    assert third.unsourced == []
+    assert [(one.code, one.behavior_ids) for one in third.elsewhere] == [
+        ("sc create Updater", [102])
     ]
 
 
@@ -786,7 +842,7 @@ def test_a_brief_drafted_before_steps_had_citations_says_so() -> None:
         "not_reproduced": [],
     }
     (step,) = brief_job.Content.model_validate(old).model_dump(mode="json")["steps"]
-    assert (step["cites"], step["unsourced"]) == (None, None)
+    assert (step["cites"], step["unsourced"], step["elsewhere"]) == (None, None, None)
 
 
 def test_cited_ranges_apart_are_shown_with_the_gap_between_them(

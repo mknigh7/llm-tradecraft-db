@@ -3099,15 +3099,21 @@ Reads are open to `reader`; writes need `operator` and are audited.
   `<C2_HOST>` stands for any text, so the parts around it have to stand
   in one place of a behavior in their order. A piece is found as whole
   words: `app.conf` is not found in `app.conf.bak`. A piece that is only
-  a placeholder is not looked up. What is found nowhere is
-  listed in the step's `unsourced`.
+  a placeholder is not looked up. What the step's own behaviors do not
+  hold is then looked up in the behaviors of the brief's other steps:
+  found there, it is listed in the step's `elsewhere` with those
+  behaviors, as code the step carries over from an earlier or later
+  step; found in none, it is listed in the step's `unsourced`. Behaviors
+  that no step uses are not looked at: a reader of the brief does not
+  see them. A step's `elsewhere` is null in a brief drafted before
+  2026-12-08, which lists such code in `unsourced`.
 - **Behavior numbers.** The model is told not to write the request's
   numbers (`B3`) in its text, since a reader never sees them. Where it
   does, outside backticks, the number of an offered behavior is replaced
   by the behavior's number on its report (`B7`, or `B7 of report 12`
   when the brief has several reports) and counted as `relabelled`. Code is left as it is.
 - **The job's record** adds `cites`, `unquoted` (behaviors of a step that
-  no cite names), `unsourced` and `relabelled` to its counts.
+  no cite names), `unsourced`, `elsewhere` and `relabelled` to its counts.
 - **A brief's content** holds behaviors by ID only, and a step's
   citations as places. A behavior's statement, citations, and mappings
   are read from the behavior when the brief is fetched, so a citation
@@ -3780,6 +3786,8 @@ Brief {id}, drafted {created_at, date} by {model_id}, prompt {prompt_version}.
 
 Not found in the behaviors of this step: `{code}`, `{code}`
 
+Carried over from another step, not in the behaviors of this step: `{code}` (step 2), `{code}` (steps 1 and 3)
+
 Emulates:
 
 - B{ordinal}, report {report_id}: {statement} ({classification}, {confidence}; verified). {ATT&CK IDs}. Cited: L120-L134, F3. Step quotes: L121-L122, a technical detail.
@@ -3813,8 +3821,10 @@ Suggested actions:
   line ranges, then "a technical detail", "its statement", "a linked
   procedure", each once. A behavior with none reads "Step quotes nothing
   of it." The "Not found" line is written only when the step's
-  `unsourced` has entries, each as code. A brief drafted before steps had
-  citations has neither.
+  `unsourced` has entries, each as code, and the "Carried over" line only
+  when its `elsewhere` has, each with the numbers of the other steps whose
+  behaviors hold it. A brief drafted before steps had citations has none
+  of these.
 - The objective, steps, platforms, uncertainties and "not reproduced" are
   the brief as drafted and never change. A behavior's statement,
   citations and mappings are read when the export is made (section 8.1d),
@@ -4373,6 +4383,7 @@ log (section 12) and the deferred list (section 13).
 | 2026-12-06 | `reportpdf` is installed from PyPI, where 0.3.0 is now published: the same files as the tag `v0.3.0`. The git source, and `git` in the image, are removed, so a build no longer needs GitHub or Debian's mirrors. uv's waiting time for new releases, where one is set, is switched off for this package alone, as it is our own. |
 | 2026-12-07 | The extraction and mapping prompts are narrowed (`extraction-3`, `mapping-2`, section 6.11). A tool is a program for offensive or dual use that the attacker brings, in the words of the names policy; ordinary software, services, runtimes, packers and code libraries are no entities, nor is a sample's file name malware; an address or hash by itself is no technical detail. A mapping is a technique the behavior shows: how something was once obtained and mechanisms every program uses are left out, and a mapping inferred with low confidence is dropped by the check (`weak`). Each was tried beside the old prompt on six reports, nothing stored: rejected tool names 17 to 5, mappings a behavior 2.5 to 1.8 with the high-confidence ones unchanged. Stored evidence keeps its versions; no report is extracted or mapped again by this change. |
 | 2026-12-08 | A brief's steps carry citations of their own (`brief-2`, section 8.1d; no migration, no further model request). The model quotes, for each behavior a step names, the words the step carries out; the code finds each quote in the behavior and keeps where it stood, as report lines or a part of the behavior, never the words. Code written between backticks in a procedure is looked up in the step's behaviors too, and what is in none of them is listed on the step. Neither check fails a draft: a retry costs a request, so the brief shows what was not found, on its page, in the export and in the API. The request's own behavior numbers in the prose are replaced by the numbers a reader sees. Briefs drafted before are unchanged and say nothing of quotes. Not tried with a real model yet. |
+| 2026-12-08 | Code that a step carries over from another step is said apart from code that no behavior holds (section 8.1d; prompt unchanged). The first real draft with `brief-2` (6 behaviors, 11 quotes, all found) reported three pieces of code as not found, and each was in an earlier step's behavior: a later step refers back to an earlier one. A step now has `elsewhere`, the code with the other steps' behaviors that hold it, shown without the warning; `unsourced` keeps what no behavior of the brief's steps holds. |
 | 2026-12-07 | Behaviors say whose they are (`attribution-1`, sections 6.11 and 7.3a, migration 0018). A stage of its own after technique mapping asks a model, for each behavior, which of the report's names it belongs to: the actor the report says did it and the software it was done with. Chosen over a field in the extraction document, with the user, because a stage can be run over published evidence without making new behaviors, which would lose what operators verified and linked, and because the extraction prompt, just tuned, stays as it is; the cost is one more request for a report. A pair is of a behavior and a mention, so name decisions change nothing in it. Search's `actors` and `tools` filters now match by behaviors; `mentions: true` gives the old matching, and a report with no run is matched as before until `llm-tradecraft-admin attribution queue` has covered it. `behavior_tool`, which only test data wrote, is dropped. Not tried on real reports yet. |
 
 ## 13. Deferred

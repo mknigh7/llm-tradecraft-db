@@ -823,6 +823,11 @@ test("a step says what it quotes of each behavior, and what of its procedure no 
       ],
       unsourced: ["evil.exe /x"],
     }),
+    step("Again", [B.b6], "Use `evil.dll`.", {
+      cites: [],
+      unsourced: [],
+      elsewhere: [{ code: "evil.dll", behavior_ids: [B.b5] }],
+    }),
   ];
   await open(page, api, { service: new Service([one]) });
   const card = stepCard(page, 1);
@@ -839,4 +844,11 @@ test("a step says what it quotes of each behavior, and what of its procedure no 
   await expect(card).toContainText(
     "This step quotes nothing of this behavior: check that it is the one the step describes.",
   );
+  // Code of the first step's behavior is said to be carried over, without the warning.
+  const again = stepCard(page, 2);
+  await expect(again).toContainText(
+    "Use `evil.dll`.Carried over from another step, not in this step's behaviors: `evil.dll` (step 1).",
+    { useInnerText: false },
+  );
+  await expect(again).not.toContainText("Not found in these behaviors");
 });

@@ -432,6 +432,15 @@
   overflow-wrap: anywhere;
 }
 
+/* Code a step carries over from another step: said, not warned of. */
+.elsewhere {
+  max-width: 72ch;
+  color: var(--text-secondary);
+  font-size: var(--size-m);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .lost {
   padding-bottom: var(--space-4);
   color: var(--red);

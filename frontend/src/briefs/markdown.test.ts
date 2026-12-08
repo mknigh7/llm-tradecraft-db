@@ -615,12 +615,24 @@ describe("escaping", () => {
               ],
               unsourced: ["schtasks /create", "a`b  [x](y)"],
             },
+            {
+              title: "Another",
+              behavior_ids: [8],
+              procedure: "Run `x.exe  /y` again.",
+              actions: [],
+              cites: [],
+              unsourced: [],
+              elsewhere: [{ code: "x.exe  /y", behavior_ids: [7] }],
+            },
           ],
         },
       }),
     );
     expect(text).toContain(
       "Not found in the behaviors of this step: `schtasks /create`, ``a`b  [x](y)``\n\nEmulates:",
+    );
+    expect(text).toContain(
+      "Carried over from another step, not in the behaviors of this step: `x.exe  /y` (step 1)\n\nEmulates:",
     );
     expect(text).toContain("Cited: L120-L134. Step quotes: L121-L122, L130, a technical detail.\n");
     expect(text).toContain("Cited: L120-L134. Step quotes nothing of it.\n");
