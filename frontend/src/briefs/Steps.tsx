@@ -17,6 +17,7 @@ import {
   actionChip,
   citedFigures,
   citedRanges,
+  elsewhereWords,
   citeLabel,
   emulatedBy,
   linesWords,
@@ -190,6 +191,9 @@ export function Steps({ brief }: { brief: Brief }) {
               <div className={styles.procedure}>{step.procedure}</div>
               {unsourcedWords(step) !== "" ? (
                 <div className={styles.unsourced}>{unsourcedWords(step)}</div>
+              ) : null}
+              {elsewhereWords(step, brief.content.steps) !== "" ? (
+                <div className={styles.elsewhere}>{elsewhereWords(step, brief.content.steps)}</div>
               ) : null}
               {step.actions.length > 0 ? (
                 <div className={styles.chips}>

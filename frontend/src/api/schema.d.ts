@@ -2434,6 +2434,23 @@ export interface components {
             name: string;
         };
         /**
+         * CodeElsewhere
+         * @description Code of a step that its own behaviors do not hold and another
+         *     step's does.
+         */
+        CodeElsewhere: {
+            /**
+             * Behavior Ids
+             * @description The behaviors of the brief's other steps that hold it.
+             */
+            behavior_ids: number[];
+            /**
+             * Code
+             * @description As written between backticks in the procedure.
+             */
+            code: string;
+        };
+        /**
          * Confidence
          * @enum {string}
          */
@@ -4359,6 +4376,11 @@ export interface components {
              */
             cites?: components["schemas"]["StepCite"][] | null;
             /**
+             * Elsewhere
+             * @description The code of the procedure that is in none of the step's behaviors and is in a behavior of another step of the brief: carried over from that step. Null for a brief drafted before this was looked up; such a brief lists this code in `unsourced`.
+             */
+            elsewhere?: components["schemas"]["CodeElsewhere"][] | null;
+            /**
              * Procedure
              * @description How to carry the step out.
              */
@@ -4367,7 +4389,7 @@ export interface components {
             title: string;
             /**
              * Unsourced
-             * @description The commands, paths, and keys of the procedure, as written between backticks, that are in none of the step's behaviors: changed or made up by the model. A placeholder such as `<C2_HOST>` stands for any text. Null for a brief drafted before steps had citations.
+             * @description The commands, paths, and keys of the procedure, as written between backticks, that are in none of the step's behaviors, nor in those of `elsewhere`: changed or made up by the model. A placeholder such as `<C2_HOST>` stands for any text. Null for a brief drafted before steps had citations.
              */
             unsourced?: string[] | null;
         };

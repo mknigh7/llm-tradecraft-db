@@ -28,6 +28,7 @@ import {
   taggedTitle,
   titleOf,
   unsourcedWords,
+  elsewhereWords,
   withoutTag,
   withTags,
   writeTag,
@@ -191,6 +192,25 @@ describe("the steps", () => {
       "Not found in these behaviors: `a.exe /x`, `C:\\b`. The model changed it or made it up.",
     );
     expect([unsourcedWords({ unsourced: [] }), unsourcedWords({ unsourced: null }), unsourcedWords({})]).toEqual(["", "", ""]);
+  });
+
+  it("says which other steps hold the code a step carries over", () => {
+    const first = { behavior_ids: [1, 2] };
+    const second = { behavior_ids: [3] };
+    const third = {
+      behavior_ids: [4, 1],
+      elsewhere: [
+        { code: "a.exe  /x", behavior_ids: [3] },
+        { code: "b.dll", behavior_ids: [2, 3] },
+        // Of this step too, and of a behavior that is in no step.
+        { code: "c", behavior_ids: [1, 4] },
+        { code: "d", behavior_ids: [9] },
+      ],
+    };
+    expect(elsewhereWords(third, [first, second, third])).toBe(
+      "Carried over from another step, not in this step's behaviors: `a.exe  /x` (step 2), `b.dll` (steps 1 and 2), `c` (step 1), `d`.",
+    );
+    expect([{ elsewhere: [] }, { elsewhere: null }, {}].map((step) => elsewhereWords(step, [first]))).toEqual(["", "", ""]);
   });
 
   it("numbers them with two digits", () => {

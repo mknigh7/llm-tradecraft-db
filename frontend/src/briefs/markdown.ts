@@ -23,6 +23,7 @@
 //   objective and a procedure keep their lines: each ends with two spaces,
 //   which is a line break in Markdown, and an empty line stays one.
 import type { components } from "../api/schema";
+import { carriedOver } from "./words";
 
 type Schemas = components["schemas"];
 export type Brief = Schemas["BriefOut"];
@@ -211,6 +212,11 @@ export function briefMarkdown(brief: Brief): string {
     const unsourced = step.unsourced ?? [];
     if (unsourced.length > 0) {
       out.push(`Not found in the behaviors of this step: ${unsourced.map((each) => code(each.replace(/[\r\n]+/g, " "))).join(", ")}`, "");
+    }
+    const carried = carriedOver(step, content.steps);
+    if (carried.length > 0) {
+      const each = carried.map((one) => `${code(one.code.replace(/[\r\n]+/g, " "))}${one.where}`);
+      out.push(`Carried over from another step, not in the behaviors of this step: ${each.join(", ")}`, "");
     }
     out.push("Emulates:", "");
     list(step.behavior_ids.map((id) => emulated(id, references.get(id), step)));

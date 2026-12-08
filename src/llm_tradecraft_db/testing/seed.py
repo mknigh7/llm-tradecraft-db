@@ -1760,6 +1760,7 @@ class Seeder:
                     "actions": [lsass_action],
                     "cites": quoted(old["lsass"]),
                     "unsourced": [],
+                    "elsewhere": [],
                 },
                 {
                     "title": "Keep access with a task that runs at logon",
@@ -1772,18 +1773,22 @@ class Seeder:
                     # The step quotes nothing, and its path is not the report's.
                     "cites": [],
                     "unsourced": ["Microsoft\\Windows\\Maintenance"],
+                    "elsewhere": [],
                 },
                 {
                     "title": "Move to the file servers with PsExec",
                     "behavior_ids": [old["psexec"].id, theirs["psexec"].id],
                     "procedure": (
-                        "With the dumped administrator hash, run a command on <FILE_SERVER> "
-                        "through PsExec over the admin share. Leave PSEXESVC in place."
+                        "With the administrator hash dumped through `comsvcs.dll`, run a "
+                        "command on <FILE_SERVER> through PsExec over the admin share. "
+                        "Leave PSEXESVC in place."
                     ),
                     "actions": [],
                     # Only the newer report's behavior is quoted.
                     "cites": quoted(theirs["psexec"], "detail"),
                     "unsourced": [],
+                    # The first step's behavior holds it.
+                    "elsewhere": [{"code": "comsvcs.dll", "behavior_ids": [old["lsass"].id]}],
                 },
                 {
                     "title": "Copy staged data to cloud storage",
@@ -1795,6 +1800,7 @@ class Seeder:
                     "actions": [],
                     "cites": quoted(theirs["rclone"], "statement"),
                     "unsourced": [],
+                    "elsewhere": [],
                 },
             ],
             "platforms": ["Windows", "Active Directory"],
