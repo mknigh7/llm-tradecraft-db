@@ -445,7 +445,15 @@ def test_a_behavior_says_whose_it_is() -> None:
             {"id": 10, "statement": "Files were staged.", "actors": [], "tools": []},
         ],
         "technical_details": [],
-        "mentions": [],
+        "mentions": [
+            {
+                "surface_text": "Daggerfly",
+                "entity_kind": "actor",
+                "entity": {"id": 7, "name": "Evasive Panda", "kind": "actor"},
+                "start_line": 3,
+                "end_line": 3,
+            }
+        ],
     }
     shaped = render.evidence(answer)
     # An entity's name once, under whatever spellings; a waiting name as written.
@@ -454,7 +462,8 @@ def test_a_behavior_says_whose_it_is() -> None:
     assert not {"actors", "tools"} & set(shaped["behaviors"][1])
     assert "attributed" not in shaped
     # The entity's name finds the behaviors that are its own.
-    for text in ("evasive panda", "mgbot"):
+    # So does the name as the report writes it.
+    for text in ("evasive panda", "mgbot", "daggerfly"):
         assert [row["id"] for row in render.narrow(shaped, [], [text])["behaviors"]] == [4]
     # Evidence no model has attributed says so.
     assert render.evidence({**answer, "attribution": None})["attributed"] is False

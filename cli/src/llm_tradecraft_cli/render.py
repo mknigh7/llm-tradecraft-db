@@ -298,6 +298,9 @@ def narrow(shaped: dict[str, Any], kinds: list[str], texts: list[str]) -> dict[s
     behaviors = shaped.get("behaviors", [])
     details = shaped.get("technical_details", [])
     names = shaped.get("names", [])
+    # A behavior shows its names as their entities are called. A text
+    # that is in a name as the report writes it finds them as well.
+    written = {row["entity"] for row in names if row.get("entity") and _holds(texts, row["text"])}
     kept = [
         row
         for row in behaviors
@@ -310,6 +313,7 @@ def narrow(shaped: dict[str, Any], kinds: list[str], texts: list[str]) -> dict[s
             row.get("actors"),
             row.get("tools"),
         )
+        or written & {*row.get("actors", []), *row.get("tools", [])}
     ]
     of_kept = {row["id"] for row in kept}
     out = dict(shaped)
