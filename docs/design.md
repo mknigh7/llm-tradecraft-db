@@ -1454,8 +1454,9 @@ The use of one of these is a behavior and what was run is a technical
 detail; a name that could be either is not an entity. An address, a
 domain or a hash standing by itself is an indicator and no technical
 detail, also as the place something was downloaded from; inside a command
-line or a script it stays. A step the report states only in its title or
-summary is asked for like any other.
+line or a script it stays. A step the report states only in its summary
+or overview is asked for like any other. The title is not asked for: it
+is kept beside the text and has no line to cite.
 
 The first prompt version, `extraction-1`, took what comes with the
 operating system as a tool ("built into the system"), and such names

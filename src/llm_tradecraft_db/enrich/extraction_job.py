@@ -49,8 +49,8 @@ what end. Keep separate actions separate: a statement that covers several \
 unrelated techniques is several behaviors, even when the report lists them \
 together in one sentence or one table row. Cover the whole intrusion, \
 from how the attacker got in to the last thing they did: a step the report \
-states only in its title, summary, or overview is a behavior like any \
-other, with the lines that state it as its source. Leave out the victim's \
+states only in its summary or overview is a behavior like any other, \
+with the lines that state it as its source. Leave out the victim's \
 response, the vendor's products, detection advice, and general background.
 - classification: `report_supported` when the report states the behavior; \
 `inferred` when you conclude it from what the report shows without the \
