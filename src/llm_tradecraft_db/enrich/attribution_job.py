@@ -181,12 +181,12 @@ def has_run(extraction_id: Any) -> Any:
 
 def outside_chain(job: Job, report: Report) -> bool:
     """Whether a job that failed or was cancelled can be left behind by a
-    newer job of its report: an attribution or a mapping run again over
-    evidence that is published, which no later stage waits for. One in the
+    newer job of its report: an attribution, a mapping or a remap run
+    over evidence that is published, which no later stage waits for. One in the
     chain of a new extraction has to be retried, and a newer job would
     make that impossible."""
     return (
-        job.kind in (JobKind.ATTRIBUTION, JobKind.TECHNIQUE_MAPPING)
+        job.kind in (JobKind.ATTRIBUTION, JobKind.TECHNIQUE_MAPPING, JobKind.ATTACK_REMAP)
         and job.payload.get("extraction_id") == report.active_extraction_id
     )
 
@@ -292,10 +292,8 @@ def check(
         if ordinal not in ordinals:
             drop("unknown_behavior")
             continue
-        if ordinal in kept:
-            drop("repeated")
-            continue
-        mentions: list[int] = []
+        # A behavior given twice is one behavior with the names of both.
+        mentions = kept.setdefault(ordinal, [])
         for given in item["names"]:
             if not number(given):
                 drop("malformed")
@@ -305,6 +303,7 @@ def check(
                 drop("repeated")
             else:
                 mentions.append(names[given])
+    for ordinal, mentions in kept.items():
         # Every name on one behavior says nothing about it.
         drop("over_limit", max(0, len(mentions) - MAX_PER_BEHAVIOR))
         kept[ordinal] = mentions[:MAX_PER_BEHAVIOR]

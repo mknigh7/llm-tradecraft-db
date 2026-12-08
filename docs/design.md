@@ -1658,7 +1658,8 @@ The model goes by the cited lines and the text around them, never by
 what it knows of the name.
 
 *The check.* An item is left out and counted by reason when it is
-malformed, names a behavior or a name that was not sent, repeats a pair,
+malformed, names a behavior or a name that was not sent, repeats a pair
+(a behavior given twice has the names of both rows),
 or gives a behavior more than twelve names. An answer of which every
 item was left out is asked for again, as one of the wrong shape is: it
 would take the names off every behavior. An empty list is an answer.

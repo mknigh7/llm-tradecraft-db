@@ -89,8 +89,9 @@ def test_links_to_known_behaviors_and_names_are_kept() -> None:
             "junk",
         ]
     }
-    assert check(answer, dropped) == [(1, 101), (1, 103)]
-    assert dropped == {"repeated": 2, "unknown_name": 1, "malformed": 5, "unknown_behavior": 1}
+    # A behavior given twice has the names of both rows.
+    assert check(answer, dropped) == [(1, 101), (1, 103), (1, 102)]
+    assert dropped == {"repeated": 1, "unknown_name": 1, "malformed": 5, "unknown_behavior": 1}
 
 
 @pytest.mark.parametrize("answer", [None, [], {}, {"behaviors": "none"}, "text"])
@@ -297,15 +298,16 @@ def unattributed(committed: Committed, model) -> int:
     return report_id
 
 
+@pytest.mark.parametrize("kind", ["technique_mapping", "attack_remap"])
 def test_a_mapping_run_again_that_was_cancelled_does_not_hold_the_command_back(
-    committed: Committed, model, release, capsys: pytest.CaptureFixture[str]
+    kind: str, committed: Committed, model, release, capsys: pytest.CaptureFixture[str]
 ) -> None:
     report_id = unattributed(committed, model)
     with committed() as session:
         active = session.get(Report, report_id).active_extraction_id
         session.add(
             Job(
-                kind="technique_mapping",
+                kind=kind,
                 state="cancelled",
                 report_id=report_id,
                 payload={"extraction_id": active, "attack_version": "1"},
