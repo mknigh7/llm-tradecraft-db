@@ -415,6 +415,23 @@
   color: var(--text-muted);
 }
 
+/* What the step quotes of the behavior, and what it does not. */
+.quotes {
+  color: var(--text-secondary);
+  font-size: var(--size-m);
+  overflow-wrap: anywhere;
+}
+
+.unquoted,
+.unsourced {
+  max-width: 72ch;
+  color: var(--amber);
+  font-size: var(--size-m);
+  /* A path keeps its spaces. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .lost {
   padding-bottom: var(--space-4);
   color: var(--red);

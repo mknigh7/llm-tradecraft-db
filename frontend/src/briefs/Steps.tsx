@@ -21,13 +21,18 @@ import {
   emulatedBy,
   linesWords,
   lostWords,
+  QUOTES,
+  QUOTES_NOTHING,
+  quotedBy,
   sourceTitle,
   stepNumber,
   stepSuperseded,
   techniqueChips,
+  unsourcedWords,
   type Brief,
   type Emulated,
   type Reference,
+  type Step,
 } from "./words";
 
 type Behavior = NonNullable<Reference["behavior"]>;
@@ -97,8 +102,31 @@ function Cited({ reportId, report, behavior }: { reportId: number; report: strin
   );
 }
 
+/** "This step quotes lines 30–31, its statement": what of the behavior the
+    step was checked against when the brief was drafted. */
+function Quotes({ step, behaviorId, reportId }: { step: Step; behaviorId: number; reportId: number }) {
+  const quoted = quotedBy(step, behaviorId, reportId);
+  if (quoted === null) return null;
+  if (quoted.lines.length === 0 && quoted.parts.length === 0) {
+    return <div className={styles.unquoted}>{QUOTES_NOTHING}</div>;
+  }
+  return (
+    <div className={styles.quotes}>
+      {QUOTES}
+      {quoted.lines.map((line, index) => (
+        <span key={line.to}>
+          {index > 0 ? ", " : ""}
+          <Link to={line.to}>{line.label}</Link>
+        </span>
+      ))}
+      {quoted.lines.length > 0 && quoted.parts.length > 0 ? ", " : ""}
+      {quoted.parts.join(", ")}
+    </div>
+  );
+}
+
 /** One behavior a step emulates. */
-function Emulates({ emulated, brief }: { emulated: Emulated; brief: Brief }) {
+function Emulates({ emulated, brief, step }: { emulated: Emulated; brief: Brief; step: Step }) {
   const reference = emulated.reference;
   const behavior = reference?.behavior ?? null;
   if (reference === null || reference.deleted || behavior === null) {
@@ -139,6 +167,7 @@ function Emulates({ emulated, brief }: { emulated: Emulated; brief: Brief }) {
           {reference.superseded ? <span className={styles.superseded}>superseded</span> : null}
         </div>
       ) : null}
+      <Quotes step={step} behaviorId={behavior.id} reportId={reference.report_id} />
       <Cited reportId={reference.report_id} report={report} behavior={behavior} />
     </div>
   );
@@ -159,6 +188,9 @@ export function Steps({ brief }: { brief: Brief }) {
             <div className={styles.stepBody}>
               <div className={styles.stepTitle}>{step.title}</div>
               <div className={styles.procedure}>{step.procedure}</div>
+              {unsourcedWords(step) !== "" ? (
+                <div className={styles.unsourced}>{unsourcedWords(step)}</div>
+              ) : null}
               {step.actions.length > 0 ? (
                 <div className={styles.chips}>
                   {step.actions.map((action, at) => (
@@ -169,7 +201,7 @@ export function Steps({ brief }: { brief: Brief }) {
                 </div>
               ) : null}
               {emulated.map((one) => (
-                <Emulates key={one.id} emulated={one} brief={brief} />
+                <Emulates key={one.id} emulated={one} brief={brief} step={step} />
               ))}
             </div>
           </li>

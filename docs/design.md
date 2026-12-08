@@ -3038,7 +3038,8 @@ section 8.5: descending ID, `before` and `limit`, `q` a literal substring.
 
 ### 8.1d Campaigns and briefs as built
 
-**Built** (no migration; the `brief_draft` job kind and `MODEL_BRIEF`).
+**Built** (no migration; the `brief_draft` job kind and `MODEL_BRIEF`;
+prompt `brief-2` since 2026-12-08, which added a step's quotes).
 Reads are open to `reader`; writes need `operator` and are audited.
 
 - **Campaigns.** `GET /campaigns` lists them newest first with counts of
@@ -3074,11 +3075,45 @@ Reads are open to `reader`; writes need `operator` and are audited.
   actors and tools from the names it was shown. A step that names no
   behavior, or one that was not offered, makes the answer invalid; a name
   that was not offered is left out and counted.
-- **A brief's content** holds behaviors by ID only. The model writes no
-  citations: a behavior's statement, citations, and mappings are read
-  from the behavior when the brief is fetched, so a citation always
-  exists in its report, and a brief does not copy report text beyond what
-  the model wrote. Suggested actions are attached by the code from the
+- **A step's citations.** For every behavior a step names the model is
+  asked for at least one quote: words copied from the behavior's cited
+  lines, a technical detail, its statement, or a linked procedure. The
+  code looks each quote up in that behavior, ignoring case and runs of
+  white space, in that order of places. Cited ranges whose lines follow
+  one another are read as one text, so a quote can run over both; where
+  lines are left out between two ranges the request shows `[...]`. A
+  quote that is found becomes a
+  `cite` of the step: the behavior, where it was found (`lines`,
+  `detail`, `statement`, `procedure`), and for lines the first and last
+  report line. The quoted words are not kept, so a quote may hold an
+  address. A quote that is not found (`quote_not_found`), is shorter
+  than eight characters, or names a behavior the step does not
+  (`quote_other_behavior`) is left out and counted; it does not make the
+  answer invalid, because a retry is a paid request and the brief shows
+  what is missing instead: a behavior of a step that no cite names was
+  quoted nowhere. Only an answer without a `quotes` list is invalid.
+- **Code in a procedure.** The prompt asks for every command, path, key
+  and file name between backticks, as the behavior gives it. Each such
+  piece of four characters or more, and each line of a fenced block, is
+  looked up in the step's behaviors the same way; a placeholder such as
+  `<C2_HOST>` stands for any text, so the parts around it have to stand
+  in one place of a behavior in their order. A piece is found as whole
+  words: `app.conf` is not found in `app.conf.bak`. A piece that is only
+  a placeholder is not looked up. What is found nowhere is
+  listed in the step's `unsourced`.
+- **Behavior numbers.** The model is told not to write the request's
+  numbers (`B3`) in its text, since a reader never sees them. Where it
+  does, outside backticks, the number of an offered behavior is replaced
+  by the behavior's number on its report (`B7`, or `B7 of report 12`
+  when the brief has several reports) and counted as `relabelled`. Code is left as it is.
+- **The job's record** adds `cites`, `unquoted` (behaviors of a step that
+  no cite names), `unsourced` and `relabelled` to its counts.
+- **A brief's content** holds behaviors by ID only, and a step's
+  citations as places. A behavior's statement, citations, and mappings
+  are read from the behavior when the brief is fetched, so a citation
+  always exists in its report, and a brief does not copy report text
+  beyond what the model wrote. A step of a brief drafted before `brief-2`
+  has null `cites` and `unsourced`. Suggested actions are attached by the code from the
   `Action` links of the behaviors' procedures.
 - **Indicator rule.** Every text the model wrote is checked by patterns
   for URLs, IP addresses, email addresses, and domains, plain or
@@ -3743,9 +3778,11 @@ Brief {id}, drafted {created_at, date} by {model_id}, prompt {prompt_version}.
 
 {step.procedure}
 
+Not found in the behaviors of this step: `{code}`, `{code}`
+
 Emulates:
 
-- B{ordinal}, report {report_id}: {statement} ({classification}, {confidence}; verified). {ATT&CK IDs}. Cited: L120-L134, F3.
+- B{ordinal}, report {report_id}: {statement} ({classification}, {confidence}; verified). {ATT&CK IDs}. Cited: L120-L134, F3. Step quotes: L121-L122, a technical detail.
 
 Suggested actions:
 
@@ -3772,6 +3809,12 @@ Suggested actions:
   actions", which is left out of a step that has none.
 - "verified" is written only for a verified behavior. The ATT&CK IDs are
   those of the behavior's active mappings.
+- "Step quotes" lists the step's cites of the behavior (section 8.1d):
+  line ranges, then "a technical detail", "its statement", "a linked
+  procedure", each once. A behavior with none reads "Step quotes nothing
+  of it." The "Not found" line is written only when the step's
+  `unsourced` has entries, each as code. A brief drafted before steps had
+  citations has neither.
 - The objective, steps, platforms, uncertainties and "not reproduced" are
   the brief as drafted and never change. A behavior's statement,
   citations and mappings are read when the export is made (section 8.1d),
@@ -4059,8 +4102,9 @@ why.
   fetch briefs but not create them.
 
 Section 8.1d records how this was built. Two points differ from the text
-above. The model does not write citations: a step names behaviors, and
-their citations are read from the behaviors, so "every citation must
+above. The model does not write citations as line numbers: a step names
+behaviors and quotes from them, the code finds each quote in the
+behavior, and only the place found is kept, so "every citation must
 exist" holds by construction. And a draft that breaks the indicator rule
 is tried again before the job fails.
 
@@ -4328,6 +4372,7 @@ log (section 12) and the deferred list (section 13).
 | 2026-12-05 | `reportpdf` is installed from its git repository, `github.com/mknigh7/reportpdf`, at the tag `v0.3.0`: the repository is public now, so a build needs no token, which was the reason for the wheel in `vendor/` (2026-11-13). `vendor/` is removed. The lock file holds the commit; the image build installs `git` and needs to reach GitHub. This also takes the library from 0.2.0 to 0.3.0. |
 | 2026-12-06 | `reportpdf` is installed from PyPI, where 0.3.0 is now published: the same files as the tag `v0.3.0`. The git source, and `git` in the image, are removed, so a build no longer needs GitHub or Debian's mirrors. uv's waiting time for new releases, where one is set, is switched off for this package alone, as it is our own. |
 | 2026-12-07 | The extraction and mapping prompts are narrowed (`extraction-3`, `mapping-2`, section 6.11). A tool is a program for offensive or dual use that the attacker brings, in the words of the names policy; ordinary software, services, runtimes, packers and code libraries are no entities, nor is a sample's file name malware; an address or hash by itself is no technical detail. A mapping is a technique the behavior shows: how something was once obtained and mechanisms every program uses are left out, and a mapping inferred with low confidence is dropped by the check (`weak`). Each was tried beside the old prompt on six reports, nothing stored: rejected tool names 17 to 5, mappings a behavior 2.5 to 1.8 with the high-confidence ones unchanged. Stored evidence keeps its versions; no report is extracted or mapped again by this change. |
+| 2026-12-08 | A brief's steps carry citations of their own (`brief-2`, section 8.1d; no migration, no further model request). The model quotes, for each behavior a step names, the words the step carries out; the code finds each quote in the behavior and keeps where it stood, as report lines or a part of the behavior, never the words. Code written between backticks in a procedure is looked up in the step's behaviors too, and what is in none of them is listed on the step. Neither check fails a draft: a retry costs a request, so the brief shows what was not found, on its page, in the export and in the API. The request's own behavior numbers in the prose are replaced by the numbers a reader sees. Briefs drafted before are unchanged and say nothing of quotes. Not tried with a real model yet. |
 | 2026-12-07 | Behaviors say whose they are (`attribution-1`, sections 6.11 and 7.3a, migration 0018). A stage of its own after technique mapping asks a model, for each behavior, which of the report's names it belongs to: the actor the report says did it and the software it was done with. Chosen over a field in the extraction document, with the user, because a stage can be run over published evidence without making new behaviors, which would lose what operators verified and linked, and because the extraction prompt, just tuned, stays as it is; the cost is one more request for a report. A pair is of a behavior and a mention, so name decisions change nothing in it. Search's `actors` and `tools` filters now match by behaviors; `mentions: true` gives the old matching, and a report with no run is matched as before until `llm-tradecraft-admin attribution queue` has covered it. `behavior_tool`, which only test data wrote, is dropped. Not tried on real reports yet. |
 
 ## 13. Deferred

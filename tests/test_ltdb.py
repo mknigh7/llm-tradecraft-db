@@ -625,6 +625,20 @@ def test_an_operator_curates_and_drafts(ltdb, published, committed, model) -> No
     status, out, _ = ltdb("brief", listed["id"], "--json")
     brief = json.loads(out)
     assert brief["steps"][0]["behavior_ids"] == [published.first]
+    # Its steps were checked; a step of an older brief says it was not.
+    assert "checked" not in brief["steps"][0]
+    old = {
+        "id": 1,
+        "campaign": {"id": 1, "name": "One"},
+        "version": 1,
+        "latest": True,
+        "created_at": "2026-11-01T00:00:00Z",
+        "model_id": "m",
+        "content": {"steps": [{"title": "One", "cites": None}, {"title": "Two", "cites": []}]},
+        "source_reports": [],
+        "referenced_behaviors": [],
+    }
+    assert render.brief(old)["steps"] == [{"title": "One", "checked": False}, {"title": "Two"}]
     assert brief["behaviors"][0]["cites"] == ["L3", "F1"]
     assert brief["tags"][0]["key"] == "quarter"
     status, out, _ = ltdb("brief", listed["id"])

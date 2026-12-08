@@ -101,10 +101,15 @@ before relying on it.
 
 ### Briefs and campaigns
 
-- **A brief's steps can name the wrong behaviors.** The check proves each cited behavior was offered to the model, not that it is the one the step describes. Steps carry no citations of their own, the text can refer to behaviors by labels that are neither their ID nor their number, and details such as paths can differ from the source report. A brief is a draft to be checked against its reports.
+- **A step's citations show what was copied, not that the prose is right.** Since `brief-2` a step says where the words it quoted of each behavior stand, and which code in its procedure none of its behaviors holds. A quote that is found proves those words are in the behavior, not that the step describes them faithfully; a behavior the step quotes nowhere, and unsourced code, are marked and not refused. Only code written between backticks is looked up, so a path the model wrote as plain text is not checked. A brief is still a draft to be checked against its reports.
+- **`brief-2` has not been run with a real model.** How often its quotes are found word for word, and how much of a procedure is reported as not found because the model completed a command, is not known. Briefs drafted before it have no step citations and are not drafted again by themselves.
+- **Part of a path counts as found.** Code in a procedure is found when it stands in a behavior as whole words, so a folder of a longer path, or a file name without its folder, is not reported as changed.
+- **Code and quotes are compared without regard to case**, so a path whose capitals the model changed is not reported. A range of the request's behavior numbers in the prose (`B1-B3`) is not rewritten, or is rewritten end by end.
+- **Code wrapped over two lines inside one pair of backticks is not looked up**, and a quote that mixes lines with and without the request's margin, or that holds the text ` [cut]`, is not found.
+- **A quote found in a technical detail, the statement or a procedure does not say which one.** The page and the export name the kind of place only.
 - **The indicator rule is a set of patterns.** A domain with an ending not on its list, or written with an upper-case ending, passes; a bare file name such as `a.com` is refused. A draft that breaks the rule is retried.
 - **Multi-report briefs are barely tried.** Almost all drafting was from a single report.
-- **A brief whose source report was deleted keeps its steps without citations.** A brief drafted while a name is being reopened can read that name twice, as the entity and as written.
+- **A brief whose source report was deleted keeps its steps, and the line numbers its steps quoted, but nothing to read them in:** the behaviors and their citations are gone with the report. A brief drafted while a name is being reopened can read that name twice, as the entity and as written.
 
 ### ATT&CK loading and upgrades
 

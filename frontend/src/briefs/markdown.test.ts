@@ -592,4 +592,52 @@ describe("escaping", () => {
     expect(text).toContain("version 1000\n");
     expect(text).toContain("Brief 1234567, drafted");
   });
+
+  it("says what each step quotes of its behaviors, and what of its procedure no behavior holds", () => {
+    const one = behavior(7, 2, "A task runs at logon.");
+    const two = behavior(8, 3, "The loader is copied.");
+    const text = briefMarkdown(
+      brief({
+        referenced_behaviors: [reference(one, 10), reference(two, 10)],
+        content: {
+          ...brief().content,
+          steps: [
+            {
+              title: "A step",
+              behavior_ids: [7, 8],
+              procedure: "Run `schtasks /create`.",
+              actions: [],
+              cites: [
+                { behavior_id: 7, found_in: "lines", start_line: 121, end_line: 122 },
+                { behavior_id: 7, found_in: "lines", start_line: 121, end_line: 122 },
+                { behavior_id: 7, found_in: "lines", start_line: 130, end_line: 130 },
+                { behavior_id: 7, found_in: "detail", start_line: null, end_line: null },
+              ],
+              unsourced: ["schtasks /create", "a`b  [x](y)"],
+            },
+          ],
+        },
+      }),
+    );
+    expect(text).toContain(
+      "Not found in the behaviors of this step: `schtasks /create`, ``a`b  [x](y)``\n\nEmulates:",
+    );
+    expect(text).toContain("Cited: L120-L134. Step quotes: L121-L122, L130, a technical detail.\n");
+    expect(text).toContain("Cited: L120-L134. Step quotes nothing of it.\n");
+  });
+
+  it("says nothing of quotes for a brief drafted before steps had them", () => {
+    const one = behavior(7, 2, "A task runs at logon.");
+    const text = briefMarkdown(
+      brief({
+        referenced_behaviors: [reference(one, 10)],
+        content: {
+          ...brief().content,
+          steps: [{ title: "A step", behavior_ids: [7], procedure: "Do it.", actions: [], cites: null }],
+        },
+      }),
+    );
+    expect(text).not.toContain("Step quotes");
+    expect(text).not.toContain("Not found");
+  });
 });
