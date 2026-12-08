@@ -1580,6 +1580,17 @@ Web Protocols), and one with an example of a web shell was refused
 eight times in eight for one report. That report is refused six times in
 eight under `mapping-1` and under `mapping-2` alike.
 
+*The development corpus mapped again* (2026-12-07, 77 ready reports).
+72 were mapped with `mapping-2`; five were refused by the provider four
+times each and keep their `mapping-1` run. On the 72, mappings went from
+4,570 to 3,426 (2.3 to 1.7 a behavior), inferred ones from 1,112 to 69,
+and those supported with high confidence from 1,797 to 1,777. The check
+dropped 195 as `weak` and 7 over the limit of eight. Behaviors with no
+technique rose to 214 of 1,973, from under 50: more than the trial's six
+of 149 foretold. Most describe how a malware works inside (its logs, its
+licence key, a local listener); some have a technique that the prompt
+now misses.
+
 A rationale that cannot be stored or is longer than 1,000 characters is
 left out and its mapping kept. An answer that is not a list of mappings is
 asked for again, and a cut-off batch, or one refused twice in a row (see
