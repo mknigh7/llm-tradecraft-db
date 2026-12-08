@@ -612,7 +612,9 @@ COMMANDS: tuple[Command, ...] = (
             "the reports of one cluster once: few reports are clustered, so several "
             "publishers' reports of one intrusion usually count as several. A mapping is a "
             "model's: `search --technique ID` with the same filters gives the reports "
-            "behind a number, and their evidence the behaviors. Nothing is counted by the "
+            "behind a number, and their evidence the behaviors. That search includes a "
+            "technique's sub-techniques, so for a technique that has them it gives the "
+            "reports of the `--rollup` number. Nothing is counted by the "
             "victim's sector or country unless reports carry a tag for it (`ltdb tags`)."
         ),
         prepare=_count,
