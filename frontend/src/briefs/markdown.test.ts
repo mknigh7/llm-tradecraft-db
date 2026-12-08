@@ -192,8 +192,14 @@ const html = (markdown: string) =>
 
 /** The text of rendered HTML: the tags taken away, the entities read. */
 function textOf(rendered: string): string {
-  return rendered
-    .replace(/<[^>]*>/g, "")
+  // Again until nothing is left of a tag: what one pass takes away can
+  // leave the start of another behind.
+  let bare = rendered;
+  for (let before = ""; before !== bare; ) {
+    before = bare;
+    bare = bare.replace(/<[^>]*>/g, "");
+  }
+  return bare
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')

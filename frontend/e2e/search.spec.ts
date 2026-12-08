@@ -40,6 +40,7 @@ import {
   storedKey,
   test,
 } from "./fixtures";
+import { endsWith } from "./support/address";
 import type { Api } from "./support/api";
 
 const START = new Date("2026-11-13T10:00:00Z");
@@ -237,7 +238,7 @@ test("a search opened from its address runs once and shows the same result", asy
   expect(bodies(api)).toEqual([SAMPLE_BODY, SAMPLE_BODY]);
   expect(await results(page).innerText()).toBe(shown);
   await expect(box(page)).toHaveValue(QUERY);
-  await expect(page).toHaveURL(new RegExp(`${SAMPLE_ADDRESS.replace(/[+?]/g, "\\$&")}$`));
+  await expect(page).toHaveURL(endsWith(SAMPLE_ADDRESS));
 });
 
 test("a citation's link carries the report and the line range, the behavior or the figure", async ({
@@ -410,7 +411,7 @@ test("at the limit: the footer says more match, and 'Show up to 50' asks for 50"
   );
   await more(page).focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(new RegExp(`${SAMPLE_ADDRESS.replace(/[+?]/g, "\\$&")}&limit=50$`));
+  await expect(page).toHaveURL(endsWith(`${SAMPLE_ADDRESS}&limit=50`));
   await expect(headline(page)).toHaveText(
     "Top 23 reports · matched by words and by meaning · quality 0.30 and above",
   );
@@ -694,7 +695,7 @@ test("'Search' with nothing changed makes the same search again", async ({ page,
   await answered(page);
   expect(bodies(api)).toEqual([SAMPLE_BODY, SAMPLE_BODY]);
   await expect(cards(page)).toHaveCount(4);
-  await expect(page).toHaveURL(new RegExp(`${SAMPLE_ADDRESS.replace(/[+?]/g, "\\$&")}$`));
+  await expect(page).toHaveURL(endsWith(SAMPLE_ADDRESS));
 });
 
 test("'Clear' leaves for Reports with no search and no filter", async ({ page, api }) => {
@@ -1245,7 +1246,7 @@ test("a key refused as the page opens: the dialog, nothing shown, and a new key 
   const made = searches(api).filter((call) => call.key === "ltdb_operator");
   expect(made.map((call) => call.body)).toEqual([SAMPLE_BODY]);
   expect(api.log().length).toBeGreaterThan(before);
-  await expect(page).toHaveURL(new RegExp(`${SAMPLE_ADDRESS.replace(/[+?]/g, "\\$&")}$`));
+  await expect(page).toHaveURL(endsWith(SAMPLE_ADDRESS));
 });
 
 // Roles.

@@ -40,6 +40,7 @@ import {
   TEST_KEY,
   test,
 } from "./fixtures";
+import { endsWith } from "./support/address";
 import type { Api } from "./support/api";
 
 const START = new Date("2026-11-13T10:00:00Z");
@@ -1547,7 +1548,7 @@ test("from a search: a hit's title opens the report, which leads back to the res
   await tabs(page).getByRole("link", { name: "Full text" }).click();
   await expect(back).toHaveAttribute("href", SAMPLE_ADDRESS);
   await back.click();
-  await expect(page).toHaveURL(new RegExp(`${SAMPLE_ADDRESS.replace(/[?+]/g, "\\$&")}$`));
+  await expect(page).toHaveURL(endsWith(SAMPLE_ADDRESS));
   await expect(page.getByRole("region", { name: "Matching reports" }).getByRole("article")).toHaveCount(4);
 });
 
