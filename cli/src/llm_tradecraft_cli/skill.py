@@ -77,8 +77,10 @@ How the filters match:
   entities: built-in commands such as `vssadmin`, file names, a new
   actor's name. When a search finds nothing, the answer says which filter
   value matched no report; look for that name as the query instead.
-- A report that `--actor` finds may name the actor only once, in a
-  comparison: see the first task below.
+- `--actor` and `--tool` find the reports with a behavior of the actor,
+  or done with the tool. A report that only names it, as in a comparison,
+  is found with `--mentions`. A report whose behaviors no model has
+  attributed yet is found by the name alone: see the first task below.
 - `--technique` takes an ATT&CK ID. `ltdb techniques --q` finds the ID of
   a name.
 - `--platform` and `--publisher` match every value with the given words
@@ -106,11 +108,17 @@ ltdb evidence REPORT_ID --q "Lazarus Group" --json
 ltdb evidence REPORT_ID --json
 ```
 
-A report found by an actor may only mention it, and its behaviors do not
-say whose they are. So ask its evidence for the actor first, by the name
-the database has for it: `names` says where the report names the actor,
-under whatever spelling, and those lines say whether the report is about
-it. A report with no such name was linked to the actor by an operator.
+A behavior says whose it is: `actors` are the actors the report says did
+it, `tools` the tools and malware it was done with. `--q` with the name
+the database has for the actor shows those behaviors. A model read the
+report to say so, and can be wrong: the cited lines decide. A behavior
+with neither is one the report gives to no one it names.
+
+Evidence with `"attributed": false` is older: no behavior in it says
+whose it is, and the report was found because it names the actor, perhaps
+only once. Then `names` says where the report names the actor, under
+whatever spelling, and those lines say whether the report is about it. A
+report with no such name was linked to the actor by an operator.
 
 How is a technique carried out? Find the ID, then rank the reports mapped
 to it by a question, or list the behaviors mapped to it report by report,

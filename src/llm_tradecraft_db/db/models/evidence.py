@@ -247,6 +247,8 @@ class EntityMention(Base):
         # Target for entity links, which must match the report and the entity.
         UniqueConstraint("id", "report_id", "entity_id"),
         UniqueConstraint("id", "extraction_id", "entity_id"),
+        # Target for a behavior's link to the name, resolved or not.
+        UniqueConstraint("id", "extraction_id"),
         *source_location_checks(),
         CheckConstraint(
             "(status = 'resolved') = (entity_id IS NOT NULL)", name="resolved_has_entity"

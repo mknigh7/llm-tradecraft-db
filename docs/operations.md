@@ -53,6 +53,7 @@ not print its values into a log or a conversation.
 | `LITELLM_BASE_URL` | The model proxy's address, as a container reaches it: a host name or network address, not `localhost`. Use `https://`; over plain HTTP the key below crosses the network unprotected. |
 | `LITELLM_API_KEY` | The model proxy's key for this application. |
 | `MODEL_EXTRACTION`, `MODEL_MAPPING`, `MODEL_FIGURE`, `MODEL_BRIEF`, `MODEL_EMBEDDING` | The aliases the model proxy knows the models by. The defaults are `extraction`, `mapping`, `figure`, `brief`, `embedding`. |
+| `MODEL_ATTRIBUTION` | The alias of the model that says whose each behavior is. Left out: the extraction alias. |
 | `SITE_ADDRESS`, `TLS_CERT_FILE`, `TLS_KEY_FILE`, `PROXY_HTTPS_BIND`, `PROXY_HTTPS_PORT` | HTTPS; section 4. |
 | `BACKUP_DIR`, `BACKUP_UID`, `BACKUP_GID` | Where the dumps go and whose they are; section 7. |
 
@@ -557,6 +558,28 @@ original, which a region of a PDF is, is left as it is: the original is
 kept, so a WebP beside it would add to what is stored. PostgreSQL reuses the room the PNGs took for new rows; the files
 of the database shrink only with `VACUUM FULL blob` (which locks the
 table while it runs) and the dumps shrink by themselves.
+
+#### Once, after the upgrade to migration 0018
+
+From 0018 on, a new report's behaviors say which actor did them and
+which tools they were done with, and a search by actor or tool finds a
+report by those behaviors. The reports that are there have none: they
+are found by every name they mention, as before, until a model has read
+them once more. That is one request to the extraction model for each
+report, of about the size of its extraction's input, so it costs what
+the provider charges for it. Try a few first:
+
+```bash
+docker compose --profile admin run --rm admin attribution queue --limit 5
+```
+
+It queues a job for each of the oldest `ready` reports that has none
+and prints their IDs; the workers do the rest, and Jobs shows them as
+"Attribution". Read the behaviors of those reports, then run it without
+`--limit` for the rest. A report with a job queued or running is passed
+over and named; run the command again later for it. `--report ID`
+queues one report, and `--again` replaces what an earlier run said. A
+job that fails leaves its report as it was.
 
 ### A changed setting
 

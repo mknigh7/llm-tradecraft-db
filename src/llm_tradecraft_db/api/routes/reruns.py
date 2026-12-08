@@ -1,6 +1,6 @@
 """Work an operator starts again on what is already published: a new
-extraction, a new technique mapping, and the embedding backfill (design
-6.8, 7.1a)."""
+extraction, a new technique mapping, a new attribution of behaviors to
+names, and the embedding backfill (design 6.8, 6.11, 7.1a)."""
 
 from fastapi import APIRouter
 from sqlalchemy import select
@@ -108,6 +108,30 @@ def map_report(report_id: RowId, session: SessionDep, principal: Operator) -> Jo
     payload = {"extraction_id": report.active_extraction_id, "attack_version": version}
     return _queue(
         session, report, JobKind.TECHNIQUE_MAPPING, payload, principal.prefix, "report.map"
+    )
+
+
+@router.post(
+    "/reports/{report_id}/attributions",
+    operation_id="attribute_report",
+    tags=["reports"],
+    status_code=202,
+    responses=errors.responses(404, 409, 503),
+)
+def attribute_report(report_id: RowId, session: SessionDep, principal: Operator) -> JobOut:
+    """Have a model say again, or for the first time, which actor and
+    which tools each behavior of a `ready` report belongs to.
+
+    Returns the attribution job. The behaviors stay as they are, with what
+    an operator set on them. When the job succeeds, its links replace
+    those of the run before in one step. For evidence published before
+    behaviors were attributed, this is what makes the `actors` and `tools`
+    search filters go by behaviors and not by the names a report mentions.
+    """
+    report = _ready(session, report_id)
+    payload = {"extraction_id": report.active_extraction_id}
+    return _queue(
+        session, report, JobKind.ATTRIBUTION, payload, principal.prefix, "report.attribute"
     )
 
 

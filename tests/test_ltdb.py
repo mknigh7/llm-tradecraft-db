@@ -48,7 +48,8 @@ def test_the_skill_file_matches_the_commands() -> None:
     # What a trial of the skill showed a reader gets wrong without being told.
     for said in (
         "`wbadmin` does not find\n  `wbadmin.exe`",
-        "A report found by an actor may only mention it",
+        "A behavior says whose it is",
+        "is found with `--mentions`",
         "search by `--tool` too",
         "With `--kind`: the details of that kind that have the text.",
         "In technical\n  details and names it is matched as written",
@@ -413,6 +414,59 @@ def test_a_reader_searches_and_fetches(ltdb, published) -> None:
         status, out, error = ltdb(*words)
         assert (status, error) == (0, ""), words
         assert out.strip(), words
+
+
+def test_a_behavior_says_whose_it_is() -> None:
+    answer = {
+        "report_id": 1,
+        "extraction": {"id": 2},
+        "attribution": {"id": 3},
+        "behaviors": [
+            {
+                "id": 4,
+                "statement": "The actor ran the loader.",
+                "actors": [
+                    {"mention_id": 5, "name": "the Panda", "kind": "actor", "entity": None},
+                    {
+                        "mention_id": 6,
+                        "name": "Bronze Highland",
+                        "kind": "actor",
+                        "entity": {"id": 7, "name": "Evasive Panda", "kind": "actor"},
+                    },
+                    {
+                        "mention_id": 8,
+                        "name": "Daggerfly",
+                        "kind": "actor",
+                        "entity": {"id": 7, "name": "Evasive Panda", "kind": "actor"},
+                    },
+                ],
+                "tools": [{"mention_id": 9, "name": "MgBot", "kind": "malware", "entity": None}],
+            },
+            {"id": 10, "statement": "Files were staged.", "actors": [], "tools": []},
+        ],
+        "technical_details": [],
+        "mentions": [],
+    }
+    shaped = render.evidence(answer)
+    # An entity's name once, under whatever spellings; a waiting name as written.
+    assert shaped["behaviors"][0]["actors"] == ["the Panda", "Evasive Panda"]
+    assert shaped["behaviors"][0]["tools"] == ["MgBot"]
+    assert not {"actors", "tools"} & set(shaped["behaviors"][1])
+    assert "attributed" not in shaped
+    # The entity's name finds the behaviors that are its own.
+    for text in ("evasive panda", "mgbot"):
+        assert [row["id"] for row in render.narrow(shaped, [], [text])["behaviors"]] == [4]
+    # Evidence no model has attributed says so.
+    assert render.evidence({**answer, "attribution": None})["attributed"] is False
+
+    # A name that reports only mention: the way to those reports, and no
+    # advice to look for a name the database already has.
+    said = render._unmatched(
+        [{"filter": "actors", "value": "APT41", "similar": [], "known": True, "mentioned": True}]
+    )
+    assert len(said) == 1
+    assert said[0].startswith("Reports name the actor `APT41`, but none attributes a behavior")
+    assert "`--mentions` finds the reports that only name it." in said[0]
 
 
 def test_errors_are_said_plainly(ltdb, published, tmp_path: Path) -> None:

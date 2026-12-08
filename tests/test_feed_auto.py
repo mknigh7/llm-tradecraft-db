@@ -47,6 +47,7 @@ DESCRIBED = {"description": "A process tree.", "text": "cmd.exe"}
 AFTER_EXTRACTION = [
     JobKind.NORMALIZATION,
     JobKind.TECHNIQUE_MAPPING,
+    JobKind.ATTRIBUTION,
     JobKind.ENTITY_RESOLUTION,
     JobKind.INDEXING,
     JobKind.QUALITY_SCORING,

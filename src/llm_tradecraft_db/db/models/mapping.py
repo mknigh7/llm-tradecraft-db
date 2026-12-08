@@ -195,43 +195,75 @@ class BehaviorProcedure(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
-class BehaviorTool(Base):
-    """A tool used in a behavior."""
+class AttributionRun(Base):
+    """One pass in which a model said which of an extraction's names each
+    of its behaviors belongs to (design 6.11)."""
 
-    __tablename__ = "behavior_tool"
+    __tablename__ = "attribution_run"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["extraction_id", "report_id"],
+            ["extraction.id", "extraction.report_id"],
+            name="fk_attribution_run_extraction",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("id", "extraction_id"),
+        CheckConstraint("input_tokens >= 0 AND output_tokens >= 0", name="tokens_nonnegative"),
+        Index("ix_attribution_run_extraction_id", "extraction_id"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    extraction_id: Mapped[int] = mapped_column(BigInteger)
+    report_id: Mapped[int] = mapped_column(BigInteger)
+    job_id: Mapped[int | None] = mapped_column(
+        ForeignKey("job.id", ondelete="SET NULL"), index=True
+    )
+    prompt_version: Mapped[str] = mapped_column(Text)
+    model_alias: Mapped[str] = mapped_column(Text)
+    # Null when the extraction had no behavior or no name, and no model
+    # was asked.
+    model_id: Mapped[str | None] = mapped_column(Text)
+    input_tokens: Mapped[int | None]
+    output_tokens: Mapped[int | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class BehaviorMention(Base):
+    """A behavior and a name of the same extraction that it belongs to: the
+    actor the report says did it, or software it was done with.
+
+    The link is to the name as the report writes it. The entity follows
+    from what the mention is resolved to, so nothing here changes when a
+    name is decided, reopened, or its entity deleted. An extraction has
+    the links of its latest run only.
+    """
+
+    __tablename__ = "behavior_mention"
     __table_args__ = (
         ForeignKeyConstraint(
             ["behavior_id", "extraction_id"],
             ["behavior.id", "behavior.extraction_id"],
-            name="fk_behavior_tool_behavior",
+            name="fk_behavior_mention_behavior",
             ondelete="CASCADE",
         ),
-        # The mention must be in the behavior's extraction and resolved to this tool.
         ForeignKeyConstraint(
-            ["mention_id", "extraction_id", "entity_id"],
-            [
-                "entity_mention.id",
-                "entity_mention.extraction_id",
-                "entity_mention.entity_id",
-            ],
-            name="fk_behavior_tool_mention",
+            ["mention_id", "extraction_id"],
+            ["entity_mention.id", "entity_mention.extraction_id"],
+            name="fk_behavior_mention_mention",
             ondelete="CASCADE",
         ),
-        Index("ix_behavior_tool_mention_id", "mention_id"),
         ForeignKeyConstraint(
-            ["entity_id", "entity_kind"],
-            ["entity.id", "entity.kind"],
-            name="fk_behavior_tool_entity",
+            ["attribution_run_id", "extraction_id"],
+            ["attribution_run.id", "attribution_run.extraction_id"],
+            name="fk_behavior_mention_run",
+            ondelete="CASCADE",
         ),
-        CheckConstraint("entity_kind = 'tool'", name="entity_is_tool"),
-        CheckConstraint(HAS_PROVENANCE, name="has_provenance"),
-        Index("ix_behavior_tool_entity_id", "entity_id"),
+        Index("ix_behavior_mention_mention_id", "mention_id"),
+        Index("ix_behavior_mention_extraction_id", "extraction_id"),
+        Index("ix_behavior_mention_attribution_run_id", "attribution_run_id"),
     )
 
     behavior_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    entity_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    mention_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     extraction_id: Mapped[int] = mapped_column(BigInteger)
-    entity_kind: Mapped[str] = mapped_column(Text, default="tool", server_default="tool")
-    mention_id: Mapped[int | None] = mapped_column(BigInteger)
-    asserted_by_key_prefix: Mapped[str | None] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    attribution_run_id: Mapped[int] = mapped_column(BigInteger)

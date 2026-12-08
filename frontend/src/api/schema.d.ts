@@ -446,7 +446,7 @@ export interface paths {
          * @description Delete an entity that was made here, with its aliases and its links.
          *
          *     Refused for an entity ATT&CK lists, and for one an operator linked by
-         *     hand to a report or a behavior. The names that were resolved to it, in
+         *     hand to a report. The names that were resolved to it, in
          *     published evidence and in evidence that was replaced, are put back to
          *     waiting or rejected, as `mentions` says.
          */
@@ -1147,6 +1147,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/{report_id}/attributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attribute Report
+         * @description Have a model say again, or for the first time, which actor and
+         *     which tools each behavior of a `ready` report belongs to.
+         *
+         *     Returns the attribution job. The behaviors stay as they are, with what
+         *     an operator set on them. When the job succeeds, its links replace
+         *     those of the run before in one step. For evidence published before
+         *     behaviors were attributed, this is what makes the `actors` and `tools`
+         *     search filters go by behaviors and not by the names a report mentions.
+         */
+        post: operations["attribute_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reports/{report_id}/cluster": {
         parameters: {
             query?: never;
@@ -1733,6 +1760,28 @@ export interface components {
             version: string;
         };
         /**
+         * AttributionOut
+         * @description The pass in which a model said which names each behavior belongs to.
+         */
+        AttributionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Model Alias */
+            model_alias: string;
+            /**
+             * Model Id
+             * @description Null when there was no behavior or no name, and no model was asked.
+             */
+            model_id: string | null;
+            /** Prompt Version */
+            prompt_version: string;
+        };
+        /**
          * BehaviorClassification
          * @enum {string}
          */
@@ -1748,8 +1797,30 @@ export interface components {
             /** Report Id */
             report_id: number;
         };
+        /**
+         * BehaviorName
+         * @description A name of the report that a behavior belongs to, as a model read it.
+         */
+        BehaviorName: {
+            /** @description The entity the name was resolved to. Null while it waits for a decision. */
+            entity: components["schemas"]["ResolvedTo"] | null;
+            /** @description The kind the report gave the name. */
+            kind: components["schemas"]["EntityKind"];
+            /** Mention Id */
+            mention_id: number;
+            /**
+             * Name
+             * @description The name as the report writes it.
+             */
+            name: string;
+        };
         /** BehaviorOut */
         BehaviorOut: {
+            /**
+             * Actors
+             * @description The actors the report says did this, or whose intrusion it is part of. Empty when the report attributes it to nobody it names, and when the evidence has no `attribution`.
+             */
+            actors: components["schemas"]["BehaviorName"][];
             classification: components["schemas"]["BehaviorClassification"];
             confidence: components["schemas"]["Confidence"];
             /** Id */
@@ -1764,6 +1835,11 @@ export interface components {
             sources: components["schemas"]["Citation"][];
             /** Statement */
             statement: string;
+            /**
+             * Tools
+             * @description The tools and malware it was done with or by, or that it delivers or installs.
+             */
+            tools: components["schemas"]["BehaviorName"][];
             /** Uncertainties */
             uncertainties: string[];
             /**
@@ -2203,6 +2279,11 @@ export interface components {
         };
         /** ClusterBehavior */
         ClusterBehavior: {
+            /**
+             * Actors
+             * @description The actors the report says did this, or whose intrusion it is part of. Empty when the report attributes it to nobody it names, and when the evidence has no `attribution`.
+             */
+            actors: components["schemas"]["BehaviorName"][];
             classification: components["schemas"]["BehaviorClassification"];
             confidence: components["schemas"]["Confidence"];
             /** Id */
@@ -2219,6 +2300,11 @@ export interface components {
             sources: components["schemas"]["Citation"][];
             /** Statement */
             statement: string;
+            /**
+             * Tools
+             * @description The tools and malware it was done with or by, or that it delivers or installs.
+             */
+            tools: components["schemas"]["BehaviorName"][];
             /** Uncertainties */
             uncertainties: string[];
             /**
@@ -2669,6 +2755,8 @@ export interface components {
         };
         /** EvidenceOut */
         EvidenceOut: {
+            /** @description The latest such pass over this extraction. Null: no model has said whose the behaviors are, so every behavior's `actors` and `tools` are empty and a search matches the report by the names it mentions. */
+            attribution: components["schemas"]["AttributionOut"] | null;
             /** Behaviors */
             behaviors: components["schemas"]["BehaviorOut"][];
             extraction: components["schemas"]["ExtractionOut"];
@@ -3114,7 +3202,10 @@ export interface components {
         };
         /** HitOut */
         HitOut: {
-            /** Actors */
+            /**
+             * Actors
+             * @description The actors the report's behaviors are attributed to. For a report whose evidence no model has attributed yet: every actor it names.
+             */
             actors: string[];
             /** Cluster Id */
             cluster_id: number | null;
@@ -3236,7 +3327,7 @@ export interface components {
          * JobKind
          * @enum {string}
          */
-        JobKind: "ingest" | "figure_capture" | "figure_enrichment" | "extraction" | "normalization" | "technique_mapping" | "entity_resolution" | "quality_scoring" | "indexing" | "duplicate_detection" | "brief_draft" | "embedding_backfill" | "attack_import" | "attack_remap" | "feed_poll" | "feed_triage" | "name_decision";
+        JobKind: "ingest" | "figure_capture" | "figure_enrichment" | "extraction" | "normalization" | "technique_mapping" | "entity_resolution" | "quality_scoring" | "indexing" | "duplicate_detection" | "brief_draft" | "embedding_backfill" | "attack_import" | "attack_remap" | "feed_poll" | "feed_triage" | "name_decision" | "attribution";
         /**
          * JobOut
          * @description A job's status. Its parameters and run metadata are internal and left
@@ -3384,6 +3475,11 @@ export interface components {
         };
         /** LinkedBehavior */
         LinkedBehavior: {
+            /**
+             * Actors
+             * @description The actors the report says did this, or whose intrusion it is part of. Empty when the report attributes it to nobody it names, and when the evidence has no `attribution`.
+             */
+            actors: components["schemas"]["BehaviorName"][];
             classification: components["schemas"]["BehaviorClassification"];
             confidence: components["schemas"]["Confidence"];
             /** Id */
@@ -3408,6 +3504,11 @@ export interface components {
              * @description The behavior is of evidence its report no longer publishes: the report was extracted again. Link the behavior that replaces it.
              */
             superseded: boolean;
+            /**
+             * Tools
+             * @description The tools and malware it was done with or by, or that it delivers or installs.
+             */
+            tools: components["schemas"]["BehaviorName"][];
             /** Uncertainties */
             uncertainties: string[];
             /**
@@ -3452,6 +3553,11 @@ export interface components {
         };
         /** LinkedReport */
         LinkedReport: {
+            /**
+             * Behaviors
+             * @description How many behaviors of the report's published evidence belong to the entity: an actor's own, or those done with a tool. 0: the report names it and gives it no behavior. Null: no model has said whose the report's behaviors are.
+             */
+            behaviors: number | null;
             /** Cluster Id */
             cluster_id: number | null;
             /** Id */
@@ -4086,11 +4192,17 @@ export interface components {
         SearchFilters: {
             /**
              * Actors
-             * @description Names or aliases of actors, matched exactly, any case.
+             * @description Names or aliases of actors, matched exactly, any case. A report matches when a behavior of it is attributed to the actor; see `mentions`.
              */
             actors?: string[];
             /** Cluster Id */
             cluster_id?: number | null;
+            /**
+             * Mentions
+             * @description True: `actors` and `tools` also match a report that only names the actor or the tool, in a comparison or a list, with no behavior of it. A report whose evidence no model has attributed yet, and one an operator linked to the entity by hand, match on the name either way.
+             * @default false
+             */
+            mentions: boolean;
             /**
              * Min Quality
              * @description Lowest quality score to return. Left out: the configured default. 0 returns everything.
@@ -4122,7 +4234,7 @@ export interface components {
             techniques?: string[];
             /**
              * Tools
-             * @description Names or aliases of tools or malware.
+             * @description Names or aliases of tools or malware. A report matches when a behavior of it was done with the tool; see `mentions`.
              */
             tools?: string[];
             /**
@@ -4544,6 +4656,11 @@ export interface components {
              * @description For an actor or a tool: the database has it under this name or alias, and no searched report is linked to it. False: the database has no entity of the filter's kind under the name. An actor's name given in `tools` is not known.
              */
             known: boolean;
+            /**
+             * Mentioned
+             * @description For an actor or a tool: searched reports name it, and none has a behavior of it. `mentions: true` in the filters finds them.
+             */
+            mentioned: boolean;
             /**
              * Similar
              * @description For an actor or a tool: at most five names that reports are linked to and that have the value in the name or an alias.
@@ -9028,6 +9145,91 @@ export interface operations {
         };
     };
     analyze_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attribute_report: {
         parameters: {
             query?: never;
             header?: never;

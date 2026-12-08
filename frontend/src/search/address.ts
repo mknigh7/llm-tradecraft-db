@@ -240,7 +240,9 @@ export function searchAddress(search: Search): string {
     report the filters allow. */
 export function searchBody(search: Search): SearchBody {
   const { filters } = search;
-  const sent: NonNullable<SearchBody["filters"]> = {};
+  // Partial: `mentions` has a default in the service, which the generated
+  // type therefore requires; this page does not send it.
+  const sent: Partial<NonNullable<SearchBody["filters"]>> = {};
   if (filters.platforms.length > 0) sent.platforms = filters.platforms;
   if (filters.techniques.length > 0) sent.techniques = filters.techniques;
   if (filters.from !== "") sent.published_from = filters.from;
@@ -259,7 +261,7 @@ export function searchBody(search: Search): SearchBody {
   const body: Partial<SearchBody> = {};
   const query = search.query.trim();
   if (query !== "") body.query = query;
-  if (Object.keys(sent).length > 0) body.filters = sent;
+  if (Object.keys(sent).length > 0) body.filters = sent as NonNullable<SearchBody["filters"]>;
   if (search.limit !== null) body.limit = search.limit;
   return body as SearchBody;
 }

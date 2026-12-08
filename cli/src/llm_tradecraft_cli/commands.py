@@ -164,6 +164,10 @@ def _search(args: Namespace, request: Request) -> None:
         ]
     if not args.query and not filters:
         raise CliError("Give a query, a filter, or both.")
+    if args.mentions:
+        if not args.actor and not args.tool:
+            raise CliError("--mentions needs --actor or --tool: the name to find mentions of.")
+        filters["mentions"] = True
     if args.exact and not args.query:
         raise CliError("--exact needs a query: the words that must all be there.")
     _body(request)
@@ -305,17 +309,25 @@ COMMANDS: tuple[Command, ...] = (
             Arg(
                 "--actor",
                 "An actor's whole name or alias, in any case. Only a name the database has "
-                "made an entity matches. Repeated: reports that name all of them.",
+                "made an entity matches. A report matches when a behavior of it is "
+                "attributed to the actor; see `--mentions`. Repeated: all of them.",
                 to="",
                 many=True,
             ),
             Arg(
                 "--tool",
                 "A tool's or malware family's whole name or alias, in any case. Only a name "
-                "the database has made an entity matches. Repeated: reports that name all "
-                "of them.",
+                "the database has made an entity matches. A report matches when a behavior "
+                "of it was done with the tool; see `--mentions`. Repeated: all of them.",
                 to="",
                 many=True,
+            ),
+            Arg(
+                "--mentions",
+                "With `--actor` or `--tool`: also the reports that only name it, in a "
+                "comparison or a list, with no behavior of it.",
+                to="",
+                flag="on",
             ),
             Arg(
                 "--technique",
@@ -460,7 +472,8 @@ COMMANDS: tuple[Command, ...] = (
             Arg(
                 "--q",
                 "Only the items with this text in them, ignoring case: a behavior by its "
-                "statement, techniques, or procedures, a technical detail by its value, its "
+                "statement, techniques, procedures, actors, or tools, a technical detail by "
+                "its value, its "
                 "platform, or its behavior, a name by its text or its entity. Repeated: any "
                 "of them. With `--kind`: the details of that kind that have the text.",
                 to="",
@@ -472,7 +485,12 @@ COMMANDS: tuple[Command, ...] = (
             "Every item says where in the report it is from. A behavior is a model's "
             "reading: read the cited lines before relying on one whose `verified` is "
             "false. Its `n` is its number in the report, as in `B17`; its `id` is unique "
-            "across reports. A technical detail has a `kind`, often a `platform`, and "
+            "across reports. Its `actors` are who the report says did it and its `tools` "
+            "what it was done with, by the entity's name, as a model read the report; "
+            "`--q NAME` gives one actor's or one tool's behaviors. A report that names "
+            "several actors gives each its own. `attributed: false` says that no model "
+            "has done this for the report, so no behavior lists any. "
+            "A technical detail has a `kind`, often a `platform`, and "
             "the ID of its behavior when it has one. `limitations` is what the model "
             "said kept it from finding more, such as a command the report describes "
             "without showing, or text the model did not read; `--kind` and `--q` leave "
@@ -797,6 +815,19 @@ COMMANDS: tuple[Command, ...] = (
         OPERATOR,
         "Map a ready report's behaviors to techniques again, against the current release.",
         (REPORT,),
+    ),
+    Command(
+        ("op", "report", "attribute"),
+        "attribute_report",
+        OPERATOR,
+        "Have a model say which actor and which tools each behavior of a ready report "
+        "belongs to, again or for the first time.",
+        (REPORT,),
+        details=(
+            "The behaviors stay as they are. For every report published before "
+            "behaviors were attributed, an administrator runs "
+            "`llm-tradecraft-admin attribution queue`."
+        ),
     ),
     Command(
         ("op", "report", "cluster"),

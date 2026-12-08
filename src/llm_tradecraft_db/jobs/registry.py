@@ -5,6 +5,7 @@ from llm_tradecraft_db.attack import remap as attack_remap
 from llm_tradecraft_db.briefs import job as brief_job
 from llm_tradecraft_db.db.enums import JobKind
 from llm_tradecraft_db.enrich import (
+    attribution_job,
     backfill_job,
     extraction_job,
     figure_job,
@@ -31,6 +32,7 @@ HANDLERS: Registry = {
     JobKind.EXTRACTION: extraction_job.HANDLER,
     JobKind.NORMALIZATION: normalize_job.HANDLER,
     JobKind.TECHNIQUE_MAPPING: mapping_job.HANDLER,
+    JobKind.ATTRIBUTION: attribution_job.HANDLER,
     JobKind.ENTITY_RESOLUTION: resolution_job.HANDLER,
     JobKind.INDEXING: index_job.HANDLER,
     JobKind.QUALITY_SCORING: quality_job.HANDLER,

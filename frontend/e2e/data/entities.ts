@@ -64,7 +64,7 @@ export const R: Record<"oauth" | "kit" | "helpdesk" | "supply" | "edge", Source>
 };
 
 export function linked(source: Source, ...found: LinkedMention[]): LinkedReport {
-  return { ...source, state: "ready", cluster_id: null, mentions: found };
+  return { ...source, state: "ready", cluster_id: null, mentions: found, behaviors: null };
 }
 
 type Sample = {

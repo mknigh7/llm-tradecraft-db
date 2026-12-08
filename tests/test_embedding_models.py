@@ -287,7 +287,7 @@ def test_a_report_with_nothing_to_embed_is_indexed(committed: sessionmaker[Sessi
     and none has to be registered."""
     add_report(committed, JobKind.EXTRACTION, markdown="# One\n\n# Two")
     model.answers += [document(), {"mappings": []}]
-    assert [run(committed) for _ in CHAIN[:5]] == CHAIN[:5]
+    assert [run(committed) for _ in CHAIN[:6]] == CHAIN[:6]
     assert model.embedded == []
     with committed() as session:
         indexing = session.scalars(select(Job).where(Job.kind == JobKind.INDEXING)).one()

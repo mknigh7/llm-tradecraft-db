@@ -12,8 +12,15 @@ def model(monkeypatch: pytest.MonkeyPatch):
     calls: list[dict] = []
 
     def complete(**call) -> client.Completion:
-        calls.append(call)
-        answer = answers.pop(0)
+        # The attribution stage is in every chain. Its request is answered
+        # from a list of its own, and with no links when that is empty, so
+        # that a test of another stage prepares nothing for it.
+        if call.get("schema_name") == "attribution":
+            complete.attribution_calls.append(call)
+            answer = complete.attribution.pop(0) if complete.attribution else {"behaviors": []}
+        else:
+            calls.append(call)
+            answer = answers.pop(0)
         if isinstance(answer, Exception):
             raise answer
         return client.Completion(
@@ -49,6 +56,8 @@ def model(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(client, "embed", embed)
     complete.answers = answers
     complete.calls = calls
+    complete.attribution = []
+    complete.attribution_calls = []
     complete.embedded = embedded
     complete.embed_error = []
     # The cache and reasoning counts of each answer; none unless a test sets them.

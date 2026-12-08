@@ -28,7 +28,9 @@ from llm_tradecraft_db.db.enums import (
 )
 from llm_tradecraft_db.db.models import (
     AttackVersion,
+    AttributionRun,
     Behavior,
+    BehaviorMention,
     BehaviorProcedure,
     BehaviorSource,
     BehaviorTechnique,
@@ -136,6 +138,29 @@ class ProcedureOut(BaseModel):
     platform: str | None
 
 
+class EntityRef(BaseModel):
+    id: int
+    name: str
+
+
+class ResolvedTo(EntityRef):
+    kind: EntityKind = Field(
+        description="The entity's kind. It is the kind the report gave the name, or, for a "
+        "name taken as a tool or as malware, the other of the two."
+    )
+
+
+class BehaviorName(BaseModel):
+    """A name of the report that a behavior belongs to, as a model read it."""
+
+    mention_id: int
+    name: str = Field(description="The name as the report writes it.")
+    kind: EntityKind = Field(description="The kind the report gave the name.")
+    entity: ResolvedTo | None = Field(
+        description="The entity the name was resolved to. Null while it waits for a decision."
+    )
+
+
 class BehaviorOut(BaseModel):
     id: int
     ordinal: int
@@ -148,6 +173,14 @@ class BehaviorOut(BaseModel):
     sources: list[Citation]
     mappings: list[MappingOut]
     procedures: list[ProcedureOut]
+    actors: list[BehaviorName] = Field(
+        description="The actors the report says did this, or whose intrusion it is part "
+        "of. Empty when the report attributes it to nobody it names, and when the "
+        "evidence has no `attribution`."
+    )
+    tools: list[BehaviorName] = Field(
+        description="The tools and malware it was done with or by, or that it delivers or installs."
+    )
 
 
 class DetailOut(Citation):
@@ -157,18 +190,6 @@ class DetailOut(Citation):
     value: str
     platform: str | None
     privilege_required: str | None
-
-
-class EntityRef(BaseModel):
-    id: int
-    name: str
-
-
-class ResolvedTo(EntityRef):
-    kind: EntityKind = Field(
-        description="The entity's kind. It is the kind the report gave the name, or, for a "
-        "name taken as a tool or as malware, the other of the two."
-    )
 
 
 class MentionOut(Citation):
@@ -188,9 +209,28 @@ class ExtractionOut(BaseModel):
     prompt_version: str
 
 
+class AttributionOut(BaseModel):
+    """The pass in which a model said which names each behavior belongs to."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    created_at: datetime
+    model_alias: str
+    model_id: str | None = Field(
+        description="Null when there was no behavior or no name, and no model was asked."
+    )
+    prompt_version: str
+
+
 class EvidenceOut(BaseModel):
     report_id: int
     extraction: ExtractionOut
+    attribution: AttributionOut | None = Field(
+        description="The latest such pass over this extraction. Null: no model has said "
+        "whose the behaviors are, so every behavior's `actors` and `tools` are empty and "
+        "a search matches the report by the names it mentions."
+    )
     notice: str
     limitations: list[str] = Field(description="What the model said kept it from finding more.")
     behaviors: list[BehaviorOut]
@@ -346,10 +386,40 @@ def citations(
     return sources
 
 
+def behavior_names(session: Session, behavior_ids: list[int]) -> dict[int, list[BehaviorName]]:
+    """The names each of these behaviors belongs to, in the order the
+    report's evidence lists them. A name that was rejected is no name."""
+    names: dict[int, list[BehaviorName]] = {}
+    for behavior_id, mention, name in session.execute(
+        select(BehaviorMention.behavior_id, EntityMention, Entity.name)
+        .join(EntityMention, EntityMention.id == BehaviorMention.mention_id)
+        .outerjoin(Entity, Entity.id == EntityMention.entity_id)
+        .where(
+            BehaviorMention.behavior_id.in_(behavior_ids),
+            EntityMention.status != MentionStatus.REJECTED,
+        )
+        .order_by(EntityMention.id)
+    ):
+        names.setdefault(behavior_id, []).append(
+            BehaviorName(
+                mention_id=mention.id,
+                name=mention.surface_text,
+                kind=mention.entity_kind,
+                entity=(
+                    ResolvedTo(id=mention.entity_id, name=name, kind=mention.resolved_kind)
+                    if name is not None
+                    else None
+                ),
+            )
+        )
+    return names
+
+
 def behaviors_out(session: Session, behaviors: list[Behavior]) -> list[BehaviorOut]:
     """These behaviors as they are served: each with its citations, its
-    active mappings, and its procedures."""
+    active mappings, its procedures, and the names it belongs to."""
     ids = [behavior.id for behavior in behaviors]
+    names = behavior_names(session, ids)
     sources = citations(session, ids, list({behavior.report_id for behavior in behaviors}))
     mappings = mappings_out(
         session, BehaviorTechnique.behavior_id.in_(ids), BehaviorTechnique.is_active
@@ -375,6 +445,8 @@ def behaviors_out(session: Session, behaviors: list[Behavior]) -> list[BehaviorO
             sources=sources.get(behavior.id, []),
             mappings=mappings.get(behavior.id, []),
             procedures=procedures.get(behavior.id, []),
+            actors=[name for name in names.get(behavior.id, []) if name.kind == EntityKind.ACTOR],
+            tools=[name for name in names.get(behavior.id, []) if name.kind != EntityKind.ACTOR],
         )
         for behavior in behaviors
     ]
@@ -478,8 +550,15 @@ def get_report_evidence(
         .order_by(EntityMention.id)
     ).all()
     limitations = chosen.document.get("limitations")
+    attribution = session.scalar(
+        select(AttributionRun)
+        .where(AttributionRun.extraction_id == chosen.id)
+        .order_by(AttributionRun.id.desc())
+        .limit(1)
+    )
     return EvidenceOut(
         report_id=report.id,
+        attribution=AttributionOut.model_validate(attribution) if attribution else None,
         extraction=ExtractionOut(
             id=chosen.id,
             active=chosen.id == report.active_extraction_id,

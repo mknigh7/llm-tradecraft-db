@@ -418,7 +418,7 @@ def store(session: Session, context: JobContext, result: Mapped) -> Outcome:
     if report.active_extraction_id == extraction.id:
         # A new mapping of evidence already published: nothing follows.
         return Outcome()
-    return Outcome(next_job=NextJob(JobKind.ENTITY_RESOLUTION, {"extraction_id": extraction.id}))
+    return Outcome(next_job=NextJob(JobKind.ATTRIBUTION, {"extraction_id": extraction.id}))
 
 
 HANDLER = Handler(

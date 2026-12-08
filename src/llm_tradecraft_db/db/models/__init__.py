@@ -25,9 +25,10 @@ from llm_tradecraft_db.db.models.evidence import (
 from llm_tradecraft_db.db.models.feeds import Feed, FeedItem, TriageScope
 from llm_tradecraft_db.db.models.intake import Blob, Figure, Job, Report, RequestReceipt
 from llm_tradecraft_db.db.models.mapping import (
+    AttributionRun,
+    BehaviorMention,
     BehaviorProcedure,
     BehaviorTechnique,
-    BehaviorTool,
     MappingRun,
     ReportEntity,
 )
@@ -47,13 +48,14 @@ __all__ = [
     "Action",
     "ApiKey",
     "AttackVersion",
+    "AttributionRun",
     "AuditLog",
     "Behavior",
+    "BehaviorMention",
     "BehaviorProcedure",
     "BehaviorSource",
     "BehaviorTag",
     "BehaviorTechnique",
-    "BehaviorTool",
     "Blob",
     "Brief",
     "BriefBehavior",

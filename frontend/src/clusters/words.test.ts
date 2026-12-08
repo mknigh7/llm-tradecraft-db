@@ -77,12 +77,12 @@ const detail = (): ClusterDetail => ({
     {
       id: 41, report_id: 184, ordinal: 1, statement: "First.", classification: "report_supported",
       confidence: "high", uncertainties: [], verified: false, verified_at: null,
-      sources: [cite(30, 44), cite(null, null, 2)], mappings: [], procedures: [],
+      sources: [cite(30, 44), cite(null, null, 2)], mappings: [], procedures: [], actors: [], tools: [],
     },
     {
       id: 40, report_id: 160, ordinal: 1, statement: "Second.", classification: "report_supported",
       confidence: "high", uncertainties: [], verified: false, verified_at: null,
-      sources: [], mappings: [], procedures: [],
+      sources: [], mappings: [], procedures: [], actors: [], tools: [],
     },
   ],
   technical_details: [

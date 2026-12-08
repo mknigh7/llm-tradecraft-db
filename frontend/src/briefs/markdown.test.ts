@@ -22,6 +22,8 @@ function behavior(id: number, ordinal: number, statement: string, more: Partial<
     verified_at: null,
     uncertainties: [],
     procedures: [],
+    actors: [],
+    tools: [],
     mappings: [],
     sources: [{ start_line: 120, end_line: 134, figure_id: null, figure_ordinal: null }],
     ...more,

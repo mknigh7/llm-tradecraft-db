@@ -57,11 +57,12 @@ from llm_tradecraft_db.db.enums import (
 from llm_tradecraft_db.db.models import (
     Action,
     AttackVersion,
+    AttributionRun,
     Behavior,
+    BehaviorMention,
     BehaviorProcedure,
     BehaviorSource,
     BehaviorTechnique,
-    BehaviorTool,
     Brief,
     BriefBehavior,
     BriefSource,
@@ -92,7 +93,14 @@ from llm_tradecraft_db.db.models import (
     TriageScope,
 )
 from llm_tradecraft_db.db.models.search import EMBEDDING_DIMENSION
-from llm_tradecraft_db.enrich import evidence, extraction_job, index_job, mapping_job, quality_job
+from llm_tradecraft_db.enrich import (
+    attribution_job,
+    evidence,
+    extraction_job,
+    index_job,
+    mapping_job,
+    quality_job,
+)
 from llm_tradecraft_db.enrich import sections as section_rules
 from llm_tradecraft_db.feeds import stats as feed_stats
 from llm_tradecraft_db.ingest import figures as figure_rules
@@ -562,15 +570,50 @@ class Seeder:
             made[key, attack_id] = row
         return made
 
-    def link_mentions(
+    def attribute(
         self,
-        report: Report,
         extraction: Extraction,
+        job: Job,
+        behaviors: dict[str, Behavior],
         mentions: dict[str, EntityMention],
-        tools: dict[str, Behavior] | None = None,
+        tools: dict[str, str],
     ) -> None:
-        """What entity resolution leaves for each resolved mention."""
+        """What the attribution job leaves: a tool with the behavior done
+        with it, and an actor or a malware family with every behavior, as
+        in a report about one intrusion. Any other name is only named."""
+        run = self.add(
+            AttributionRun(
+                extraction_id=extraction.id,
+                report_id=extraction.report_id,
+                job_id=job.id,
+                prompt_version=attribution_job.PROMPT_VERSION,
+                model_alias=attribution_job.model_alias(),
+                model_id=EXTRACTION_MODEL,
+                input_tokens=9400,
+                output_tokens=300,
+            )
+        )
         for key, mention in mentions.items():
+            if key in tools:
+                linked = [behaviors[tools[key]]]
+            elif mention.entity_kind != "tool" and mention.status != "rejected":
+                linked = list(behaviors.values())
+            else:
+                linked = []
+            self.session.add_all(
+                BehaviorMention(
+                    behavior_id=behavior.id,
+                    mention_id=mention.id,
+                    extraction_id=extraction.id,
+                    attribution_run_id=run.id,
+                )
+                for behavior in linked
+            )
+        self.session.flush()
+
+    def link_mentions(self, report: Report, mentions: dict[str, EntityMention]) -> None:
+        """What entity resolution leaves for each resolved mention."""
+        for mention in mentions.values():
             if mention.entity_id is None:
                 continue
             self.session.add(
@@ -578,15 +621,6 @@ class Seeder:
                     report_id=report.id, entity_id=mention.entity_id, mention_id=mention.id
                 )
             )
-            if tools and key in tools:
-                self.session.add(
-                    BehaviorTool(
-                        behavior_id=tools[key].id,
-                        entity_id=mention.entity_id,
-                        extraction_id=extraction.id,
-                        mention_id=mention.id,
-                    )
-                )
         self.session.flush()
 
     def index(self, report: Report, markdown: str, behaviors: dict[str, Behavior]) -> None:
@@ -647,13 +681,13 @@ class Seeder:
         self.job(JobKind.NORMALIZATION, report=report, payload=payload, seconds=2)
         mapping = self.job(JobKind.TECHNIQUE_MAPPING, report=report, payload=payload, seconds=40)
         mappings = self.map(extraction, release, mapping, behaviors, spec.get("mappings", []))
+        # A report whose spec ties tools to behaviors was attributed. The
+        # others are as reports published before that stage existed.
+        if "tools" in spec:
+            attribution = self.job(JobKind.ATTRIBUTION, report=report, payload=payload, seconds=30)
+            self.attribute(extraction, attribution, behaviors, mentions, spec["tools"])
         self.job(JobKind.ENTITY_RESOLUTION, report=report, payload=payload, seconds=1)
-        self.link_mentions(
-            report,
-            extraction,
-            mentions,
-            {key: behaviors[name] for key, name in spec.get("tools", {}).items()},
-        )
+        self.link_mentions(report, mentions)
         self.job(JobKind.INDEXING, report=report, payload=payload, seconds=6)
         if index:
             self.index(report, markdown, behaviors)

@@ -66,6 +66,8 @@ class Settings(BaseSettings):
     model_extraction: str = "extraction"
     model_figure: str = "figure"
     model_mapping: str = "mapping"
+    # Reads what extraction reads. Left out: the extraction alias.
+    model_attribution: str | None = None
     model_embedding: str = "embedding"
     # Whether an embedding request says what the text is for, a stored
     # document or a query. Cohere's models use it. Switch it off for a

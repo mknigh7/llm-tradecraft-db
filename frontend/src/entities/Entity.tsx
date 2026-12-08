@@ -40,6 +40,7 @@ import {
   kindPlural,
   kindWord,
   anyByModel,
+  behaviorsLine,
   linkedHelp,
   listAddress,
   MAX_NAME,
@@ -316,6 +317,9 @@ export function Entity({
                   {reportTitle(report)}
                 </Link>
                 {meta !== "" ? <div className={styles.reportMeta}>{meta}</div> : null}
+                {behaviorsLine(report, entity.kind) !== "" ? (
+                  <div className={styles.how}>{behaviorsLine(report, entity.kind)}</div>
+                ) : null}
                 {report.mentions.map((mention) => (
                   <div key={mention.id} className={styles.how}>
                     {mentionLine(mention)}

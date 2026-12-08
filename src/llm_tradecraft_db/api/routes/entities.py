@@ -48,14 +48,14 @@ from llm_tradecraft_db.db.enums import (
     kinds_for,
 )
 from llm_tradecraft_db.db.models import (
-    BehaviorTool,
+    BehaviorMention,
     Entity,
     EntityAlias,
     EntityMention,
-    Extraction,
     Report,
     ReportEntity,
 )
+from llm_tradecraft_db.enrich import attribution_job
 from llm_tradecraft_db.ingest import review
 from llm_tradecraft_db.jobs import queue
 from llm_tradecraft_db.names import apply, rejected, settle
@@ -145,6 +145,12 @@ class LinkedReport(BaseModel):
     cluster_id: int | None
     mentions: list[LinkedMention] = Field(
         description="The names that link the report, in the order found, up to 20."
+    )
+    behaviors: int | None = Field(
+        description="How many behaviors of the report's published evidence belong to "
+        "the entity: an actor's own, or those done with a tool. 0: the report names "
+        "it and gives it no behavior. Null: no model has said whose the report's "
+        "behaviors are."
     )
 
 
@@ -393,6 +399,22 @@ def _detail(session: Session, entity: Entity) -> EntityDetail:
                     resolved_at=mention.resolved_at,
                 )
             )
+    attributed = set(
+        session.scalars(
+            select(Report.id).where(
+                Report.id.in_(report_ids), attribution_job.has_run(Report.active_extraction_id)
+            )
+        )
+    )
+    behaviors = dict(
+        session.execute(
+            select(EntityMention.report_id, func.count(BehaviorMention.behavior_id.distinct()))
+            .join(Report, Report.active_extraction_id == EntityMention.extraction_id)
+            .join(BehaviorMention, BehaviorMention.mention_id == EntityMention.id)
+            .where(EntityMention.entity_id == entity.id, EntityMention.report_id.in_(report_ids))
+            .group_by(EntityMention.report_id)
+        ).all()
+    )
     return EntityDetail(
         id=entity.id,
         kind=entity.kind,
@@ -413,6 +435,7 @@ def _detail(session: Session, entity: Entity) -> EntityDetail:
                 published_on=report.published_on,
                 cluster_id=report.cluster_id,
                 mentions=mentions.get(report.id, []),
+                behaviors=behaviors.get(report.id, 0) if report.id in attributed else None,
             )
             for report in linked
         ],
@@ -808,16 +831,15 @@ def reopen_mention(mention_id: RowId, session: SessionDep, principal: Operator) 
         raise errors.conflict("The mention belongs to evidence that is no longer published.")
     if mention.status == MentionStatus.UNRESOLVED:
         raise errors.conflict("The mention is not decided.")
-    asserted = [
-        exists().where(link.mention_id == mention.id, link.asserted_by_key_prefix.is_not(None))
-        for link in (ReportEntity, BehaviorTool)
-    ]
-    if session.scalar(select(or_(*asserted))):
+    asserted = exists().where(
+        ReportEntity.mention_id == mention.id, ReportEntity.asserted_by_key_prefix.is_not(None)
+    )
+    if session.scalar(select(asserted)):
         raise errors.conflict("An operator asserted the link this decision made. It is kept.")
     was = {"status": mention.status, "entity_id": mention.entity_id}
-    # The links refer to the mention as resolved, so they go first.
-    for link in (ReportEntity, BehaviorTool):
-        session.execute(delete(link).where(link.mention_id == mention.id))
+    # The link refers to the mention as resolved, so it goes first. What
+    # behaviors the name belongs to is of the name, and stays.
+    session.execute(delete(ReportEntity).where(ReportEntity.mention_id == mention.id))
     mention.status = MentionStatus.UNRESOLVED
     mention.entity_id = mention.resolved_kind = None
     mention.resolved_at = None
@@ -867,7 +889,7 @@ def delete_entity(
     """Delete an entity that was made here, with its aliases and its links.
 
     Refused for an entity ATT&CK lists, and for one an operator linked by
-    hand to a report or a behavior. The names that were resolved to it, in
+    hand to a report. The names that were resolved to it, in
     published evidence and in evidence that was replaced, are put back to
     waiting or rejected, as `mentions` says.
     """
@@ -877,30 +899,22 @@ def delete_entity(
     entity = _entity(session, kind, entity_id, lock=True)
     if entity.attack_id is not None or entity.source not in ENTITY_SOURCES_OURS:
         raise errors.conflict("ATT&CK lists this entity. It cannot be deleted.")
-    of_tools = (
-        select(Extraction.report_id)
-        .join(BehaviorTool, BehaviorTool.extraction_id == Extraction.id)
-        .where(BehaviorTool.entity_id == entity.id)
-    )
     report_ids = {
         *session.scalars(
             select(EntityMention.report_id).where(EntityMention.entity_id == entity.id)
         ),
         *session.scalars(select(ReportEntity.report_id).where(ReportEntity.entity_id == entity.id)),
-        *session.scalars(of_tools),
     }
     # In the order every other writer of several reports takes them.
     session.scalars(
         select(Report.id).where(Report.id.in_(report_ids)).order_by(Report.id).with_for_update()
     ).all()
-    asserted = [
-        exists().where(link.entity_id == entity.id, link.asserted_by_key_prefix.is_not(None))
-        for link in (ReportEntity, BehaviorTool)
-    ]
-    if session.scalar(select(or_(*asserted))):
+    asserted = exists().where(
+        ReportEntity.entity_id == entity.id, ReportEntity.asserted_by_key_prefix.is_not(None)
+    )
+    if session.scalar(select(asserted)):
         raise errors.conflict(
-            "An operator linked this entity to a report or a behavior by hand. "
-            "It cannot be deleted."
+            "An operator linked this entity to a report by hand. It cannot be deleted."
         )
     found = session.scalars(
         select(EntityMention)
@@ -922,8 +936,7 @@ def delete_entity(
     names += [(mention.entity_kind, mention.surface_text) for mention in found]
 
     # The links refer to the mentions as resolved, so they go first.
-    for link in (ReportEntity, BehaviorTool):
-        session.execute(delete(link).where(link.entity_id == entity.id))
+    session.execute(delete(ReportEntity).where(ReportEntity.entity_id == entity.id))
     for mention in found:
         mention.entity_id = mention.resolved_kind = None
         if mentions == "reject":

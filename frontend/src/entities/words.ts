@@ -346,6 +346,15 @@ export function linkedHelp(kind: EntityKind, byModel = false): string {
   return `Under each report: the names in it that were linked to this ${WORD[kind]}, and ${how}. Up to 20 names for a report.`;
 }
 
+/** How many of a report's behaviors belong to the entity, as a model read
+    the report; "" while no model has said whose the report's behaviors are. */
+export function behaviorsLine(report: Pick<LinkedReport, "behaviors">, kind: EntityKind): string {
+  if (report.behaviors === null) return "";
+  if (report.behaviors === 0) return "Named only: no behavior of the report is linked to it.";
+  const count = report.behaviors === 1 ? "1 behavior" : `${formatCount(report.behaviors)} behaviors`;
+  return kind === "actor" ? `${count} attributed to it` : `${count} done with it`;
+}
+
 /** Whether a name shown under these reports was decided by a model. */
 export function anyByModel(reports: readonly Pick<LinkedReport, "mentions">[]): boolean {
   return reports.some((report) =>

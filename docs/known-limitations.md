@@ -72,8 +72,10 @@ before relying on it.
 
 - **Providers can refuse or filter requests.** A provider's safeguards can decline an extraction, mapping or drafting request on this subject matter. The worker retries a refused request once by itself; after two refusals in a row the job fails and an operator retries it by hand. Without an account verified for security work, some routes block every drafting request.
 - **Re-extraction discards operator work.** Extracting a report again makes new behaviors; verification marks, procedure links and campaign links stay with the old ones and are not carried over. Settle the extraction prompt before verifying or linking in number. Re-running mapping keeps the behaviors and loses the review flags on the report's mappings, those still to check and those cleared.
-- **Behaviors are not linked to tools.** The evidence does not say which behavior used which name, so the search tool filter works from report-level links, and `behavior_tool` links are written only by test seed data and require a tool, not malware.
-- **Reports are linked to every actor they name.** A report that mentions an actor once is returned for that actor, and nothing records which actor a report is about; behaviors do not say whose they are.
+- **Whose a behavior is, is a model's reading.** The attribution stage (`attribution-1`) says which of a report's names each behavior belongs to. The prompt was checked only against a stand-in model in tests: it has not been run on a real report, so how often it gives a compared actor a behavior, or leaves the subject of a report without its behaviors, is not known. An operator cannot correct a pair; the stage can only be run again, which replaces them all. Nothing records which actor a report is about beyond the behaviors given to it.
+- **Reports published before attribution are matched by name until it has been run on them.** `llm-tradecraft-admin attribution queue` runs it, one paid request for each report; until then such a report is returned for every actor and tool it names, and its behaviors say nothing of whose they are. A report an operator linked to an entity by hand is always matched by that link.
+- **Attribution is one request for the whole report.** A report with very many behaviors and names is sent in one piece and can fail as too long where extraction did not; a behavior is given at most twelve names. A behavior belongs to names, not to pairs of them: nothing says that this actor used that tool.
+- **A brief draft is given the names of its behaviors, not which behavior each belongs to.** The drafting prompt is unchanged.
 - **Mappings made before `mapping-2` are generous.** About a quarter of them are `inferred`, mostly with low confidence: implied resource development, Native API, Ingress Tool Transfer. `mapping-2` asks only for techniques a behavior shows and drops a mapping inferred with low confidence (1.8 techniques a behavior against 2.5 in a trial on six reports). A report mapped earlier keeps its mappings until its mapping is run again (`POST /reports/{id}/mappings`), which loses the review flags on its mappings. The new prompt leaves about one behavior in nine with no technique (214 of 1,973 when the development corpus was mapped again, against under 50 before): mostly details of how a malware works inside, but some that have a technique, such as a wiper's note or a staging directory. It can also miss a technique the old one gave. A behavior keeps the first eight techniques an answer gives it; the trial's most was six.
 - **The quality score's weights and limits are a first guess**, as is the default search threshold derived from it.
 - **A report longer than 600,000 numbered characters is not extracted** (`extraction_max_input_characters`).
@@ -91,6 +93,8 @@ before relying on it.
 - **Exact matching follows how the text was parsed.** `--exact` requires all words in one unit (a section, a behavior, a technical detail, a figure, a name), not adjacent. A name with an extension is one term: `schtasks` does not find `schtasks.exe`, so search both. Common English words in the query are not required, and a query of such words alone finds nothing without saying why.
 - **A hit lists every technique of its report**, which can be a third of the hit's size.
 - **Reports published before a model was registered are found by words only** until a backfill has covered them (`POST /embeddings/backfills` or `admin embeddings backfill`). The backfill never removes vectors of a model no longer used; `embeddings drop` does.
+
+- **A name filter needs a behavior of the name.** `actors` and `tools` find a report only when a behavior of it was given to that name, so a report that discusses an actor without a behavior of it is found only with `mentions: true` (`ltdb search --mentions`). The search page has no control for it and always searches by behaviors; an empty result there does not say that reports name the actor.
 
 ### Briefs and campaigns
 
@@ -153,7 +157,7 @@ before relying on it.
 - **`evidence --q` keeps every technical detail of a behavior that has the text**, so a common word returns many. Nothing groups a report's behaviors by tactic.
 - **Text output is a plain indented listing for most commands**, and the compact output does not describe its own keys.
 - **`known` reads aliases.** An entity whose own name has no alias row would not be reported as known by that name (every creation path gives it one).
-- **The skill was tried on a handful of checkable questions**, by sessions on the model that wrote it. It instructs the model to read the lines where a report names an actor, because actor links alone do not say whose behaviors a report describes.
+- **The skill was tried on a handful of checkable questions**, by sessions on the model that wrote it. It tells the model to go by each behavior's `actors` and `tools`, and to check them against the cited lines; that advice has not been tried by a session since behaviors were attributed.
 
 ## The web frontend
 
@@ -510,6 +514,8 @@ before relying on it.
   requests fails, the page shows the failure for all and tries all
   again.
 
+- **The count of an entity's behaviors is a number only.** Each of an entity's reports says how many of its behaviors belong to the entity, or that it only names it; the behaviors are not listed there, and the report page does not filter by actor or tool.
+
 ### Clusters
 
 - **The newest 200 clusters are listed, with no search** on the page
@@ -687,6 +693,7 @@ does instead.
   from an abandoned one; the report page shows the published evidence
   only.
 - **A history of mapping runs.** Not served; not shown.
+- **Attribution from the pages.** `POST /reports/{id}/attributions` has no button; an operator runs it with `ltdb op report attribute` or the admin command. Earlier attribution runs are kept and not served.
 - **Writing actions.** No endpoint writes the action catalog; a brief's
   suggested actions stay empty.
 - **Report title and campaign name on a job; the feed on a poll job.**
@@ -750,7 +757,7 @@ In rough order; none is scheduled.
 
 1. **A first deployment on a network**: HTTPS with a real name, the two-machine failed-login check, a build behind registry mirrors, backups off the host with one restore from there ([operations.md](operations.md#10-not-tried)).
 2. **Other model routes**: one report through every stage and a few briefs on Bedrock or Azure chat models; a second embedding model registered, backfilled, and the old one dropped.
-3. **Model and search tuning on a real corpus**: the extraction and mapping prompts on more reports and on the model in use (`extraction-3` and `mapping-2` were tried on six), mapping the older reports again, quality score weights and the default search threshold, a cut-off for poor matches, one long report crowding the candidate list, fewer techniques on a search hit. Prompts are to be settled on the model in use before operators verify behaviors in number.
+3. **Model and search tuning on a real corpus**: the extraction and mapping prompts on more reports and on the model in use (`extraction-3` and `mapping-2` were tried on six), mapping the older reports again, the attribution prompt on real reports and a way to correct a pair, quality score weights and the default search threshold, a cut-off for poor matches, one long report crowding the candidate list, fewer techniques on a search hit. Prompts are to be settled on the model in use before operators verify behaviors in number.
 4. **Verification of model-decided names on real data**, and a person reading the entities a model made.
 5. **Queue and intake at corpus size**: oldest-first lists and the candidate's ATT&CK ID; paging of entities and an entity's other names in lists; counts by entity kind and job state in `GET /counts`; `Idempotency-Key` sent by the Add a report page; refusing an unsupported file at upload; refusing a retry of a drafting job while a draft of the same campaign is in flight.
 6. **List data for the pages**: several states in one report list, behavior counts, cluster names and flagged techniques where reports are listed; superseded links and drafting-job details for campaigns; passage kinds as enumerations in the API document; the number of reports a remap would queue.

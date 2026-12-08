@@ -321,6 +321,7 @@ def test_openapi_document_is_stable_and_public(client: TestClient) -> None:
         ("post", "/attack/remaps"): "remap_attack_mappings",
         ("post", "/reports/{report_id}/analyses"): "analyze_report",
         ("post", "/reports/{report_id}/mappings"): "map_report",
+        ("post", "/reports/{report_id}/attributions"): "attribute_report",
         ("post", "/embeddings/backfills"): "backfill_embeddings",
         ("get", "/campaigns"): "list_campaigns",
         ("post", "/campaigns"): "create_campaign",

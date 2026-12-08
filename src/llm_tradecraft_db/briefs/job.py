@@ -13,7 +13,7 @@ from datetime import date
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from llm_tradecraft_db.briefs import indicators
@@ -22,6 +22,7 @@ from llm_tradecraft_db.db.enums import EntityKind, MentionStatus
 from llm_tradecraft_db.db.models import (
     Action,
     Behavior,
+    BehaviorMention,
     BehaviorProcedure,
     BehaviorSource,
     BehaviorTechnique,
@@ -42,6 +43,7 @@ from llm_tradecraft_db.db.models import (
     TechnicalDetail,
     Technique,
 )
+from llm_tradecraft_db.enrich import attribution_job
 from llm_tradecraft_db.enrich.strings import cleaned
 from llm_tradecraft_db.jobs import queue
 from llm_tradecraft_db.jobs.failures import FailureCode, PermanentFailure, RetryLater
@@ -373,6 +375,14 @@ def read(session: Session, context: JobContext) -> Inputs:
         )
 
     names: dict[bool, list[str]] = {True: [], False: []}
+    # Of a report whose behaviors a model has attributed, the names that
+    # the offered behaviors belong to; of any other, every name it has.
+    of_offered = or_(
+        ~attribution_job.has_run(Report.active_extraction_id),
+        EntityMention.id.in_(
+            select(BehaviorMention.mention_id).where(BehaviorMention.behavior_id.in_(ids))
+        ),
+    )
     # A link counts as it does in search and on an entity's page: while its
     # mention belongs to the report's published evidence, or when an
     # operator made it directly. Evidence that was replaced names nothing.
@@ -385,7 +395,7 @@ def read(session: Session, context: JobContext) -> Inputs:
             ReportEntity.report_id.in_(report_ids),
             or_(
                 ReportEntity.mention_id.is_(None),
-                EntityMention.extraction_id == Report.active_extraction_id,
+                and_(EntityMention.extraction_id == Report.active_extraction_id, of_offered),
             ),
         )
     ):
@@ -394,7 +404,11 @@ def read(session: Session, context: JobContext) -> Inputs:
     for name, kind in session.execute(
         select(EntityMention.surface_text, EntityMention.entity_kind)
         .join(Report, Report.active_extraction_id == EntityMention.extraction_id)
-        .where(Report.id.in_(report_ids), EntityMention.status == MentionStatus.UNRESOLVED)
+        .where(
+            Report.id.in_(report_ids),
+            EntityMention.status == MentionStatus.UNRESOLVED,
+            of_offered,
+        )
     ):
         names[kind == EntityKind.ACTOR].append(name)
     return Inputs(

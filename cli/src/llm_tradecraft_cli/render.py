@@ -36,6 +36,17 @@ def _flag(mapping: dict[str, Any]) -> str:
     return f" (needs review: {reason.replace('_', ' ')})" if reason else " (needs review)"
 
 
+def _names(found: list[dict[str, Any]] | None) -> list[str]:
+    """The names a behavior belongs to: each as its entity is called, or
+    as the report writes it while no entity was chosen for it."""
+    out: list[str] = []
+    for item in found or []:
+        name = (item.get("entity") or {}).get("name") or item["name"]
+        if name not in out:
+            out.append(name)
+    return out
+
+
 def _behavior(row: dict[str, Any]) -> dict[str, Any]:
     return prune(
         {
@@ -50,6 +61,8 @@ def _behavior(row: dict[str, Any]) -> dict[str, Any]:
             "superseded": row.get("superseded") or None,
             "report_id": row.get("report_id"),
             "cites": [cite(source) for source in row.get("sources", [])],
+            "actors": _names(row.get("actors")),
+            "tools": _names(row.get("tools")),
             "techniques": [
                 mapping["attack_id"] + _flag(mapping) for mapping in row.get("mappings", [])
             ],
@@ -119,6 +132,17 @@ _KNOWN = {
         "The database has the tool or malware `{}`, but no report that is searched is linked to it."
     ),
 }
+# Said for a name that reports mention and give no behavior.
+_MENTIONED = {
+    "actors": (
+        "Reports name the actor `{}`, but none attributes a behavior to it. "
+        "`--mentions` finds the reports that only name it."
+    ),
+    "tools": (
+        "Reports name the tool or malware `{}`, but no behavior was done with it. "
+        "`--mentions` finds the reports that only name it."
+    ),
+}
 _NAMES_HINT = (
     "`--actor` and `--tool` match only a name the database has made an entity, by its "
     "whole name or an alias."
@@ -135,7 +159,9 @@ def _unmatched(items: list[dict[str, Any]]) -> list[str]:
     out = []
     for item in items:
         sentence = _UNMATCHED.get(item["filter"], "No report matches `{}`.")
-        if item.get("known"):
+        if item.get("mentioned"):
+            sentence = _MENTIONED.get(item["filter"], sentence)
+        elif item.get("known"):
             sentence = _KNOWN.get(item["filter"], sentence)
         before, _, after = sentence.partition("{}")
         sentence = before + str(item["value"]) + after
@@ -143,9 +169,9 @@ def _unmatched(items: list[dict[str, Any]]) -> list[str]:
             sentence += " Names like it: " + ", ".join(item["similar"]) + "."
         out.append(sentence)
     names = [item for item in items if item["filter"] in ("actors", "tools")]
-    if any(not item.get("known") for item in names):
+    if any(not item.get("known") and not item.get("mentioned") for item in names):
         out.append(_NAMES_HINT)
-    if names:
+    if any(not item.get("mentioned") for item in names):
         out.append(_TEXT_HINT)
     return out
 
@@ -238,6 +264,9 @@ def evidence(answer: dict[str, Any]) -> dict[str, Any]:
         {
             "report_id": answer["report_id"],
             "extraction_id": answer["extraction"]["id"],
+            # Said only when it is missing: no behavior then has actors or
+            # tools, and that is not the report's doing.
+            "attributed": False if answer.get("attribution", 0) is None else None,
             "notice": answer.get("notice"),
             "limitations": answer.get("limitations"),
             "behaviors": [_behavior(row) for row in answer["behaviors"]],
@@ -278,6 +307,8 @@ def narrow(shaped: dict[str, Any], kinds: list[str], texts: list[str]) -> dict[s
             row["statement"],
             row.get("techniques"),
             row.get("procedures"),
+            row.get("actors"),
+            row.get("tools"),
         )
     ]
     of_kept = {row["id"] for row in kept}

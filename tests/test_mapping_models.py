@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 
 from helpers import (
+    attribute,
     check_deferred_constraints,
     count,
     make_behavior,
@@ -23,10 +24,11 @@ from llm_tradecraft_db.db.enums import (
 )
 from llm_tradecraft_db.db.models import (
     AttackVersion,
+    AttributionRun,
     Behavior,
+    BehaviorMention,
     BehaviorProcedure,
     BehaviorTechnique,
-    BehaviorTool,
     Entity,
     EntityMention,
     Extraction,
@@ -80,15 +82,6 @@ def resolve(session: Session, mention: EntityMention, entity: Entity) -> None:
     mention.status = MentionStatus.RESOLVED
     mention.resolved_at = datetime.now(UTC)
     session.flush()
-
-
-def tool_link(behavior: Behavior, entity: Entity, **fields: object) -> BehaviorTool:
-    return BehaviorTool(
-        behavior_id=behavior.id,
-        extraction_id=behavior.extraction_id,
-        entity_id=entity.id,
-        **fields,
-    )
 
 
 def test_model_mapping_run_records_its_model(session: Session) -> None:
@@ -289,73 +282,39 @@ def test_linked_entity_cannot_be_deleted(session: Session) -> None:
         session.execute(delete(Entity).where(Entity.id == apt29.id))
 
 
-def test_behavior_tool_only_accepts_tools(session: Session) -> None:
-    behavior = make_behavior(session, make_extraction(session, make_report(session)))
-    tool = make_entity(session, EntityKind.TOOL, "Mimikatz")
-    actor = make_entity(session, EntityKind.ACTOR, "APT29")
-
-    session.add(tool_link(behavior, tool, asserted_by_key_prefix="op_1"))
-    session.flush()
-
-    with rejected(session, "fk_behavior_tool_entity"):
-        session.add(tool_link(behavior, actor, asserted_by_key_prefix="op_1"))
-    with rejected(session, "ck_behavior_tool_entity_is_tool"):
-        session.add(
-            tool_link(behavior, actor, entity_kind=EntityKind.ACTOR, asserted_by_key_prefix="op_1")
-        )
-    with rejected(session, "ck_behavior_tool_has_provenance"):
-        other = make_entity(session, EntityKind.TOOL, "PsExec")
-        session.add(tool_link(behavior, other))
-
-
-def test_tool_link_extraction_must_be_its_behaviors(session: Session) -> None:
+def test_a_behavior_is_linked_to_a_name_of_its_own_extraction(session: Session) -> None:
     report = make_report(session)
-    behavior = make_behavior(session, make_extraction(session, report))
-    other_extraction = make_extraction(session, report)
-    tool = make_entity(session, EntityKind.TOOL, "Mimikatz")
-
-    with rejected(session, "fk_behavior_tool_behavior"):
-        session.add(
-            BehaviorTool(
-                behavior_id=behavior.id,
-                extraction_id=other_extraction.id,
-                entity_id=tool.id,
-                asserted_by_key_prefix="op_1",
-            )
-        )
-
-
-def test_tool_link_follows_its_mention(session: Session) -> None:
-    report = make_report(session)
-    other = make_report(session, "b.pdf")
     extraction = make_extraction(session, report)
     behavior = make_behavior(session, extraction)
-    mimikatz = make_entity(session, EntityKind.TOOL, "Mimikatz")
-    psexec = make_entity(session, EntityKind.TOOL, "PsExec")
     mention = make_mention(session, extraction, "mimikatz", EntityKind.TOOL)
-    foreign_mention = make_mention(
-        session, make_extraction(session, other), "mimikatz", EntityKind.TOOL
-    )
-    resolve(session, foreign_mention, mimikatz)
+    other = make_extraction(session, report)
+    other_behavior = make_behavior(session, other)
+    other_mention = make_mention(session, other, "mimikatz", EntityKind.TOOL)
+    run = attribute(session, extraction)
 
-    # Not before the mention is resolved.
-    with rejected(session, "fk_behavior_tool_mention"):
-        session.add(tool_link(behavior, mimikatz, mention_id=mention.id))
-    resolve(session, mention, mimikatz)
-    # Not to a different tool than the mention resolved to.
-    with rejected(session, "fk_behavior_tool_mention"):
-        session.add(tool_link(behavior, psexec, mention_id=mention.id))
-    # Not from a mention in another report's extraction.
-    with rejected(session, "fk_behavior_tool_mention"):
-        session.add(tool_link(behavior, mimikatz, mention_id=foreign_mention.id))
+    def link(**fields: object) -> BehaviorMention:
+        defaults = {
+            "behavior_id": behavior.id,
+            "mention_id": mention.id,
+            "extraction_id": extraction.id,
+            "attribution_run_id": run.id,
+        }
+        return BehaviorMention(**(defaults | fields))
 
-    session.add(tool_link(behavior, mimikatz, mention_id=mention.id))
+    with rejected(session, "fk_behavior_mention_mention"):
+        session.add(link(mention_id=other_mention.id))
+    with rejected(session, "fk_behavior_mention_behavior"):
+        session.add(link(behavior_id=other_behavior.id))
+    with rejected(session, "fk_behavior_mention_run"):
+        session.add(link(attribution_run_id=attribute(session, other).id))
+
+    # The name need not be resolved, and the link is not touched when it is.
+    session.add(link())
     session.flush()
-
-    # Deleting the unrelated report leaves the link alone.
-    session.delete(other)
-    check_deferred_constraints(session)
-    assert count(session, BehaviorTool) == 1
+    resolve(session, mention, make_entity(session, EntityKind.TOOL, "Mimikatz"))
+    with rejected(session, "pk_behavior_mention"):
+        session.add(link())
+    assert count(session, BehaviorMention) == 1
 
 
 def test_remap_lineage_stays_within_one_behavior(session: Session) -> None:
@@ -413,7 +372,6 @@ def test_deleting_a_report_removes_its_links_but_not_reference_data(session: Ses
             [
                 ReportEntity(report_id=report.id, entity_id=apt29.id, mention_id=actor_mention.id),
                 ReportEntity(report_id=report.id, entity_id=tool.id, asserted_by_key_prefix="op_1"),
-                tool_link(behavior, tool, mention_id=tool_mention.id),
                 BehaviorProcedure(
                     behavior_id=behavior.id,
                     procedure_id=procedure.id,
@@ -421,6 +379,7 @@ def test_deleting_a_report_removes_its_links_but_not_reference_data(session: Ses
                 ),
             ]
         )
+        attribute(session, extraction, [(behavior.id, tool_mention.id)])
         report.active_extraction_id = extraction.id
         session.flush()
         return report
@@ -436,7 +395,8 @@ def test_deleting_a_report_removes_its_links_but_not_reference_data(session: Ses
     assert count(session, BehaviorTechnique) == 1
     assert count(session, EntityMention) == 2
     assert count(session, ReportEntity) == 2
-    assert count(session, BehaviorTool) == 1
+    assert count(session, AttributionRun) == 1
+    assert count(session, BehaviorMention) == 1
     assert count(session, BehaviorProcedure) == 1
     assert count(session, Entity) == 2
     assert count(session, Technique) == 1

@@ -62,8 +62,10 @@ How the filters match:
   entities: built-in commands such as `vssadmin`, file names, a new
   actor's name. When a search finds nothing, the answer says which filter
   value matched no report; look for that name as the query instead.
-- A report that `--actor` finds may name the actor only once, in a
-  comparison: see the first task below.
+- `--actor` and `--tool` find the reports with a behavior of the actor,
+  or done with the tool. A report that only names it, as in a comparison,
+  is found with `--mentions`. A report whose behaviors no model has
+  attributed yet is found by the name alone: see the first task below.
 - `--technique` takes an ATT&CK ID. `ltdb techniques --q` finds the ID of
   a name.
 - `--platform` and `--publisher` match every value with the given words
@@ -91,11 +93,17 @@ ltdb evidence REPORT_ID --q "Lazarus Group" --json
 ltdb evidence REPORT_ID --json
 ```
 
-A report found by an actor may only mention it, and its behaviors do not
-say whose they are. So ask its evidence for the actor first, by the name
-the database has for it: `names` says where the report names the actor,
-under whatever spelling, and those lines say whether the report is about
-it. A report with no such name was linked to the actor by an operator.
+A behavior says whose it is: `actors` are the actors the report says did
+it, `tools` the tools and malware it was done with. `--q` with the name
+the database has for the actor shows those behaviors. A model read the
+report to say so, and can be wrong: the cited lines decide. A behavior
+with neither is one the report gives to no one it names.
+
+Evidence with `"attributed": false` is older: no behavior in it says
+whose it is, and the report was found because it names the actor, perhaps
+only once. Then `names` says where the report names the actor, under
+whatever spelling, and those lines say whether the report is about it. A
+report with no such name was linked to the actor by an operator.
 
 How is a technique carried out? Find the ID, then rank the reports mapped
 to it by a question, or list the behaviors mapped to it report by report,
@@ -185,11 +193,12 @@ These need a key with the reader role. A positional argument in capitals is requ
 Find reports by meaning, by words, and by filters. Each hit is a report with the passages that matched. A passage says where it is: `L120-L140` are lines of the report's text, `F3` is a figure. Fetch the report's text or evidence by its ID to read more. A hit lists at most 50 of the report's techniques, in order of ID; `more_techniques` says how many it leaves out. When nothing matches, the answer names each actor, tool, technique, platform, publisher, and tag given that no report matches.
 
 ```
-ltdb search [QUERY] [--actor ACTOR]... [--tool TOOL]... [--technique TECHNIQUE]... [--platform PLATFORM]... [--tag TAG]... [--publisher PUBLISHER] [--from FROM] [--to TO] [--cluster CLUSTER] [--verified | --no-verified] [--min-quality MIN_QUALITY] [--exact] [--limit LIMIT]
+ltdb search [QUERY] [--actor ACTOR]... [--tool TOOL]... [--mentions] [--technique TECHNIQUE]... [--platform PLATFORM]... [--tag TAG]... [--publisher PUBLISHER] [--from FROM] [--to TO] [--cluster CLUSTER] [--verified | --no-verified] [--min-quality MIN_QUALITY] [--exact] [--limit LIMIT]
 ```
 
-- `--actor`: An actor's whole name or alias, in any case. Only a name the database has made an entity matches. Repeated: reports that name all of them.
-- `--tool`: A tool's or malware family's whole name or alias, in any case. Only a name the database has made an entity matches. Repeated: reports that name all of them.
+- `--actor`: An actor's whole name or alias, in any case. Only a name the database has made an entity matches. A report matches when a behavior of it is attributed to the actor; see `--mentions`. Repeated: all of them.
+- `--tool`: A tool's or malware family's whole name or alias, in any case. Only a name the database has made an entity matches. A report matches when a behavior of it was done with the tool; see `--mentions`. Repeated: all of them.
+- `--mentions`: With `--actor` or `--tool`: also the reports that only name it, in a comparison or a list, with no behavior of it.
 - `--technique`: An ATT&CK ID such as T1053 or T1053.005; a technique includes its sub-techniques. Repeated: reports mapped to all of them.
 - `--platform`: A platform of the technical details, such as Windows or ESXi. Matches every platform with these words in it. Repeated: all of them.
 - `--tag`: A tag, as `key` or `key=value`. Repeated: all of them.
@@ -204,14 +213,14 @@ ltdb search [QUERY] [--actor ACTOR]... [--tool TOOL]... [--technique TECHNIQUE].
 
 ### `evidence`
 
-What was extracted from a report: behaviors, techniques, technical details, names. Every item says where in the report it is from. A behavior is a model's reading: read the cited lines before relying on one whose `verified` is false. Its `n` is its number in the report, as in `B17`; its `id` is unique across reports. A technical detail has a `kind`, often a `platform`, and the ID of its behavior when it has one. `limitations` is what the model said kept it from finding more, such as a command the report describes without showing, or text the model did not read; `--kind` and `--q` leave it whole. With either, `shown` says how much of each list is given.
+What was extracted from a report: behaviors, techniques, technical details, names. Every item says where in the report it is from. A behavior is a model's reading: read the cited lines before relying on one whose `verified` is false. Its `n` is its number in the report, as in `B17`; its `id` is unique across reports. Its `actors` are who the report says did it and its `tools` what it was done with, by the entity's name, as a model read the report; `--q NAME` gives one actor's or one tool's behaviors. A report that names several actors gives each its own. `attributed: false` says that no model has done this for the report, so no behavior lists any. A technical detail has a `kind`, often a `platform`, and the ID of its behavior when it has one. `limitations` is what the model said kept it from finding more, such as a command the report describes without showing, or text the model did not read; `--kind` and `--q` leave it whole. With either, `shown` says how much of each list is given.
 
 ```
 ltdb evidence REPORT_ID [--kind {command_line,script,file_path,registry_key,lolbin,service_name,scheduled_task,api_call,named_pipe,mutex,other}]... [--q Q]... [--extraction EXTRACTION]
 ```
 
 - `--kind`: Only the technical details of this kind, without behaviors or names. Repeated: any of them.
-- `--q`: Only the items with this text in them, ignoring case: a behavior by its statement, techniques, or procedures, a technical detail by its value, its platform, or its behavior, a name by its text or its entity. Repeated: any of them. With `--kind`: the details of that kind that have the text.
+- `--q`: Only the items with this text in them, ignoring case: a behavior by its statement, techniques, procedures, actors, or tools, a technical detail by its value, its platform, or its behavior, a name by its text or its entity. Repeated: any of them. With `--kind`: the details of that kind that have the text.
 - `--extraction`: An older extraction's ID instead of the current one.
 
 ### `source`
