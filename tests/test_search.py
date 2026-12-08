@@ -734,6 +734,147 @@ def test_the_values_of_the_publisher_and_platform_filters_are_listed(
     assert sorted(ids(found)) == [filtered["one"], again]
 
 
+# Counting techniques
+
+
+def count(client: TestClient, keys, limit: int = 20, rollup: bool = False, **filters) -> dict:
+    body = {"filters": filters, "limit": limit, "rollup": rollup}
+    response = client.post("/search/techniques", headers=keys["reader"], json=body)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def counts(counted: dict) -> list[tuple[str, int, int]]:
+    return [(row["attack_id"], row["reports"], row["activities"]) for row in counted["techniques"]]
+
+
+def test_techniques_are_counted_over_the_reports_the_filters_pick(
+    client: TestClient, keys, filtered, corpus, committed
+) -> None:
+    # A third report in report two's cluster, with two behaviors under
+    # one technique and one under another; a fourth that is not searched.
+    three = corpus(
+        "Three",
+        behaviors=[("A service was installed.", 1), ("Another service.", 1), ("A task.", 1)],
+        published_on=date(2025, 6, 1),
+    )
+    hidden = corpus("Unpublished", behaviors=[("A task.", 1)], active=False)
+    with committed() as session:
+        current = session.query(AttackVersion).filter_by(is_current=True).one()
+        by_id = {
+            row.attack_id: row
+            for row in session.query(Technique).filter_by(attack_version_id=current.id)
+        }
+        by_id["T1543.003"].name = "Windows Service"
+        by_id["T1543.003"].tactics = ["persistence", "privilege-escalation"]
+        for report_id, pairs in (
+            (three, [(1, "T1543.003"), (2, "T1543.003"), (3, "T1053.005")]),
+            (hidden, [(1, "T1053.005")]),
+        ):
+            extraction = extraction_of(session, report_id)
+            run = MappingRun(
+                extraction_id=extraction.id,
+                report_id=report_id,
+                attack_version_id=current.id,
+                kind=MappingRunKind.MODEL,
+                prompt_version="m",
+                model_alias="mapping",
+                model_id="m",
+            )
+            session.add(run)
+            session.flush()
+            for ordinal, attack_id in pairs:
+                behavior = (
+                    session.query(Behavior)
+                    .filter_by(extraction_id=extraction.id, ordinal=ordinal)
+                    .one()
+                )
+                session.add(
+                    BehaviorTechnique(
+                        behavior_id=behavior.id,
+                        extraction_id=extraction.id,
+                        mapping_run_id=run.id,
+                        attack_version_id=current.id,
+                        technique_id=by_id[attack_id].id,
+                        classification="supported",
+                        confidence="high",
+                    )
+                )
+        session.get(Report, three).cluster_id = filtered["cluster"]
+        session.commit()
+
+    counted = count(client, keys)
+    # Report two's mapping under the revoked T1035 counts as T1543.003, and
+    # with report three it is one cluster. The inactive mapping of report
+    # one to T1059.001 and the unpublished report count nothing.
+    assert counts(counted) == [("T1053.005", 2, 2), ("T1543.003", 2, 1)]
+    assert counted["techniques"][1] | {"reports": 0, "activities": 0} == {
+        "attack_id": "T1543.003",
+        "name": "Windows Service",
+        "tactics": ["persistence", "privilege-escalation"],
+        "reports": 0,
+        "activities": 0,
+    }
+    assert (counted["reports"], counted["activities"], counted["techniques_total"]) == (3, 2, 2)
+    assert (counted["min_quality"], counted["below_quality"], counted["unmatched"]) == (0.3, 0, [])
+
+    assert counts(count(client, keys, rollup=True)) == [("T1053", 2, 2), ("T1543", 2, 1)]
+    cut = count(client, keys, limit=1)
+    assert (counts(cut), cut["techniques_total"]) == ([("T1053.005", 2, 2)], 2)
+    # The filters pick the reports, and every technique of those is counted.
+    dated = count(client, keys, published_from="2025-01-01", published_to="2025-12-31")
+    assert (counts(dated), dated["reports"]) == ([("T1053.005", 1, 1), ("T1543.003", 1, 1)], 1)
+    assert counts(count(client, keys, techniques=["T1053"], publisher="Vendor Labs")) == [
+        ("T1053.005", 1, 1)
+    ]
+    clustered = count(client, keys, cluster_id=filtered["cluster"])
+    assert (counts(clustered), clustered["reports"], clustered["activities"]) == (
+        [("T1543.003", 2, 1), ("T1053.005", 1, 1)],
+        2,
+        1,
+    )
+
+
+def test_a_count_leaves_out_reports_below_the_quality_threshold_and_names_what_matched_nothing(
+    client: TestClient, keys, filtered, committed
+) -> None:
+    with committed() as session:
+        session.get(Report, filtered["two"]).quality_score = 0.1
+        session.commit()
+    counted = count(client, keys)
+    assert (counts(counted), counted["reports"], counted["below_quality"]) == (
+        [("T1053.005", 1, 1)],
+        1,
+        1,
+    )
+    everything = count(client, keys, min_quality=0)
+    assert (len(everything["techniques"]), everything["reports"], everything["below_quality"]) == (
+        2,
+        2,
+        0,
+    )
+    nothing = count(client, keys, tags=[{"key": "sector", "value": "finance"}])
+    assert (nothing["techniques"], nothing["reports"], nothing["techniques_total"]) == ([], 0, 0)
+    assert nothing["unmatched"] == [
+        {
+            "filter": "tags",
+            "value": "sector=finance",
+            "similar": [],
+            "known": False,
+            "mentioned": False,
+        }
+    ]
+
+
+def test_counting_needs_a_key_and_a_request_it_knows(client: TestClient, keys) -> None:
+    assert client.post("/search/techniques", json={}).status_code == 401
+    empty = client.post("/search/techniques", headers=keys["reader"], json={})
+    assert (empty.status_code, empty.json()["techniques"]) == (200, [])
+    for body in ({"limit": 201}, {"query": "x"}, {"filters": {"techniques": ["1053"]}}):
+        response = client.post("/search/techniques", headers=keys["reader"], json=body)
+        assert response.status_code == 422, body
+
+
 # The request
 
 

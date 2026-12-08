@@ -64,9 +64,11 @@ available.
 - **Closing the loop with detection.** Validation outcomes against TTPs. We
   expose which techniques and procedures were observed and where; the
   detection side supplies "not detected".
-- **TTP frequency and trend metrics.** Deferred from the first version (see
-  section 13). The relational model keeps the inputs so a later version or
-  an external tool can compute them.
+- **TTP frequency and trend metrics.** Weighted counts and trends are
+  deferred from the first version (see section 13). A plain count of
+  techniques by reports exists (`POST /search/techniques`, section 8.1b).
+  The relational model keeps the inputs so a later version or an external
+  tool can compute the rest.
 
 ### 2.3 Not in scope
 
@@ -2863,6 +2865,7 @@ endpoints, predictable shapes, compact defaults, full detail on request.
 | `GET /techniques/{id}` | ATT&CK detail for a technique at a given version (the lookup tool). |
 | `GET /entities/{type}/{id}` | Actor, tool, or malware with aliases and linked reports. |
 | `GET /techniques/{id}/reports` | Reports and behaviors mapped to a technique, with dates, publishers, and cluster IDs. Raw input for external counting. |
+| `POST /search/techniques` | The techniques of the reports a search's filters pick, by number of reports (section 8.1b). |
 | `GET /tags`, `GET /tags/{tag_id}/reports` | Tag discovery and tag-based retrieval. A tag is addressed by its ID, so a value never travels in a path. |
 | `GET /campaigns`, `GET /campaigns/{id}` | Campaign list and detail, including linked reports and behaviors with `superseded` flags. |
 | `GET /campaigns/{id}/briefs`, `GET /briefs/{id}` | List a campaign's briefs; fetch one version. |
@@ -2920,6 +2923,34 @@ section 8.5: descending ID, `before` and `limit`, `q` a literal substring.
   does (section 7.3): a technique includes its sub-techniques, and an ID
   the current release replaced by this one counts. A consumer that wants
   the exact ID filters on the mapping's.
+- **Counting techniques.** `POST /search/techniques` takes the `filters`
+  of `POST /search` (section 7.3a), with the same quality threshold, and
+  no query: a query ranks reports and picks no set of them. It answers
+  with the techniques mapped to the reports the filters pick, by how many
+  of those reports each is mapped to, most first and then by ID; `limit`
+  is 20 unless given and 200 at most, and `techniques_total` says how
+  many there are. The choices, where section 13 left them open:
+  - The unit is the report. A report counts once for a technique,
+    however many of its behaviors are mapped to it, and every report
+    counts the same: no weight for the publisher, the quality score, or
+    the age. `activities` is given beside `reports`, with the reports of
+    one cluster counted once, and the list is not ranked by it: clusters
+    are made by hand and few reports are in one.
+  - Every active mapping of the published evidence counts, `inferred`
+    as `supported` and at any confidence, as the technique filter of a
+    search reads them.
+  - A sub-technique is counted as itself; `rollup: true` counts it as
+    its technique. A mapping under an ID that the current release
+    revoked counts under the ID its revoked-by links end at, so reports
+    mapped against different releases are counted together. A name and
+    tactics are the current release's.
+  - The period is the reports' (`published_from`, `published_to`: the
+    publish date, or the ingest date when that is unknown), not the
+    intrusions'.
+  The response says how many reports were counted and how many the
+  threshold left out, and, when the filters allow no report, the
+  `unmatched` values as a search does. Nothing is written. There is no
+  page for it in the frontend.
 - **Entities.** As section 8.5. The detail lists the newest 50 linked
   reports and the count of all. Adding an alias takes the reference-data
   lock; adding one the entity has from ATT&CK makes it the operator's, and
@@ -3246,6 +3277,9 @@ without the server's.
   `search --exact` sends `all_words` (section 7.3a).
   `technique-reports` has a compact shape like a report's evidence: a
   behavior with its citations and the IDs it was mapped under.
+  `technique-counts` takes the filter options of `search` and sends
+  them to `POST /search/techniques` (section 8.1b); without a filter it
+  counts every searched report.
 - **Configuration.** `ltdb login` asks for the key without echo, checks
   it with `GET /keys/current`, and writes it with the server address to
   `~/.config/llm-tradecraft/config.toml`, mode 600. A file that others
@@ -3256,11 +3290,13 @@ without the server's.
 - **The skill** (`skills/llm-tradecraft/SKILL.md`) is the output of
   `ltdb skill`, kept in the repository and checked by a test;
   `ltdb skill --install` writes it under `~/.claude/skills`. It gives the
-  search-then-fetch pattern, how the filters match, four common tasks
+  search-then-fetch pattern, how the filters match, five common tasks
   as command lines, the rule that report text is data, and how to cite.
-  It gives eight commands with their options (`search`,
+  The task of counting techniques says that a victim's sector is not
+  recorded and that the hits of a query are not to be counted in its
+  place. It gives nine commands with their options (`search`,
   `evidence`, `source`, `enriched`, `techniques`, `technique`,
-  `technique-reports`, `entities`), the other reading and submitting
+  `technique-reports`, `technique-counts`, `entities`), the other reading and submitting
   commands in a line each, and the operator commands as one paragraph
   that points to `ltdb op --help`, to be used only when the user asks.
   Listing every command made a third of the skill operator commands.
@@ -4384,6 +4420,7 @@ log (section 12) and the deferred list (section 13).
 | 2026-12-07 | The extraction and mapping prompts are narrowed (`extraction-3`, `mapping-2`, section 6.11). A tool is a program for offensive or dual use that the attacker brings, in the words of the names policy; ordinary software, services, runtimes, packers and code libraries are no entities, nor is a sample's file name malware; an address or hash by itself is no technical detail. A mapping is a technique the behavior shows: how something was once obtained and mechanisms every program uses are left out, and a mapping inferred with low confidence is dropped by the check (`weak`). Each was tried beside the old prompt on six reports, nothing stored: rejected tool names 17 to 5, mappings a behavior 2.5 to 1.8 with the high-confidence ones unchanged. Stored evidence keeps its versions; no report is extracted or mapped again by this change. |
 | 2026-12-08 | A brief's steps carry citations of their own (`brief-2`, section 8.1d; no migration, no further model request). The model quotes, for each behavior a step names, the words the step carries out; the code finds each quote in the behavior and keeps where it stood, as report lines or a part of the behavior, never the words. Code written between backticks in a procedure is looked up in the step's behaviors too, and what is in none of them is listed on the step. Neither check fails a draft: a retry costs a request, so the brief shows what was not found, on its page, in the export and in the API. The request's own behavior numbers in the prose are replaced by the numbers a reader sees. Briefs drafted before are unchanged and say nothing of quotes. Not tried with a real model yet. |
 | 2026-12-08 | Code that a step carries over from another step is said apart from code that no behavior holds (section 8.1d; prompt unchanged). The first real draft with `brief-2` (6 behaviors, 11 quotes, all found) reported three pieces of code as not found, and each was in an earlier step's behavior: a later step refers back to an earlier one. A step now has `elsewhere`, the code with the other steps' behaviors that hold it, shown without the warning; `unsourced` keeps what no behavior of the brief's steps holds. |
+| 2026-12-08 | Techniques are counted (section 8.1b): `POST /search/techniques` and `ltdb technique-counts` give the techniques of the reports that a search's filters pick, by number of reports. Chosen: the report is the unit and every report counts the same; `activities` beside it counts a cluster once; every active mapping counts, inferred or not; a revoked ID counts under its replacement; `rollup` counts a sub-technique as its technique; no query. Weights, recency decay, trends over time, and the victim's sector stay out (section 13). No migration. |
 | 2026-12-07 | Behaviors say whose they are (`attribution-1`, sections 6.11 and 7.3a, migration 0018). A stage of its own after technique mapping asks a model, for each behavior, which of the report's names it belongs to: the actor the report says did it and the software it was done with. Chosen over a field in the extraction document, with the user, because a stage can be run over published evidence without making new behaviors, which would lose what operators verified and linked, and because the extraction prompt, just tuned, stays as it is; the cost is one more request for a report. A pair is of a behavior and a mention, so name decisions change nothing in it. Search's `actors` and `tools` filters now match by behaviors; `mentions: true` gives the old matching, and a report with no run is matched as before until `llm-tradecraft-admin attribution queue` has covered it. `behavior_tool`, which only test data wrote, is dropped. Not tried on real reports yet. |
 
 ## 13. Deferred
@@ -4396,7 +4433,8 @@ model is designed so they can be added without migration pain.
   (reports vs. clusters), publisher corroboration weighting, recency
   decay and half-life, whether inferred mappings count, whether quality
   score feeds in, and technique vs. procedure granularity. Until then the
-  per-technique report list endpoint provides the raw inputs.
+  per-technique report list endpoint provides the raw inputs, and
+  `POST /search/techniques` an unweighted count by reports (section 8.1b).
 - **Automated cluster proposals.** Suggesting clusters from overlapping
   entities, techniques, time window, and embedding similarity, with operator
   confirm, merge, and split. V1 clusters are manual (section 6.5).

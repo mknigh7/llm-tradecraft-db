@@ -7445,6 +7445,132 @@
     "title": "TechnicalDetailKind",
     "type": "string"
    },
+   "TechniqueCountOut": {
+    "properties": {
+     "activities": {
+      "description": "The same, with the reports of one cluster counted once: several reports about one intrusion are one activity when an operator has clustered them.",
+      "title": "Activities",
+      "type": "integer"
+     },
+     "attack_id": {
+      "title": "Attack Id",
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "As the current ATT&CK release names it. Null for an ID it does not have.",
+      "title": "Name"
+     },
+     "reports": {
+      "description": "Counted reports with a behavior mapped to it.",
+      "title": "Reports",
+      "type": "integer"
+     },
+     "tactics": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tactics",
+      "type": "array"
+     }
+    },
+    "required": [
+     "attack_id",
+     "name",
+     "tactics",
+     "reports",
+     "activities"
+    ],
+    "title": "TechniqueCountOut",
+    "type": "object"
+   },
+   "TechniqueCountsIn": {
+    "additionalProperties": false,
+    "properties": {
+     "filters": {
+      "$ref": "#/components/schemas/SearchFilters"
+     },
+     "limit": {
+      "default": 20,
+      "description": "How many techniques to return, the most reported first.",
+      "maximum": 200.0,
+      "minimum": 1.0,
+      "title": "Limit",
+      "type": "integer"
+     },
+     "rollup": {
+      "default": false,
+      "description": "True: a sub-technique counts as its technique, so `T1059.001` and `T1059.003` are both `T1059`.",
+      "title": "Rollup",
+      "type": "boolean"
+     }
+    },
+    "title": "TechniqueCountsIn",
+    "type": "object"
+   },
+   "TechniqueCountsOut": {
+    "properties": {
+     "activities": {
+      "description": "Those reports, with each cluster counted once.",
+      "title": "Activities",
+      "type": "integer"
+     },
+     "below_quality": {
+      "description": "Reports the threshold left out of the count.",
+      "title": "Below Quality",
+      "type": "integer"
+     },
+     "min_quality": {
+      "description": "The threshold that was applied.",
+      "title": "Min Quality",
+      "type": "number"
+     },
+     "reports": {
+      "description": "The reports counted: those the filters allow at or above the quality threshold, with or without a technique.",
+      "title": "Reports",
+      "type": "integer"
+     },
+     "techniques": {
+      "description": "By `reports`, most first; techniques with the same number by ID.",
+      "items": {
+       "$ref": "#/components/schemas/TechniqueCountOut"
+      },
+      "title": "Techniques",
+      "type": "array"
+     },
+     "techniques_total": {
+      "description": "How many techniques were counted; `techniques` holds the first `limit`.",
+      "title": "Techniques Total",
+      "type": "integer"
+     },
+     "unmatched": {
+      "description": "When the filters allow no report at all: the values that match no searched report even alone, as a search gives them.",
+      "items": {
+       "$ref": "#/components/schemas/UnmatchedOut"
+      },
+      "title": "Unmatched",
+      "type": "array"
+     }
+    },
+    "required": [
+     "techniques",
+     "techniques_total",
+     "reports",
+     "activities",
+     "min_quality",
+     "below_quality",
+     "unmatched"
+    ],
+    "title": "TechniqueCountsOut",
+    "type": "object"
+   },
    "TechniqueListed": {
     "description": "A technique as a picker shows it.",
     "properties": {
@@ -16666,6 +16792,83 @@
      }
     ],
     "summary": "Search",
+    "tags": [
+     "search"
+    ]
+   }
+  },
+  "/search/techniques": {
+   "post": {
+    "description": "Count the techniques of the reports that the filters allow.\n\nThe filters are a search's and pick the same reports; there is no query. A report\ncounts once for each technique mapped to a behavior of its published evidence, whatever\nthe mapping's classification and confidence, and each report counts the same. A mapping\nmade under an ID that the current ATT&CK release replaced counts under the replacement.\nNothing here says a technique was used against a sector or in a period unless the\nfilters say so: `published_from` and `published_to` are the dates of the reports.",
+    "operationId": "count_techniques",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TechniqueCountsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TechniqueCountsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Unauthorized"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Forbidden"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Unprocessable Content"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Too Many Requests"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Count Techniques",
     "tags": [
      "search"
     ]

@@ -1535,6 +1535,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/search/techniques": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count Techniques
+         * @description Count the techniques of the reports that the filters allow.
+         *
+         *     The filters are a search's and pick the same reports; there is no query. A report
+         *     counts once for each technique mapped to a behavior of its published evidence, whatever
+         *     the mapping's classification and confidence, and each report counts the same. A mapping
+         *     made under an ID that the current ATT&CK release replaced counts under the replacement.
+         *     Nothing here says a technique was used against a sector or in a period unless the
+         *     filters say so: `published_from` and `published_to` are the dates of the reports.
+         */
+        post: operations["count_techniques"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/search/values": {
         parameters: {
             query?: never;
@@ -4589,6 +4616,82 @@ export interface components {
          * @enum {string}
          */
         TechnicalDetailKind: "command_line" | "file_path" | "registry_key" | "lolbin" | "service_name" | "scheduled_task" | "script" | "api_call" | "named_pipe" | "mutex" | "other";
+        /** TechniqueCountOut */
+        TechniqueCountOut: {
+            /**
+             * Activities
+             * @description The same, with the reports of one cluster counted once: several reports about one intrusion are one activity when an operator has clustered them.
+             */
+            activities: number;
+            /** Attack Id */
+            attack_id: string;
+            /**
+             * Name
+             * @description As the current ATT&CK release names it. Null for an ID it does not have.
+             */
+            name: string | null;
+            /**
+             * Reports
+             * @description Counted reports with a behavior mapped to it.
+             */
+            reports: number;
+            /** Tactics */
+            tactics: string[];
+        };
+        /** TechniqueCountsIn */
+        TechniqueCountsIn: {
+            filters?: components["schemas"]["SearchFilters"];
+            /**
+             * Limit
+             * @description How many techniques to return, the most reported first.
+             * @default 20
+             */
+            limit: number;
+            /**
+             * Rollup
+             * @description True: a sub-technique counts as its technique, so `T1059.001` and `T1059.003` are both `T1059`.
+             * @default false
+             */
+            rollup: boolean;
+        };
+        /** TechniqueCountsOut */
+        TechniqueCountsOut: {
+            /**
+             * Activities
+             * @description Those reports, with each cluster counted once.
+             */
+            activities: number;
+            /**
+             * Below Quality
+             * @description Reports the threshold left out of the count.
+             */
+            below_quality: number;
+            /**
+             * Min Quality
+             * @description The threshold that was applied.
+             */
+            min_quality: number;
+            /**
+             * Reports
+             * @description The reports counted: those the filters allow at or above the quality threshold, with or without a technique.
+             */
+            reports: number;
+            /**
+             * Techniques
+             * @description By `reports`, most first; techniques with the same number by ID.
+             */
+            techniques: components["schemas"]["TechniqueCountOut"][];
+            /**
+             * Techniques Total
+             * @description How many techniques were counted; `techniques` holds the first `limit`.
+             */
+            techniques_total: number;
+            /**
+             * Unmatched
+             * @description When the filters allow no report at all: the values that match no searched report even alone, as a search gives them.
+             */
+            unmatched: components["schemas"]["UnmatchedOut"][];
+        };
         /**
          * TechniqueListed
          * @description A technique as a picker shows it.
@@ -10754,6 +10857,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    count_techniques: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TechniqueCountsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechniqueCountsOut"];
                 };
             };
             /** @description Unauthorized */

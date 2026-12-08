@@ -132,6 +132,21 @@ ltdb search "how the task is created and hidden" --technique T1053.005 --json
 ltdb technique-reports T1053.005 --json
 ```
 
+Which techniques are reported most? Count them over the reports that
+filters pick: a period by the reports' dates, an actor, a platform, a
+tag. The numbers are of reports, not of intrusions, and of the reports
+the database holds: say how many were counted, and that a model made
+the mappings. The database does not record a victim's sector or country.
+Such a question can be counted only when `ltdb tags` shows that reports
+are tagged for it; otherwise say so, and do not count the hits of a
+query in its place.
+
+```
+ltdb technique-counts --from 2026-03-01 --json
+ltdb technique-counts --actor "Lazarus Group" --rollup --json
+ltdb search --technique T1053.005 --from 2026-03-01 --json
+```
+
 Where does a command, a file, or a registry key appear? Give its
 distinctive words as the query, with `--exact`. A matched passage of the
 kind `command_line` is a command a model took from the report: quote it
@@ -220,6 +235,7 @@ MAIN = (
     "techniques",
     "technique",
     "technique-reports",
+    "technique-counts",
     "entities",
 )
 

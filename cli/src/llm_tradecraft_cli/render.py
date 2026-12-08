@@ -220,6 +220,33 @@ def search(answer: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def technique_counts(answer: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "reports_counted": answer["reports"],
+        "activities_counted": answer["activities"],
+        "techniques": [
+            prune(
+                {
+                    "id": row["attack_id"],
+                    "name": row.get("name"),
+                    "tactics": row.get("tactics"),
+                    "reports": row["reports"],
+                    "activities": row["activities"],
+                }
+            )
+            for row in answer["techniques"]
+        ],
+    }
+    left_out = answer["techniques_total"] - len(answer["techniques"])
+    if left_out > 0:
+        out["more_techniques"] = left_out
+    if answer.get("unmatched"):
+        out["unmatched"] = _unmatched(answer["unmatched"])
+    if answer.get("below_quality"):
+        out["not_counted_low_quality"] = answer["below_quality"]
+    return out
+
+
 def text(answer: dict[str, Any]) -> dict[str, Any]:
     return answer
 
@@ -511,6 +538,35 @@ def show_search(shaped: dict[str, Any]) -> str:
         if shaped.get(label):
             out.append(shaped[label])
     return "\n".join(out).rstrip()
+
+
+def show_technique_counts(shaped: dict[str, Any]) -> str:
+    reports, activities = shaped["reports_counted"], shaped["activities_counted"]
+    if not reports:
+        out = ["No reports to count.", *shaped.get("unmatched", [])]
+    else:
+        head = f"{reports} reports counted"
+        if activities != reports:
+            head += f", {activities} activities with each cluster counted once"
+        out = [head + "."]
+        if not shaped["techniques"]:
+            out.append("No technique is mapped to them.")
+    for row in shaped["techniques"]:
+        line = f"{row['reports']:>5}  {row['id']:<10} {row.get('name') or ''}".rstrip()
+        if row["activities"] != row["reports"]:
+            line += f" ({row['activities']} activities)"
+        out.append(line)
+    if shaped.get("more_techniques"):
+        out.append(
+            f"{shaped['more_techniques']} more techniques; raise --limit (200 at most) or "
+            "narrow the filters to see them."
+        )
+    if shaped.get("not_counted_low_quality"):
+        out.append(
+            f"{shaped['not_counted_low_quality']} more reports are below the quality "
+            "threshold and were not counted; add --min-quality 0 to count them."
+        )
+    return "\n".join(out)
 
 
 def compact_json(value: Any) -> str:

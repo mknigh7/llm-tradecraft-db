@@ -125,6 +125,20 @@
    "returns": "json",
    "url": "/reports/{report_id}/figures/confirm"
   },
+  "count_techniques": {
+   "body": "json",
+   "fields": [
+    "filters",
+    "limit",
+    "rollup"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/search/techniques"
+  },
   "create_campaign": {
    "body": "json",
    "fields": [

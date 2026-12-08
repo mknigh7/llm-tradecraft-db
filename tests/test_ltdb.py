@@ -63,7 +63,7 @@ def test_the_skill_file_matches_the_commands() -> None:
     # Each command line of the prose is one the parser takes.
     fenced = stored.split("## Main commands")[0].split("```\n")[1::2]
     lines = [line for block in fenced for line in block.splitlines()]
-    assert len(lines) == 15
+    assert len(lines) == 18
     parser = main.build_parser()
     for line in lines:
         # A word in capitals stands for an ID.
@@ -264,6 +264,43 @@ def test_a_reader_searches_and_fetches(ltdb, published) -> None:
     assert json.loads(out)["unmatched"] == ltdb(*words)[1].splitlines()[1:]
     status, _, error = ltdb("search")
     assert (status, error.strip()) == (1, "error: Give a query, a filter, or both.")
+
+    # Techniques are counted over the reports the same filters pick.
+    words = ("technique-counts", "--actor", "Evasive Panda", "--min-quality", "0")
+    status, out, _ = ltdb(*words, "--from", "2025-01-01", "--rollup", "--json")
+    counted = json.loads(out)
+    assert (status, counted["reports_counted"], counted["activities_counted"]) == (0, 1, 1)
+    assert [(row["id"], row["reports"]) for row in counted["techniques"]] == [("T1053", 1)]
+    assert ltdb.sent[-1] == ("POST", "/search/techniques")
+    status, out, _ = ltdb(*words)
+    assert (status, out.splitlines()[0]) == (0, "1 reports counted.")
+    assert out.splitlines()[1].split()[:2] == ["1", "T1053"]
+    status, out, _ = ltdb("technique-counts", "--tag", "sector=finance")
+    assert (status, out.splitlines()) == (
+        0,
+        [
+            "No reports to count.",
+            "No report carries the tag `sector=finance`; `ltdb tags` lists the tags.",
+        ],
+    )
+    shaped = render.technique_counts(
+        {
+            "techniques": [{"attack_id": "T1003", "name": None, "reports": 3, "activities": 2}],
+            "techniques_total": 4,
+            "reports": 5,
+            "activities": 4,
+            "below_quality": 2,
+        }
+    )
+    assert render.show_technique_counts(shaped).splitlines() == [
+        "5 reports counted, 4 activities with each cluster counted once.",
+        "    3  T1003 (2 activities)",
+        "3 more techniques; raise --limit (200 at most) or narrow the filters to see them.",
+        (
+            "2 more reports are below the quality threshold and were not counted; "
+            "add --min-quality 0 to count them."
+        ),
+    ]
 
     status, out, _ = ltdb("evidence", published.report, "--json")
     evidence = json.loads(out)
