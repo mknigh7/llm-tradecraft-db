@@ -1429,20 +1429,58 @@ transient failure retries the whole job, and every figure is described
 again. No call starts after twenty minutes of work; figures not reached
 by then stay undescribed and are counted. The job then queues extraction.
 
-**Extraction** (`extraction-2`, document `evidence-1`). One call to
+**Extraction** (`extraction-3`, document `evidence-1`). One call to
 `MODEL_EXTRACTION` with the confirmed text numbered as in section 7.4 and,
 after its anchor line, a block for every relevant figure that has a
 description. A figure without one is not shown and cannot be cited. Of
-the names it takes, a `tool` is software an attacker uses that others
-also use, public or commercial, and `malware` is software made to be
-malicious. What comes with the
-operating system is not a tool and not an entity, whoever uses it: its
-programs and commands, shells, libraries and programming interfaces
-(PowerShell, rundll32, curl, ssh, WMI). The use of one is a behavior and
-what was run is a technical detail. The first prompt version,
-`extraction-1`, took these as tools ("built into the system"), and they
-were about 50 of 123 tool names a model was sure are no entities;
-evidence stored under it keeps its names and its version. A
+the names it takes, `malware` is software made to be malicious, a named
+family or a named component of one, and not the file name of a sample
+while the report has another name for it. A `tool` is a named program
+that exists for offensive or dual use and that the attacker brings to
+the host, as the names policy of section 6.13 has it. Not a tool and not
+an entity:
+
+- what comes with the operating system, whoever uses it: its programs
+  and commands, shells, libraries and programming interfaces (PowerShell,
+  rundll32, curl, ssh, WMI), also when it was copied to another system or
+  renamed;
+- ordinary software and services that were only present, abused or
+  imitated (7-Zip, Telegram, GitHub);
+- programming languages, runtimes, compilers, packers, build tools and
+  code libraries (Node.js, PyInstaller, UPX, Boto3);
+- a vendor, a technique or a lure.
+
+The use of one of these is a behavior and what was run is a technical
+detail; a name that could be either is not an entity. An address, a
+domain or a hash standing by itself is an indicator and no technical
+detail, also as the place something was downloaded from; inside a command
+line or a script it stays. A step the report states only in its summary
+or overview is asked for like any other. The title is not asked for: it
+is kept beside the text and has no line to cite.
+
+The first prompt version, `extraction-1`, took what comes with the
+operating system as a tool ("built into the system"), and such names
+were about 50 of 123 tool names a model was sure are no entities. The
+second, `extraction-2`, still took any "software an attacker uses that
+others also use": of 96 tool names in the reports extracted under it, 55
+were rejected. Evidence stored under an earlier version keeps its names
+and its version; nothing is extracted again by itself, because a new
+extraction loses the operators' work on the old one (section 6.8).
+
+*The trial of `extraction-3`* (2026-12-07): six reports of the
+development corpus, each extracted once with `extraction-2` and once
+with `extraction-3` by the same model on the same day, nothing stored.
+Tool names that earlier decisions had rejected went from 17 to 5 (Rust
+libraries in one report, a remote management product and an agent
+framework), bare addresses as technical details from 4 to 0, behaviors
+from 148 to 152 and technical details from 216 to 213. Two tool names
+that had been resolved were not returned (one a library, one a web
+shell). A first wording let the file names of three components through
+as malware; the sentence on file names was added and the two reports
+with such names were extracted again, and the counts here are of those
+two answers and the first four. One answer per report and prompt:
+differences of a name or two are within what two runs of one prompt
+give. A
 report longer than the input limit fails as `report_too_long`; splitting a
 long report is not designed. The job refuses to start, before any call,
 when no ATT&CK release is imported.
@@ -1492,7 +1530,7 @@ queues technique mapping with the extraction and the current ATT&CK
 release fixed in the parameters, and fails as `attack_not_imported` when
 there is none.
 
-**Technique mapping** (`mapping-1`). The release named in the parameters
+**Technique mapping** (`mapping-2`). The release named in the parameters
 is used, even if another has become current since. The system message is
 the instructions followed by every technique of that release that is
 neither revoked nor deprecated, one per line as ID, name, and tactics:
@@ -1507,8 +1545,40 @@ left out, and counted by reason, when:
 - it is malformed, or names a behavior that was not in the batch;
 - its technique is not in the list sent, which covers invented IDs and
   revoked or deprecated ones;
+- it is inferred with low confidence (`weak`): a guess, which the prompt
+  asks the model not to give;
 - it repeats a behavior and technique already given;
 - its behavior already has eight mappings.
+
+*What the prompt asks for.* Every technique that the statement or its
+details show, and at least one for a behavior that says what was done.
+`supported` is a technique the behavior shows; `inferred` is one it does
+not spell out but could hardly have been done without. Left out are a
+technique that is only a possible reading, how a tool, a file, an account
+or infrastructure was once obtained or staged (unless the behavior states
+that), and a mechanism nearly every program uses, such as the system's
+API or a web protocol, where it is only the means. A command interpreter
+that the behavior names is mapped. A technique or one of its
+sub-techniques is given, not both.
+
+*Why.* The first version, `mapping-1`, asked for "a likely reading" as
+`inferred`. Of 4,970 active mappings made under it, 1,218 were inferred
+and 1,003 of those of low confidence: implied resource development,
+Native API, Ingress Tool Transfer, Masquerading. Somebody who looks a
+technique up wants the behaviors that show how it is done.
+
+*The trial of `mapping-2`* (2026-12-07): the 149 stored behaviors of
+the six reports above, mapped once with `mapping-2` and compared with
+their stored `mapping-1` run by the same model. Mappings went from 370 to
+273 (2.5 to 1.8 a behavior), 14 of them dropped by the check as `weak`.
+Mappings that were supported with high confidence stayed at 156; inferred
+ones went from 98 to 11. Six behaviors were left with no technique, among
+them the operators' test machines and a staged package release. Three
+earlier wordings were tried and dropped: two that said most behaviors are
+one technique lost the main technique of some (a web shell kept only as
+Web Protocols), and one with an example of a web shell was refused
+eight times in eight for one report. That report is refused six times in
+eight under `mapping-1` and under `mapping-2` alike.
 
 A rationale that cannot be stored or is longer than 1,000 characters is
 left out and its mapping kept. An answer that is not a list of mappings is
@@ -2341,6 +2411,7 @@ schema output), `NAME_MAX_PER_JOB` (40), `NAME_MAX_NEW_PER_REPORT` (15).
 
 **The extraction prompt** is narrowed (`extraction-2`, section
 6.11): what comes with the operating system is no longer taken as a tool.
+`extraction-3` narrows it further, to the names policy's own words.
 
 **In more detail.**
 
@@ -4164,6 +4235,7 @@ log (section 12) and the deferred list (section 13).
 | 2026-12-05 | Confirm text opens on the Preview (section 8.6, "The editor"): most reports now come from feeds and are confirmed as they were converted, so the editor is no longer the first thing shown. The page opens with the rendered draft as its only pane, as long as its text. "Edit text" opens the text area at its left; the Preview then shares its place with the converter's output behind two buttons, and "Close editor" goes back. Closing neither saves nor drops what was typed. "Save draft" is in the bar while the editor is open or the text has changes that are not saved. The bar and the Preview's heading say whether the text is the conversion as it came, a saved draft, or has changes not saved; the line under the title names the feed of a report a feed made. No endpoint changed. |
 | 2026-12-05 | `reportpdf` is installed from its git repository, `github.com/mknigh7/reportpdf`, at the tag `v0.3.0`: the repository is public now, so a build needs no token, which was the reason for the wheel in `vendor/` (2026-11-13). `vendor/` is removed. The lock file holds the commit; the image build installs `git` and needs to reach GitHub. This also takes the library from 0.2.0 to 0.3.0. |
 | 2026-12-06 | `reportpdf` is installed from PyPI, where 0.3.0 is now published: the same files as the tag `v0.3.0`. The git source, and `git` in the image, are removed, so a build no longer needs GitHub or Debian's mirrors. uv's waiting time for new releases, where one is set, is switched off for this package alone, as it is our own. |
+| 2026-12-07 | The extraction and mapping prompts are narrowed (`extraction-3`, `mapping-2`, section 6.11). A tool is a program for offensive or dual use that the attacker brings, in the words of the names policy; ordinary software, services, runtimes, packers and code libraries are no entities, nor is a sample's file name malware; an address or hash by itself is no technical detail. A mapping is a technique the behavior shows: how something was once obtained and mechanisms every program uses are left out, and a mapping inferred with low confidence is dropped by the check (`weak`). Each was tried beside the old prompt on six reports, nothing stored: rejected tool names 17 to 5, mappings a behavior 2.5 to 1.8 with the high-confidence ones unchanged. Stored evidence keeps its versions; no report is extracted or mapped again by this change. |
 
 ## 13. Deferred
 

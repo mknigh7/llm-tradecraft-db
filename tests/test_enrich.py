@@ -206,16 +206,30 @@ def test_what_is_not_a_document_is_refused(answer) -> None:
 # What the models are sent
 
 
-def test_a_tool_is_not_what_comes_with_the_operating_system() -> None:
-    """Since extraction-2 (design 6.11): such names are no longer asked for as tools."""
+def test_a_tool_is_offensive_or_dual_use_software_the_attacker_brings() -> None:
+    """Since extraction-2 (design 6.11) what comes with the operating system
+    is not asked for as a tool; since extraction-3 neither is ordinary
+    software, a runtime, a packer or a code library."""
     prompt = " ".join(extraction_job.SYSTEM.split())
     assert "built into the system" not in prompt
-    assert (
-        "`tool` is software an attacker uses that others also use (public or commercial);" in prompt
-    )
-    assert "What comes with the operating system is not a tool and not an entity" in prompt
+    assert "software an attacker uses that others also use" not in prompt
+    assert "exists for offensive or dual use and that the attacker brings to the host" in prompt
+    for excluded in (
+        "What comes with the operating system, whoever uses it",
+        "Ordinary software and services that were only present, abused, or imitated",
+        "Programming languages, runtimes, compilers, packers, build tools, and code libraries",
+        "A name that could be either is not an entity.",
+    ):
+        assert excluded in prompt
     # A prompt that asks for something else is another version.
-    assert extraction_job.PROMPT_VERSION == "extraction-2"
+    assert extraction_job.PROMPT_VERSION == "extraction-3"
+
+
+def test_the_mapping_prompt_asks_for_no_guesses() -> None:
+    """Since mapping-2 (design 6.11)."""
+    prompt = " ".join(mapping_job.SYSTEM.split())
+    assert "A mapping you would call inferred with low confidence is not given." in prompt
+    assert mapping_job.PROMPT_VERSION == "mapping-2"
 
 
 def test_the_text_is_numbered_with_figure_blocks_after_their_lines() -> None:
@@ -530,7 +544,7 @@ def test_a_report_is_extracted_and_normalized(
         assert (report.state, report.active_extraction_id) == ("enriching", None)
         assert (extraction.report_id, extraction.job_id) == (report_id, extracted.id)
         assert (extraction.prompt_version, extraction.schema_version) == (
-            "extraction-2",
+            "extraction-3",
             "evidence-1",
         )
         assert (extraction.model_alias, extraction.model_id) == (
@@ -585,7 +599,7 @@ def test_a_report_is_extracted_and_normalized(
         )
 
     assert extracted.run_metadata == {
-        "prompt_version": "extraction-2",
+        "prompt_version": "extraction-3",
         "schema_version": "evidence-1",
         "model_alias": get_settings().model_extraction,
         "model_id": "provider/model-1",
@@ -772,7 +786,11 @@ EVIDENCE = document(
 MAPPINGS = {
     "mappings": [
         mapping(1, "T1033"),
-        mapping(1, " t1059.001", classification="inferred", confidence="low", rationale="x" * 1001),
+        mapping(
+            1, " t1059.001", classification="inferred", confidence="medium", rationale="x" * 1001
+        ),
+        # A guess is not kept (since mapping-2).
+        mapping(2, "T1059", classification="inferred", confidence="low"),
         mapping(1, "T1033"),
         mapping(2, "T1086"),  # revoked in this release
         mapping(2, "T1064"),  # deprecated
@@ -820,7 +838,7 @@ def test_a_report_is_mapped_resolved_scored_and_published(
             "model",
         )
         assert (run_row.prompt_version, run_row.model_alias, run_row.model_id) == (
-            "mapping-1",
+            "mapping-2",
             get_settings().model_mapping,
             "provider/model-1",
         )
@@ -841,7 +859,7 @@ def test_a_report_is_mapped_resolved_scored_and_published(
         ).all()
         assert rows == [
             (1, "T1033", "supported", "high", "The statement names it.", True),
-            (1, "T1059.001", "inferred", "low", None, True),
+            (1, "T1059.001", "inferred", "medium", None, True),
         ]
 
         mentions = {
@@ -909,7 +927,7 @@ def test_a_report_is_mapped_resolved_scored_and_published(
 
     assert mapped.payload == {"extraction_id": extraction.id, "attack_version": release}
     assert mapped.run_metadata == {
-        "prompt_version": "mapping-1",
+        "prompt_version": "mapping-2",
         "model_alias": get_settings().model_mapping,
         "model_id": "provider/model-1",
         "attack_version": release,
@@ -925,6 +943,7 @@ def test_a_report_is_mapped_resolved_scored_and_published(
             "repeated": 1,
             "unknown_behavior": 1,
             "unknown_technique": 3,
+            "weak": 1,
         },
     }
     assert resolved.run_metadata == {
