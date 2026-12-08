@@ -18,7 +18,7 @@ from llm_tradecraft_db.jobs.handlers import Handler, JobContext
 from llm_tradecraft_db.jobs.queue import LeaseLost, NextJob, Outcome
 from llm_tradecraft_db.llm import client, refusal
 
-PROMPT_VERSION = "extraction-2"
+PROMPT_VERSION = "extraction-3"
 CALL_SECONDS = 900.0
 DEADLINE_SECONDS = 1200.0
 MEMORY_BYTES = 2 * 1024**3
@@ -47,7 +47,10 @@ behaviors: each distinct thing the attacker did, one statement per \
 behavior, specific enough to act on. Say what was done, with what, and to \
 what end. Keep separate actions separate: a statement that covers several \
 unrelated techniques is several behaviors, even when the report lists them \
-together in one sentence or one table row. Leave out the victim's \
+together in one sentence or one table row. Cover the whole intrusion, \
+from how the attacker got in to the last thing they did: a step the report \
+states only in its title, summary, or overview is a behavior like any \
+other, with the lines that state it as its source. Leave out the victim's \
 response, the vendor's products, detection advice, and general background.
 - classification: `report_supported` when the report states the behavior; \
 `inferred` when you conclude it from what the report shows without the \
@@ -69,18 +72,38 @@ script, API call, named pipe, or mutex. Copy `value` exactly as the report \
 gives it, character for character; do not repair, shorten, or complete it. \
 `platform` is the operating system when the report makes it clear, \
 `privilege_required` the privilege level the report says is needed; \
-otherwise null. Each has one source. Network indicators (IP addresses, \
-domains, hashes) are not technical details.
+otherwise null. Each has one source. An IP address, domain, URL, or hash \
+standing by itself is an indicator, not a technical detail: leave it out, \
+also when it is where something was downloaded from or sent to. Inside a \
+command line or a script it stays, as part of the value. A URL is a detail \
+of its own only when its path shows how an interface was called (an API \
+route).
 
 entities: the threat actors, tools, and malware families the report \
-names, each once, written as the report writes it. `tool` is software an \
-attacker uses that others also use (public or commercial); `malware` is \
-software made to be malicious. What comes with the operating system is \
-not a tool and not an entity, whoever uses it: its programs and commands, \
-shells, libraries, and programming interfaces (such as PowerShell, \
-rundll32, curl, ssh, WMI). The use of one is a behavior, and what was run \
-is a technical detail. Each entity has one source: a place the name \
-appears.
+names, each once, written as the report writes it. `malware` is software \
+made to be malicious: a named family, or a named component of one. The \
+file name of a sample, a package, or a script is not such a name, unless \
+the report has no other name for the malware. `tool` \
+is a named program that exists for offensive or dual use and that the \
+attacker brings to the host: offensive frameworks and implants, tunnels \
+and proxies, scanners, credential and discovery tools, remote management \
+programs installed for access (such as Cobalt Strike, Chisel, nmap, \
+PsExec, AnyDesk). Each entity has one source: a place the name appears.
+
+Not a tool and not an entity:
+- What comes with the operating system, whoever uses it: its programs and \
+commands, shells, libraries, and programming interfaces (such as \
+PowerShell, rundll32, curl, ssh, WMI). It stays that when the attacker \
+copies it to another system or renames it.
+- Ordinary software and services that were only present, abused, or \
+imitated: archivers, browsers, editors, installers, security products, \
+chat, storage and hosting services, web sites, developer platforms (such \
+as 7-Zip, Telegram, GitHub).
+- Programming languages, runtimes, compilers, packers, build tools, and \
+code libraries (such as Node.js, PyInstaller, UPX, Boto3).
+- A vendor, a technique, or a lure (such as ClickFix).
+The use of one of these is a behavior, and what was run is a technical \
+detail. A name that could be either is not an entity.
 
 limitations: what kept you from extracting more, such as a report with no \
 technical content, missing sections, or figures that carry the detail but \

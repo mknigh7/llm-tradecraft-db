@@ -33,7 +33,7 @@ from llm_tradecraft_db.jobs.handlers import Handler, JobContext
 from llm_tradecraft_db.jobs.queue import LeaseLost, NextJob, Outcome
 from llm_tradecraft_db.llm import client, refusal
 
-PROMPT_VERSION = "mapping-1"
+PROMPT_VERSION = "mapping-2"
 # Behaviors per call, so that an answer stays well inside the output limit.
 BATCH = 40
 MAX_PER_BEHAVIOR = 8
@@ -59,20 +59,33 @@ Each behavior starts with its number, as `B12: `, followed by its \
 statement. Indented lines under it are technical details of that behavior: \
 commands, paths, keys.
 
-For each behavior, give the techniques it is an instance of:
+For each behavior, give the techniques it is an instance of: what the \
+attacker does in this behavior, not what must have happened before it or \
+may follow from it.
 - behavior: the behavior's number.
 - technique: an ID from the list below, exactly as written there. Use no \
 ID that is not in the list. Prefer a sub-technique when the behavior shows \
-which one applies; otherwise use the technique.
+which one applies; otherwise use the technique. Give a technique or one of \
+its sub-techniques, not both.
 - classification: `supported` when the statement or its details show the \
-technique directly; `inferred` when the technique is a likely reading that \
-the behavior does not spell out.
+technique directly; `inferred` when the behavior does not spell the \
+technique out but could hardly have been done without it.
 - confidence: how sure you are of the mapping.
 - rationale: one sentence saying what in the behavior makes it this \
 technique.
 
-A behavior can have several techniques, or none. Map only what the \
-behavior shows: a behavior too vague to place gets no mapping.
+Give every technique that the statement or its details show. A behavior \
+that says what was done has at least one, and only a behavior too vague \
+to place has none. Somebody who looks a technique up wants the behaviors \
+that show how it is done, so leave out:
+- a technique that is only a possible reading of the behavior. A mapping \
+you would call inferred with low confidence is not given.
+- how a tool, a file, an account, or infrastructure in the behavior was \
+once obtained, built, or staged, unless that is what the behavior states.
+- a mechanism nearly every program uses (calling the system's API, \
+talking over a web protocol) where it is only the means: map what was \
+done by that means. A command interpreter that the behavior names or \
+that a command line shows (cmd.exe, PowerShell, a Unix shell) is mapped.
 
 The techniques, one per line, as ID, name, and tactics:
 """
@@ -254,6 +267,9 @@ def check(
             drop("unknown_behavior")
         elif technique not in techniques:
             drop("unknown_technique")
+        elif (classification, confidence) == (MappingClassification.INFERRED, Confidence.LOW):
+            # A guess. The prompt asks for none, and some come all the same.
+            drop("weak")
         elif (ordinal, technique) in kept:
             drop("repeated")
         elif per_behavior.get(ordinal, 0) >= MAX_PER_BEHAVIOR:
