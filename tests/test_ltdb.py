@@ -627,6 +627,7 @@ def test_an_operator_curates_and_drafts(ltdb, published, committed, model) -> No
     assert brief["steps"][0]["behavior_ids"] == [published.first]
     # Its steps were checked; a step of an older brief says it was not.
     assert "checked" not in brief["steps"][0]
+    assert "elsewhere_checked" not in brief["steps"][0]
     old = {
         "id": 1,
         "campaign": {"id": 1, "name": "One"},
@@ -634,11 +635,22 @@ def test_an_operator_curates_and_drafts(ltdb, published, committed, model) -> No
         "latest": True,
         "created_at": "2026-11-01T00:00:00Z",
         "model_id": "m",
-        "content": {"steps": [{"title": "One", "cites": None}, {"title": "Two", "cites": []}]},
+        "content": {
+            "steps": [
+                {"title": "One", "cites": None},
+                # Checked against its own behaviors only, and against the others too.
+                {"title": "Two", "cites": [], "elsewhere": None},
+                {"title": "Three", "cites": [], "elsewhere": []},
+            ]
+        },
         "source_reports": [],
         "referenced_behaviors": [],
     }
-    assert render.brief(old)["steps"] == [{"title": "One", "checked": False}, {"title": "Two"}]
+    assert render.brief(old)["steps"] == [
+        {"title": "One", "checked": False},
+        {"title": "Two", "elsewhere_checked": False},
+        {"title": "Three"},
+    ]
     assert brief["behaviors"][0]["cites"] == ["L3", "F1"]
     assert brief["tags"][0]["key"] == "quarter"
     status, out, _ = ltdb("brief", listed["id"])
