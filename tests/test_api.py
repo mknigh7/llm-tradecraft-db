@@ -288,6 +288,7 @@ def test_openapi_document_is_stable_and_public(client: TestClient) -> None:
         ("post", "/reports/{report_id}/figures/confirm"): "confirm_report_figures",
         ("post", "/search"): "search",
         ("get", "/search/values"): "list_search_values",
+        ("post", "/search/techniques"): "count_techniques",
         ("get", "/jobs"): "list_jobs",
         ("get", "/techniques"): "list_techniques",
         ("get", "/techniques/{attack_id}"): "get_technique",

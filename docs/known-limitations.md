@@ -97,6 +97,11 @@ before relying on it.
 - **A hit lists every technique of its report**, which can be a third of the hit's size.
 - **Reports published before a model was registered are found by words only** until a backfill has covered them (`POST /embeddings/backfills` or `admin embeddings backfill`). The backfill never removes vectors of a model no longer used; `embeddings drop` does.
 
+- **Technique counts are of reports, unweighted.** `POST /search/techniques` (`ltdb technique-counts`) counts each report once per technique. Several publishers' reports of one intrusion count as several unless an operator clustered them (`activities`), and a publisher that writes often weighs more. Nothing is weighted by quality, confidence or age, an `inferred` mapping counts as a `supported` one, and there is no trend over time: two periods are two requests.
+- **A count cannot be narrowed by a query or by the victim's sector.** The count takes filters only. The sector, country or kind of victim is not extracted from a report; only a tag an operator set (`sector=finance`) can pick such reports, and few reports are tagged.
+- **A count reads every mapping of the picked reports in one request** and adds them up in the API process. This has been run on about a hundred reports, not on thousands.
+- **There is no page for technique counts** in the frontend.
+
 - **A name filter needs a behavior of the name.** `actors` and `tools` find a report only when a behavior of it was given to that name, so a report that discusses an actor without a behavior of it is found only with `mentions: true` (`ltdb search --mentions`). The search page has no control for it and always searches by behaviors; an empty result there does not say that reports name the actor.
 
 ### Briefs and campaigns

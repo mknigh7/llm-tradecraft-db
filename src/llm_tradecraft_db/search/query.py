@@ -722,6 +722,116 @@ def search(
     )
 
 
+@dataclass(frozen=True)
+class TechniqueCount:
+    attack_id: str
+    # As the current ATT&CK release has it; None for an ID it lacks.
+    name: str | None
+    tactics: list[str]
+    reports: int
+    # Clusters, and reports in no cluster, each counted once.
+    activities: int
+
+
+@dataclass(frozen=True)
+class Counted:
+    techniques: list[TechniqueCount]
+    # Techniques counted, of which `techniques` holds the first.
+    total: int
+    # Reports the filters allow at or above the quality threshold, with
+    # or without a technique, and the activities they are.
+    reports: int
+    activities: int
+    below_quality: int
+    # Filled in only when the filters allow no report at all.
+    unmatched: list[Unmatched] = field(default_factory=list)
+
+
+def replacements(session: Session) -> dict[str, str]:
+    """For each ID the current release has revoked: the ID its revoked-by
+    links end at. A mapping made under an older release is counted under
+    the ID that replaced its own, as the technique filter finds it."""
+    rows = {
+        row.id: row
+        for row in session.execute(
+            select(Technique.id, Technique.attack_id, Technique.revoked_by_id)
+            .join(AttackVersion, AttackVersion.id == Technique.attack_version_id)
+            .where(AttackVersion.is_current)
+        )
+    }
+    out: dict[str, str] = {}
+    for row in rows.values():
+        if row.revoked_by_id is None:
+            continue
+        seen = {row.id}
+        at = rows.get(row.revoked_by_id)
+        while at is not None and at.revoked_by_id is not None and at.id not in seen:
+            seen.add(at.id)
+            at = rows.get(at.revoked_by_id)
+        if at is not None and at.revoked_by_id is None:
+            out[row.attack_id] = at.attack_id
+    return out
+
+
+def count_techniques(
+    session: Session, *, filters: Filters, min_quality: float, limit: int, rollup: bool = False
+) -> Counted:
+    """The techniques mapped to the reports the filters allow, by how many
+    of those reports each is mapped to, most first. With `rollup` a
+    sub-technique counts as its technique. A report counts once for a
+    technique however many of its behaviors are mapped to it."""
+    e = eligible(session, filters).subquery("eligible")
+    below = session.scalar(select(func.count()).select_from(e).where(e.c.quality < min_quality))
+    kept = e.c.quality >= min_quality
+    # What a report counts as: its cluster, or itself when it has none.
+    activity = {
+        report_id: ("cluster", cluster_id) if cluster_id is not None else ("report", report_id)
+        for report_id, cluster_id in session.execute(
+            select(Report.id, Report.cluster_id).join(e, e.c.report_id == Report.id).where(kept)
+        )
+    }
+    replaced = replacements(session)
+    reports: dict[str, set[int]] = {}
+    for report_id, attack_id in session.execute(
+        select(e.c.report_id, Technique.attack_id)
+        .join(BehaviorTechnique, BehaviorTechnique.extraction_id == e.c.extraction_id)
+        .join(Technique, Technique.id == BehaviorTechnique.technique_id)
+        .where(kept, BehaviorTechnique.is_active)
+        .distinct()
+    ):
+        attack_id = replaced.get(attack_id, attack_id)
+        if rollup:
+            attack_id = attack_id.partition(".")[0]
+        reports.setdefault(attack_id, set()).add(report_id)
+    ranked = sorted(reports, key=lambda attack_id: (-len(reports[attack_id]), attack_id))
+    top = ranked[:limit]
+    described = {
+        row.attack_id: row
+        for row in session.execute(
+            select(Technique.attack_id, Technique.name, Technique.tactics)
+            .join(AttackVersion, AttackVersion.id == Technique.attack_version_id)
+            .where(AttackVersion.is_current, Technique.attack_id.in_(top))
+        )
+    }
+    return Counted(
+        techniques=[
+            TechniqueCount(
+                attack_id=attack_id,
+                name=described[attack_id].name if attack_id in described else None,
+                tactics=list(described[attack_id].tactics) if attack_id in described else [],
+                reports=len(reports[attack_id]),
+                activities=len({activity[report_id] for report_id in reports[attack_id]}),
+            )
+            for attack_id in top
+        ],
+        total=len(ranked),
+        reports=len(activity),
+        activities=len(set(activity.values())),
+        below_quality=below or 0,
+        unmatched=[] if activity or below else unmatched(session, filters),
+    )
+
+
 def filter_values(session: Session) -> dict[str, list[str]]:
     """The publishers and platforms a search can filter on: those of the
     reports that are searched. Values that differ only in case are one

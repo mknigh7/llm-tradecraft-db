@@ -117,6 +117,21 @@ ltdb search "how the task is created and hidden" --technique T1053.005 --json
 ltdb technique-reports T1053.005 --json
 ```
 
+Which techniques are reported most? Count them over the reports that
+filters pick: a period by the reports' dates, an actor, a platform, a
+tag. The numbers are of reports, not of intrusions, and of the reports
+the database holds: say how many were counted, and that a model made
+the mappings. The database does not record a victim's sector or country.
+Such a question can be counted only when `ltdb tags` shows that reports
+are tagged for it; otherwise say so, and do not count the hits of a
+query in its place.
+
+```
+ltdb technique-counts --from 2026-03-01 --json
+ltdb technique-counts --actor "Lazarus Group" --rollup --json
+ltdb search --technique T1053.005 --from 2026-03-01 --json
+```
+
 Where does a command, a file, or a registry key appear? Give its
 distinctive words as the query, with `--exact`. A matched passage of the
 kind `command_line` is a command a model took from the report: quote it
@@ -285,6 +300,29 @@ ltdb technique-reports ATTACK_ID [--before BEFORE] [--limit LIMIT]
 
 - `--before`: Only items with an ID below this one, to read the next page.
 - `--limit`: How many items to return.
+
+### `technique-counts`
+
+Count the techniques of the reports that a search's filters pick, most reported first. The filters are those of `search` and pick the same reports; without any, every searched report is counted. `--from` and `--to` are the dates the reports were published, so `--from` a month ago counts what was reported in the last month. `reports` on a technique is how many of the counted reports have a behavior mapped to it; a report counts once, whatever its length. `activities` counts the reports of one cluster once: few reports are clustered, so several publishers' reports of one intrusion usually count as several. A mapping is a model's: `search --technique ID` with the same filters gives the reports behind a number, and their evidence the behaviors. Nothing is counted by the victim's sector or country unless reports carry a tag for it (`ltdb tags`).
+
+```
+ltdb technique-counts [--actor ACTOR]... [--tool TOOL]... [--mentions] [--technique TECHNIQUE]... [--platform PLATFORM]... [--tag TAG]... [--publisher PUBLISHER] [--from FROM] [--to TO] [--cluster CLUSTER] [--verified | --no-verified] [--min-quality MIN_QUALITY] [--rollup] [--limit LIMIT]
+```
+
+- `--actor`: An actor's whole name or alias, in any case. Only a name the database has made an entity matches. A report matches when a behavior of it is attributed to the actor; see `--mentions`. Repeated: all of them.
+- `--tool`: A tool's or malware family's whole name or alias, in any case. Only a name the database has made an entity matches. A report matches when a behavior of it was done with the tool; see `--mentions`. Repeated: all of them.
+- `--mentions`: With `--actor` or `--tool`: also the reports that only name it, in a comparison or a list, with no behavior of it.
+- `--technique`: An ATT&CK ID such as T1053 or T1053.005; a technique includes its sub-techniques. Repeated: reports mapped to all of them.
+- `--platform`: A platform of the technical details, such as Windows or ESXi. Matches every platform with these words in it. Repeated: all of them.
+- `--tag`: A tag, as `key` or `key=value`. Repeated: all of them.
+- `--publisher`: Words of the publisher's name.
+- `--from`: Published on or after this date, as 2026-03-01.
+- `--to`: Published on or before this date.
+- `--cluster`: Only reports of this cluster, by its ID.
+- `--verified`: Only reports with a behavior an operator verified (or, with `--no-verified`, without one).
+- `--min-quality`: The lowest quality score to count, from 0 to 1. 0 counts every report; left out, low-quality reports are not counted.
+- `--rollup`: Count a sub-technique as its technique: T1059.001 as T1059.
+- `--limit`: How many techniques to return: 20 when left out, at most 200.
 
 ### `entities`
 

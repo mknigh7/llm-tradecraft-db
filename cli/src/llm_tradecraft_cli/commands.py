@@ -151,7 +151,8 @@ _SINGLE = {
 }
 
 
-def _search(args: Namespace, request: Request) -> None:
+def _filters(args: Namespace) -> dict[str, Any]:
+    """The filters of a search, as the API takes them."""
     filters: dict[str, Any] = {}
     for option, name in (_LISTS | _SINGLE).items():
         value = getattr(args, option)
@@ -162,12 +163,24 @@ def _search(args: Namespace, request: Request) -> None:
             {"key": key, "value": value or None}
             for key, _, value in (tag.partition("=") for tag in args.tag)
         ]
-    if not args.query and not filters:
-        raise CliError("Give a query, a filter, or both.")
     if args.mentions:
         if not args.actor and not args.tool:
             raise CliError("--mentions needs --actor or --tool: the name to find mentions of.")
         filters["mentions"] = True
+    return filters
+
+
+def _count(args: Namespace, request: Request) -> None:
+    filters = _filters(args)
+    _body(request)
+    if filters:
+        request.body["filters"] = filters
+
+
+def _search(args: Namespace, request: Request) -> None:
+    filters = _filters(args)
+    if not args.query and not filters:
+        raise CliError("Give a query, a filter, or both.")
     if args.exact and not args.query:
         raise CliError("--exact needs a query: the words that must all be there.")
     _body(request)
@@ -297,6 +310,59 @@ def _empty_body(args: Namespace, request: Request) -> None:
 UNLINK = Arg("--unlink", "Remove the link instead of making it.", to="", flag="on")
 ON_BRIEF = Arg("--brief", "The ID is a brief's, not a report's.", to="", flag="on")
 
+# The filters of a search, which the counting of techniques takes too.
+FILTERS = (
+    Arg(
+        "--actor",
+        "An actor's whole name or alias, in any case. Only a name the database has "
+        "made an entity matches. A report matches when a behavior of it is "
+        "attributed to the actor; see `--mentions`. Repeated: all of them.",
+        to="",
+        many=True,
+    ),
+    Arg(
+        "--tool",
+        "A tool's or malware family's whole name or alias, in any case. Only a name "
+        "the database has made an entity matches. A report matches when a behavior "
+        "of it was done with the tool; see `--mentions`. Repeated: all of them.",
+        to="",
+        many=True,
+    ),
+    Arg(
+        "--mentions",
+        "With `--actor` or `--tool`: also the reports that only name it, in a "
+        "comparison or a list, with no behavior of it.",
+        to="",
+        flag="on",
+    ),
+    Arg(
+        "--technique",
+        "An ATT&CK ID such as T1053 or T1053.005; a technique includes its "
+        "sub-techniques. Repeated: reports mapped to all of them.",
+        to="",
+        many=True,
+    ),
+    Arg(
+        "--platform",
+        "A platform of the technical details, such as Windows or ESXi. Matches every "
+        "platform with these words in it. Repeated: all of them.",
+        to="",
+        many=True,
+    ),
+    Arg("--tag", "A tag, as `key` or `key=value`. Repeated: all of them.", to="", many=True),
+    Arg("--publisher", "Words of the publisher's name.", to=""),
+    Arg("--from", "Published on or after this date, as 2026-03-01.", to=""),
+    Arg("--to", "Published on or before this date.", to=""),
+    Arg("--cluster", "Only reports of this cluster, by its ID.", to="", kind=int),
+    Arg(
+        "--verified",
+        "Only reports with a behavior an operator verified (or, with "
+        "`--no-verified`, without one).",
+        to="",
+        flag="bool",
+    ),
+)
+
 COMMANDS: tuple[Command, ...] = (
     # Reading
     Command(
@@ -306,57 +372,7 @@ COMMANDS: tuple[Command, ...] = (
         "Find reports by meaning, by words, and by filters.",
         (
             Arg("query", "What to look for, in plain words.", optional=True),
-            Arg(
-                "--actor",
-                "An actor's whole name or alias, in any case. Only a name the database has "
-                "made an entity matches. A report matches when a behavior of it is "
-                "attributed to the actor; see `--mentions`. Repeated: all of them.",
-                to="",
-                many=True,
-            ),
-            Arg(
-                "--tool",
-                "A tool's or malware family's whole name or alias, in any case. Only a name "
-                "the database has made an entity matches. A report matches when a behavior "
-                "of it was done with the tool; see `--mentions`. Repeated: all of them.",
-                to="",
-                many=True,
-            ),
-            Arg(
-                "--mentions",
-                "With `--actor` or `--tool`: also the reports that only name it, in a "
-                "comparison or a list, with no behavior of it.",
-                to="",
-                flag="on",
-            ),
-            Arg(
-                "--technique",
-                "An ATT&CK ID such as T1053 or T1053.005; a technique includes its "
-                "sub-techniques. Repeated: reports mapped to all of them.",
-                to="",
-                many=True,
-            ),
-            Arg(
-                "--platform",
-                "A platform of the technical details, such as Windows or ESXi. Matches every "
-                "platform with these words in it. Repeated: all of them.",
-                to="",
-                many=True,
-            ),
-            Arg(
-                "--tag", "A tag, as `key` or `key=value`. Repeated: all of them.", to="", many=True
-            ),
-            Arg("--publisher", "Words of the publisher's name.", to=""),
-            Arg("--from", "Published on or after this date, as 2026-03-01.", to=""),
-            Arg("--to", "Published on or before this date.", to=""),
-            Arg("--cluster", "Only reports of this cluster, by its ID.", to="", kind=int),
-            Arg(
-                "--verified",
-                "Only reports with a behavior an operator verified (or, with "
-                "`--no-verified`, without one).",
-                to="",
-                flag="bool",
-            ),
+            *FILTERS,
             Arg(
                 "--min-quality",
                 "The lowest quality score to return, from 0 to 1. 0 returns everything; "
@@ -563,6 +579,45 @@ COMMANDS: tuple[Command, ...] = (
             "behavior says where in its report it is from."
         ),
         shape=render.technique_reports,
+    ),
+    Command(
+        ("technique-counts",),
+        "count_techniques",
+        READER,
+        "Count the techniques of the reports that a search's filters pick, most reported first.",
+        (
+            *FILTERS,
+            Arg(
+                "--min-quality",
+                "The lowest quality score to count, from 0 to 1. 0 counts every report; "
+                "left out, low-quality reports are not counted.",
+                to="",
+                kind=float,
+            ),
+            Arg(
+                "--rollup",
+                "Count a sub-technique as its technique: T1059.001 as T1059.",
+                flag="on",
+            ),
+            Arg(
+                "--limit", "How many techniques to return: 20 when left out, at most 200.", kind=int
+            ),
+        ),
+        details=(
+            "The filters are those of `search` and pick the same reports; without any, every "
+            "searched report is counted. `--from` and `--to` are the dates the reports were "
+            "published, so `--from` a month ago counts what was reported in the last month. "
+            "`reports` on a technique is how many of the counted reports have a behavior "
+            "mapped to it; a report counts once, whatever its length. `activities` counts "
+            "the reports of one cluster once: few reports are clustered, so several "
+            "publishers' reports of one intrusion usually count as several. A mapping is a "
+            "model's: `search --technique ID` with the same filters gives the reports "
+            "behind a number, and their evidence the behaviors. Nothing is counted by the "
+            "victim's sector or country unless reports carry a tag for it (`ltdb tags`)."
+        ),
+        prepare=_count,
+        shape=render.technique_counts,
+        show=render.show_technique_counts,
     ),
     Command(
         ("entities",),

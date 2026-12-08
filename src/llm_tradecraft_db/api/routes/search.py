@@ -293,6 +293,97 @@ def search(body: SearchIn, request: Request, session: SessionDep, principal: Rea
     )
 
 
+MAX_COUNTED = 200
+
+
+class TechniqueCountsIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    filters: SearchFilters = Field(default_factory=SearchFilters)
+    rollup: bool = Field(
+        default=False,
+        description="True: a sub-technique counts as its technique, so `T1059.001` and "
+        "`T1059.003` are both `T1059`.",
+    )
+    limit: Annotated[int, Field(ge=1, le=MAX_COUNTED)] = Field(
+        default=20, description="How many techniques to return, the most reported first."
+    )
+
+
+class TechniqueCountOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    attack_id: str
+    name: str | None = Field(
+        description="As the current ATT&CK release names it. Null for an ID it does not have."
+    )
+    tactics: list[str]
+    reports: int = Field(description="Counted reports with a behavior mapped to it.")
+    activities: int = Field(
+        description="The same, with the reports of one cluster counted once: several "
+        "reports about one intrusion are one activity when an operator has clustered them."
+    )
+
+
+class TechniqueCountsOut(BaseModel):
+    techniques: list[TechniqueCountOut] = Field(
+        description="By `reports`, most first; techniques with the same number by ID."
+    )
+    techniques_total: int = Field(
+        description="How many techniques were counted; `techniques` holds the first `limit`."
+    )
+    reports: int = Field(
+        description="The reports counted: those the filters allow at or above the quality "
+        "threshold, with or without a technique."
+    )
+    activities: int = Field(description="Those reports, with each cluster counted once.")
+    min_quality: float = Field(description="The threshold that was applied.")
+    below_quality: int = Field(description="Reports the threshold left out of the count.")
+    unmatched: list[UnmatchedOut] = Field(
+        description="When the filters allow no report at all: the values that match no "
+        "searched report even alone, as a search gives them."
+    )
+
+
+@router.post("/search/techniques", operation_id="count_techniques")
+def count_techniques(
+    body: TechniqueCountsIn, request: Request, session: SessionDep, principal: Reader
+) -> TechniqueCountsOut:
+    """Count the techniques of the reports that the filters allow.
+
+    The filters are a search's and pick the same reports; there is no query. A report
+    counts once for each technique mapped to a behavior of its published evidence, whatever
+    the mapping's classification and confidence, and each report counts the same. A mapping
+    made under an ID that the current ATT&CK release replaced counts under the replacement.
+    Nothing here says a technique was used against a sector or in a period unless the
+    filters say so: `published_from` and `published_to` are the dates of the reports.
+    """
+    filters = body.filters
+    settings = request.app.state.settings
+    min_quality = (
+        settings.search_min_quality if filters.min_quality is None else filters.min_quality
+    )
+    counted = query.count_techniques(
+        session,
+        filters=query.Filters(
+            tags=[(tag.key, tag.value) for tag in filters.tags],
+            **filters.model_dump(exclude={"tags", "min_quality"}),
+        ),
+        min_quality=min_quality,
+        limit=body.limit,
+        rollup=body.rollup,
+    )
+    return TechniqueCountsOut(
+        techniques=[TechniqueCountOut.model_validate(item) for item in counted.techniques],
+        techniques_total=counted.total,
+        reports=counted.reports,
+        activities=counted.activities,
+        min_quality=min_quality,
+        below_quality=counted.below_quality,
+        unmatched=[UnmatchedOut.model_validate(item) for item in counted.unmatched],
+    )
+
+
 class FilterValuesOut(BaseModel):
     """Values the `publisher` and `platforms` filters match, in alphabetical
     order. A filter matches every value that has its words in it, whole and
