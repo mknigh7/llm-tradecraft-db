@@ -135,7 +135,10 @@ class ReportSummary(ReportOut):
     quality: float | None = Field(
         description="The operator's override, else the computed score. Null before scoring."
     )
-    actors: list[str] = Field(description="Names of the actors linked to the report.")
+    actors: list[str] = Field(
+        description="Names of the actors the report has behaviors of; for a report whose "
+        "behaviors no model has attributed, of the actors it names."
+    )
 
 
 class ClusterRef(BaseModel):

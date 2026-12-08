@@ -34,7 +34,9 @@ from llm_tradecraft_db.db.enums import (
 )
 from llm_tradecraft_db.db.models import (
     AttackVersion,
+    AttributionRun,
     Behavior,
+    BehaviorMention,
     BehaviorSource,
     BehaviorTechnique,
     Cluster,
@@ -88,6 +90,9 @@ class Filters:
     published_to: date | None = None
     cluster_id: int | None = None
     verified: bool | None = None
+    # Whether `actors` and `tools` also match a report that only names
+    # them, with no behavior of theirs (`belongs`).
+    mentions: bool = False
 
 
 @dataclass(frozen=True)
@@ -139,6 +144,9 @@ class Unmatched:
     # For an actor or a tool: the database has it under this name or
     # alias, and no searched report is linked to it.
     known: bool = False
+    # For an actor or a tool: searched reports name it, and none has a
+    # behavior of it. With `mentions` they would match.
+    mentioned: bool = False
 
 
 @dataclass(frozen=True)
@@ -170,9 +178,34 @@ def linked(kinds: tuple[str, ...]) -> list[ColumnElement[bool]]:
     ]
 
 
-def _named(kinds: tuple[str, ...], name: str) -> ColumnElement[bool]:
+def belongs() -> ColumnElement[bool]:
+    """Beside `linked`: a behavior of the report's active extraction
+    belongs to the entity, or nothing says which do. Nothing says it for a
+    link an operator made by hand, and for evidence no model has
+    attributed; a report is then matched by the link alone, as every
+    report was before behaviors were attributed (design 6.11)."""
+    named = EntityMention.__table__.alias("named")
+    return or_(
+        ReportEntity.mention_id.is_(None),
+        # Correlated by hand: inside the filter's own EXISTS, SQLAlchemy
+        # would otherwise add a second `report` to each of these.
+        ~exists()
+        .where(AttributionRun.extraction_id == Report.active_extraction_id)
+        .correlate(Report),
+        exists()
+        .where(
+            BehaviorMention.extraction_id == Report.active_extraction_id,
+            named.c.id == BehaviorMention.mention_id,
+            named.c.entity_id == Entity.id,
+        )
+        .correlate(Report, Entity),
+    )
+
+
+def _named(kinds: tuple[str, ...], name: str, mentions: bool = False) -> ColumnElement[bool]:
     return exists().where(
         *linked(kinds),
+        *(() if mentions else (belongs(),)),
         EntityAlias.entity_id == Entity.id,
         func.lower(EntityAlias.alias) == func.lower(name),
     )
@@ -257,9 +290,9 @@ def eligible(session: Session, filters: Filters) -> Select[Any]:
         )
         query = query.where(tagged if value is None else tagged.where(Tag.value == value))
     for name in filters.actors:
-        query = query.where(_named((EntityKind.ACTOR,), name))
+        query = query.where(_named((EntityKind.ACTOR,), name, filters.mentions))
     for name in filters.tools:
-        query = query.where(_named(TOOL_KINDS, name))
+        query = query.where(_named(TOOL_KINDS, name, filters.mentions))
     for attack_id in filters.techniques:
         query = query.where(_mapped(session, attack_id))
     for platform in filters.platforms:
@@ -326,11 +359,16 @@ def unmatched(session: Session, filters: Filters) -> list[Unmatched]:
         tried.append(("publisher", filters.publisher, replace(alone, publisher=filters.publisher)))
     out = []
     for name, value, only in tried:
+        only = replace(only, mentions=filters.mentions)
         if session.scalar(select(eligible(session, only).exists())):
             continue
         similar: list[str] = []
-        known = False
+        known = mentioned = False
         if name in ("actors", "tools"):
+            # Already tried with them when the search asked for mentions.
+            mentioned = not filters.mentions and bool(
+                session.scalar(select(eligible(session, replace(only, mentions=True)).exists()))
+            )
             kinds = (EntityKind.ACTOR,) if name == "actors" else TOOL_KINDS
             similar = _similar(session, kinds, value)
             known = bool(
@@ -344,7 +382,7 @@ def unmatched(session: Session, filters: Filters) -> list[Unmatched]:
                     )
                 )
             )
-        out.append(Unmatched(name, value, similar, known))
+        out.append(Unmatched(name, value, similar, known, mentioned))
     return out
 
 
@@ -547,7 +585,9 @@ def _snippets(session: Session, units: set[tuple[str, int]], words: str) -> dict
 
 
 def actor_names(session: Session, report_ids: list[int]) -> dict[int, list[str]]:
-    """The names of the actors linked to each of these reports, in order."""
+    """The names of the actors each of these reports has behaviors of, in
+    order; for a report where nothing says whose its behaviors are, of the
+    actors it names (`belongs`)."""
     names: dict[int, list[str]] = {}
     if not report_ids:
         return names
@@ -555,7 +595,7 @@ def actor_names(session: Session, report_ids: list[int]) -> dict[int, list[str]]
         select(Report.id, Entity.name)
         .join(ReportEntity, ReportEntity.report_id == Report.id)
         .join(Entity, Entity.id == ReportEntity.entity_id)
-        .where(Report.id.in_(report_ids), *linked((EntityKind.ACTOR,)))
+        .where(Report.id.in_(report_ids), *linked((EntityKind.ACTOR,)), belongs())
         .distinct()
         .order_by(Entity.name)
     ):

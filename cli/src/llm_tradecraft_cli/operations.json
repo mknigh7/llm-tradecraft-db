@@ -57,6 +57,17 @@
    "returns": "json",
    "url": "/reports/{report_id}/analyses"
   },
+  "attribute_report": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/attributions"
+  },
   "backfill_embeddings": {
    "body": null,
    "header": [],

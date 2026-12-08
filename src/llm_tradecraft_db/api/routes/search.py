@@ -56,8 +56,21 @@ class SearchFilters(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     tags: Annotated[list[TagFilter], Field(default_factory=list, max_length=MAX_VALUES)]
-    actors: Names = Field(description="Names or aliases of actors, matched exactly, any case.")
-    tools: Names = Field(description="Names or aliases of tools or malware.")
+    actors: Names = Field(
+        description="Names or aliases of actors, matched exactly, any case. A report "
+        "matches when a behavior of it is attributed to the actor; see `mentions`."
+    )
+    tools: Names = Field(
+        description="Names or aliases of tools or malware. A report matches when a "
+        "behavior of it was done with the tool; see `mentions`."
+    )
+    mentions: bool = Field(
+        default=False,
+        description="True: `actors` and `tools` also match a report that only names "
+        "the actor or the tool, in a comparison or a list, with no behavior of it. "
+        "A report whose evidence no model has attributed yet, and one an operator "
+        "linked to the entity by hand, match on the name either way.",
+    )
     techniques: Annotated[list[AttackId], Field(default_factory=list, max_length=MAX_VALUES)] = (
         Field(description="ATT&CK IDs. A technique includes its sub-techniques.")
     )
@@ -155,7 +168,10 @@ class HitOut(BaseModel):
     quality: float = Field(description="The operator's override, else the computed score.")
     cluster_id: int | None
     cluster_name: str | None
-    actors: list[str]
+    actors: list[str] = Field(
+        description="The actors the report's behaviors are attributed to. For a report "
+        "whose evidence no model has attributed yet: every actor it names."
+    )
     techniques: list[str] = Field(
         description="ATT&CK IDs mapped to the report's behaviors, in order of ID; the first "
         "50 when there are more, and `summary.techniques` says how many there are."
@@ -184,6 +200,10 @@ class UnmatchedOut(BaseModel):
         description="For an actor or a tool: the database has it under this name or alias, "
         "and no searched report is linked to it. False: the database has no entity of "
         "the filter's kind under the name. An actor's name given in `tools` is not known."
+    )
+    mentioned: bool = Field(
+        description="For an actor or a tool: searched reports name it, and none has a "
+        "behavior of it. `mentions: true` in the filters finds them."
     )
 
 

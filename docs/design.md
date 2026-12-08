@@ -366,7 +366,7 @@ tables by the pair they link.
 | --- | --- | --- |
 | `behavior_technique` | behavior to technique | a mapping run |
 | `report_entity` | report to entity | a resolved mention, or an operator |
-| `behavior_tool` | behavior to tool entity | a resolved mention, or an operator |
+| `behavior_mention` | behavior to a name (mention) of the same extraction | an attribution run |
 | `behavior_procedure` | behavior to procedure | an operator |
 | `procedure_action` | procedure to action | an operator |
 | `campaign_report` | campaign to report | an operator |
@@ -433,9 +433,11 @@ so that a bug in the application cannot silently break them.
   reverse. A name is on the list of names that are never an entity once
   for a kind, ignoring case. A
   `report_entity` link made from a mention requires that mention to be in
-  the same report and resolved to the same entity, and a `behavior_tool`
-  link made from a mention requires it to be in the behavior's extraction
-  and resolved to the same tool.
+  the same report and resolved to the same entity. A `behavior_mention`
+  link (migration 0018) requires the behavior, the mention and the
+  attribution run to be of one extraction; the entity of a behavior is
+  the one its mention is resolved to, so a decision on a name needs no
+  change to the link.
 - **Campaigns.** A behavior can only be linked to a campaign that its report
   is linked to; unlinking the report removes its behavior links. The
   `campaign` tag key is refused.
@@ -535,6 +537,8 @@ submit (URL / file / API)
   → normalization: behaviors, technical details, entity mentions → rows
   → technique mapping: behaviors + cached technique list → model → validate
                 → behavior_technique rows (section 6.3)
+  → attribution: report + behaviors + names → model → validate
+                → behavior_mention rows (section 6.11)
   → entity resolution: mentions → canonical entities by exact alias; the rest
                 → operator queue (section 6.4)
   → indexing: sections + embeddings (sections 6.11 and 7.1a)
@@ -1385,8 +1389,8 @@ optional and deleting a report frees its key; fetches go to ports 80 and
 ### 6.11 Model stages
 
 **Built** (no migration): the model client, figure enrichment, extraction,
-normalization, technique mapping, entity resolution, indexing, quality
-scoring, and publication. A report now runs from figure selection to
+normalization, technique mapping, attribution (migration 0018, below),
+entity resolution, indexing, quality scoring, and publication. A report now runs from figure selection to
 `ready`.
 
 **Client.** One function makes one chat request to the proxy and returns
@@ -1630,10 +1634,69 @@ Candidates resolve nothing. No model is asked in this stage; where names
 are decided by a model, a job of its own asks after the report is
 published (section 6.13).
 
-Links from behaviors to tools (`behavior_tool`) are not made by this
-stage. The evidence document does not say which behavior used which name,
-and matching names against statements would guess. It needs the extraction
-to name the tools of each behavior, a change of its prompt and document.
+Links from behaviors to names are not made by this stage: attribution
+makes them, before it.
+
+**Attribution** (`attribution-1`, migration 0018). It runs after
+technique mapping and before entity resolution. Its parameter is the
+extraction. A model reads the report as extraction read it, numbered and
+with its figure notes, then the extraction's names (`N4: actor | APT41`)
+and its behaviors (`B12 [lines 40-44]: statement`), and answers for each
+behavior the numbers of the names it belongs to. One request is made for
+a report, with `MODEL_ATTRIBUTION`, or the extraction alias when that is
+not set. Evidence with no behavior or no name asks no model and still
+records a run, so that it counts as attributed.
+
+*What the prompt asks for.* An actor is given a behavior when the report
+says the actor did it, or when the behavior is part of an intrusion the
+report attributes to that actor; in a report about one actor's activity
+those behaviors are that actor's also where the sentence does not repeat
+the name. An actor named only for comparison, as an overlap, as an
+earlier user of a tool, in a list of groups or as background gets none. A
+tool or a malware family is given the behaviors done with it or by it.
+The model goes by the cited lines and the text around them, never by
+what it knows of the name.
+
+*The check.* An item is left out and counted by reason when it is
+malformed, names a behavior or a name that was not sent, repeats a pair
+(a behavior given twice has the names of both rows),
+or gives a behavior more than twelve names. An answer of which every
+item was left out is asked for again, as one of the wrong shape is: it
+would take the names off every behavior. An empty list is an answer.
+
+*What is stored.* An `attribution_run` row (prompt version, alias, model,
+tokens, the job) and a `behavior_mention` row for each pair, in one
+transaction that first deletes the pairs of the extraction's earlier
+run. Runs are kept; only the newest run's pairs are. A pair is of the
+name as the report writes it, not of an entity: the entity is whatever
+that mention is resolved to when it is read, and a rejected name is a
+name of no behavior. So resolving, reopening and deleting an entity
+change nothing here.
+
+*Failure.* In the chain a failure fails the report, as any stage does.
+A run over evidence that is already published (below) leaves the report
+`ready` and the earlier pairs in place, and does not keep the name job
+from that report.
+
+*Running it again.* `POST /reports/{id}/attributions` (operator, audited
+as `report.attribute`) queues a run over the active extraction of a
+`ready` report; it ends there and queues nothing after it.
+`llm-tradecraft-admin attribution queue` does it for every `ready` report
+whose active extraction has no run, oldest first: `--limit N` for a
+part, `--report ID` for one, `--again` to replace a run. A report with a
+queued or running job, or whose newest job failed in the chain, is
+passed over and named; so is one whose newest job is a failed
+attribution, unless it is asked for with `--report`, since every run
+would otherwise queue it again before the others.
+
+*What reads the pairs.* The evidence (`actors` and `tools` on a behavior,
+and `attribution`, the newest run or null: section 8.1a); search's
+`actors` and `tools` filters and a hit's `actors` (section 7.3a); the
+count of an entity's behaviors in each of its reports (`behaviors` in
+`GET /entities/{kind}/{id}`: 0 for a report that only names it, null for
+one with no run); and the brief draft, which is given the names of the
+behaviors offered to it instead of every name of the report, when the
+report has a run.
 
 **Indexing.** Its parameter is the extraction. It splits the confirmed
 text into sections and embeds each section and each behavior of the
@@ -2630,8 +2693,9 @@ search instead.
 | Filter | Matches a report when |
 | --- | --- |
 | `tags` | it carries the tag: `{key}` for any value or none, `{key, value}` for that value |
-| `actors` | an actor with that name or alias is linked to it |
-| `tools` | a tool or malware with that name or alias is linked to it |
+| `actors` | a behavior of its active extraction belongs to an actor with that name or alias (see below) |
+| `tools` | a behavior of its active extraction belongs to a tool or malware with that name or alias |
+| `mentions` | true: `actors` and `tools` match on the name alone, as they did before behaviors were attributed |
 | `techniques` | an active mapping of its active extraction is to that ATT&CK ID |
 | `platforms` | a technical detail of its active extraction has a platform with those words in it |
 | `publisher` | its publisher's name has those words in it |
@@ -2675,8 +2739,19 @@ search instead.
   revokes in its favor, or in favor of one of its sub-techniques,
   following revoked-by links, so a mapping made against an older release
   is found. Deprecation has no link to follow.
-- The tool filter reads report links, since behaviors are not linked to
-  tools (section 6.11).
+- **A name matches by its behaviors.** A report matches an actor or a
+  tool when it is linked to the entity and a behavior of its active
+  extraction belongs to a name resolved to that entity (attribution,
+  section 6.11). A report that names an actor once in a comparison is
+  not found by it. Three cases match by the link alone, since nothing
+  says whose the behaviors are: a link an operator made by hand, a
+  report whose active extraction has no attribution run (evidence older
+  than the stage, until it is run), and a request with `mentions: true`.
+  A hit's `actors` are chosen the same way and do not change with
+  `mentions`.
+- An item of `unmatched` for an actor or a tool carries `mentioned`: true
+  when searched reports name it and none has a behavior of it, so the
+  same search with `mentions` finds them.
 - `min_quality` left out is `SEARCH_MIN_QUALITY` (0.3, a first guess like
   the score's weights). The response gives the threshold used and
   `below_quality`, the number of matching reports it left out.
@@ -2810,8 +2885,11 @@ endpoints, predictable shapes, compact defaults, full detail on request.
   identity (ID, model, prompt version, whether it is the active one), the
   notice of section 10, the model's stated limitations, the behaviors in
   order (each with its citations, active mappings as section 8.5 lists
-  them, and procedures), the technical details, and the mentions with the
-  entity each was resolved to. A citation is a line range or a figure,
+  them, procedures, and `actors` and `tools`: the names the behavior
+  belongs to, each as written and with the entity it is resolved to),
+  the technical details, the mentions with the entity each was resolved
+  to, and `attribution`: the newest attribution run of the extraction,
+  or null when no model has said whose its behaviors are. A citation is a line range or a figure,
   given as both the figure's ID and its number. A report with no active
   extraction is a conflict. `?extraction=` takes an extraction of the same
   report that was published before: one named by a succeeded quality
@@ -2941,6 +3019,9 @@ section 8.5: descending ID, `before` and `limit`, `q` a literal substring.
   report's active extraction against the current release, fixed in the
   job. The new run replaces every active mapping of the extraction in one
   transaction, those a remap flagged included.
+- **Attributing again.** `POST /reports/{id}/attributions` queues an
+  attribution of the report's active extraction (section 6.11,
+  migration 0018). The new run replaces the pairs of the one before.
 - **Embedding backfill.** `POST /embeddings/backfills` queues an
   `embedding_backfill` job; a second request while one is queued or
   running is a conflict. The job belongs to no report. It takes the next
@@ -4247,6 +4328,7 @@ log (section 12) and the deferred list (section 13).
 | 2026-12-05 | `reportpdf` is installed from its git repository, `github.com/mknigh7/reportpdf`, at the tag `v0.3.0`: the repository is public now, so a build needs no token, which was the reason for the wheel in `vendor/` (2026-11-13). `vendor/` is removed. The lock file holds the commit; the image build installs `git` and needs to reach GitHub. This also takes the library from 0.2.0 to 0.3.0. |
 | 2026-12-06 | `reportpdf` is installed from PyPI, where 0.3.0 is now published: the same files as the tag `v0.3.0`. The git source, and `git` in the image, are removed, so a build no longer needs GitHub or Debian's mirrors. uv's waiting time for new releases, where one is set, is switched off for this package alone, as it is our own. |
 | 2026-12-07 | The extraction and mapping prompts are narrowed (`extraction-3`, `mapping-2`, section 6.11). A tool is a program for offensive or dual use that the attacker brings, in the words of the names policy; ordinary software, services, runtimes, packers and code libraries are no entities, nor is a sample's file name malware; an address or hash by itself is no technical detail. A mapping is a technique the behavior shows: how something was once obtained and mechanisms every program uses are left out, and a mapping inferred with low confidence is dropped by the check (`weak`). Each was tried beside the old prompt on six reports, nothing stored: rejected tool names 17 to 5, mappings a behavior 2.5 to 1.8 with the high-confidence ones unchanged. Stored evidence keeps its versions; no report is extracted or mapped again by this change. |
+| 2026-12-07 | Behaviors say whose they are (`attribution-1`, sections 6.11 and 7.3a, migration 0018). A stage of its own after technique mapping asks a model, for each behavior, which of the report's names it belongs to: the actor the report says did it and the software it was done with. Chosen over a field in the extraction document, with the user, because a stage can be run over published evidence without making new behaviors, which would lose what operators verified and linked, and because the extraction prompt, just tuned, stays as it is; the cost is one more request for a report. A pair is of a behavior and a mention, so name decisions change nothing in it. Search's `actors` and `tools` filters now match by behaviors; `mentions: true` gives the old matching, and a report with no run is matched as before until `llm-tradecraft-admin attribution queue` has covered it. `behavior_tool`, which only test data wrote, is dropped. Not tried on real reports yet. |
 
 ## 13. Deferred
 

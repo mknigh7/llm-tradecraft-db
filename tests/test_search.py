@@ -637,13 +637,13 @@ def test_an_empty_search_names_the_filter_values_that_match_nothing(
         tags=[{"key": "sector", "value": "water"}, {"key": "sector"}, {"key": "region"}],
     )
     assert found["results"] == []
-    unknown = {"similar": [], "known": False}
+    unknown = {"similar": [], "known": False, "mentioned": False}
     assert found["unmatched"] == [
         {"filter": "tags", "value": "sector=water"} | unknown,
         {"filter": "tags", "value": "region"} | unknown,
-        {"filter": "actors", "value": "Cozy", "similar": ["APT29"], "known": False},
+        unknown | {"filter": "actors", "value": "Cozy", "similar": ["APT29"]},
         # The database has this actor, in any case, and no report is linked to it.
-        {"filter": "actors", "value": "cozy kitten", "similar": [], "known": True},
+        unknown | {"filter": "actors", "value": "cozy kitten", "known": True},
         {"filter": "tools", "value": "vssadmin"} | unknown,
         {"filter": "tools", "value": "Mimi_"} | unknown,
         # An actor's name is not a tool's.
@@ -656,7 +656,7 @@ def test_an_empty_search_names_the_filter_values_that_match_nothing(
     found = find(client, keys, "persistence", tools=["plug"])
     assert (found["results"], found["unmatched"]) == (
         [],
-        [{"filter": "tools", "value": "plug", "similar": ["PlugX"], "known": False}],
+        [unknown | {"filter": "tools", "value": "plug", "similar": ["PlugX"]}],
     )
     # Each value matches a report and no report matches both: no value is at fault.
     found = find(client, keys, actors=["APT29"], publisher="Other Corp")

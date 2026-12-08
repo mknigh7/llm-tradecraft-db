@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
-from helpers import make_entity
+from helpers import attribute, make_entity
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session, sessionmaker
 from test_enrich import run
@@ -17,7 +17,7 @@ from llm_tradecraft_db.attack.loader import lock_reference_data
 from llm_tradecraft_db.db.enums import ApiKeyRole, JobKind
 from llm_tradecraft_db.db.models import (
     AuditLog,
-    BehaviorTool,
+    BehaviorMention,
     Entity,
     EntityAlias,
     EntityMention,
@@ -254,21 +254,11 @@ def test_a_link_an_operator_asserted_is_not_undone(
             select(ReportEntity).where(ReportEntity.mention_id == published.named)
         ).one()
         link.asserted_by_key_prefix = "ltdb_someone"
-        tool = make_entity(session, "tool", "Rclone")
-        session.add(
-            BehaviorTool(
-                behavior_id=published.first,
-                entity_id=tool.id,
-                extraction_id=published.active,
-                asserted_by_key_prefix="ltdb_someone",
-            )
-        )
         session.commit()
     assert reopen(client, keys, published.named).status_code == 409
-    for kind, entity_id in (("actor", published.panda), ("tool", tool.id)):
-        refused = remove(client, keys, kind, entity_id, "reopen")
-        assert refused.status_code == 409, refused.text
-        assert "by hand" in refused.json()["error"]["message"]
+    refused = remove(client, keys, "actor", published.panda, "reopen")
+    assert refused.status_code == 409, refused.text
+    assert "by hand" in refused.json()["error"]["message"]
     assert decided(committed, published.named) == [
         ("resolved", published.panda, None, published.panda)
     ]
@@ -327,14 +317,8 @@ def test_a_deleted_entity_gives_its_names_back_in_every_report_and_extraction(
     )
     used = add_mention(committed, published.active, "rclone", "tool", entity_id=tool.id, **resolved)
     with committed() as session:
-        session.add(
-            BehaviorTool(
-                behavior_id=published.first,
-                entity_id=tool.id,
-                extraction_id=published.active,
-                mention_id=used,
-            )
-        )
+        # A behavior done with the tool: the link is of the name, and stays.
+        attribute(session, session.get(Extraction, published.active), [(published.first, used)])
         session.commit()
     operator = client.get("/keys/current", headers=keys["operator"]).json()["prefix"]
 
@@ -354,7 +338,7 @@ def test_a_deleted_entity_gives_its_names_back_in_every_report_and_extraction(
             client.get(f"/entities/{kind}/{entity_id}", headers=keys["reader"]).status_code == 404
         )
     with committed() as session:
-        assert session.scalar(select(func.count()).select_from(BehaviorTool)) == 0
+        assert session.scalar(select(func.count()).select_from(BehaviorMention)) == 1
         aliases = session.scalars(
             select(EntityAlias.alias).where(EntityAlias.entity_id.in_([malware.id, tool.id]))
         ).all()

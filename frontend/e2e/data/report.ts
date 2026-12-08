@@ -40,6 +40,7 @@ export const JOB_KINDS = [
   "extraction",
   "normalization",
   "technique_mapping",
+  "attribution",
   "entity_resolution",
   "quality_scoring",
   "indexing",
@@ -205,6 +206,8 @@ export function behavior(id: number, statement: string, more: Partial<Behavior> 
     sources: [],
     mappings: [],
     procedures: [],
+    actors: [],
+    tools: [],
     ...more,
   };
 }
@@ -345,6 +348,7 @@ export function evidence(option: Mappings = "18.1", more: Partial<Evidence> = {}
       model_id: "sample-model-1",
       prompt_version: "extraction-3",
     },
+    attribution: null,
     notice: NOTICE,
     limitations: [
       "hostnames and account names are redacted in the report",

@@ -845,7 +845,7 @@ def chain(committed: Committed, model) -> tuple[int, list[JobKind | None]]:
     """A report taken through every stage, and what ran after publication."""
     report_id, _ = add_report(committed, JobKind.EXTRACTION)
     model.answers += [EVIDENCE, MAPPINGS]
-    stages = [run(committed) for _ in range(6)]
+    stages = [run(committed) for _ in range(7)]
     assert stages[-1] == JobKind.QUALITY_SCORING
     assert state(committed, report_id) == "ready"
     return report_id, [run(committed), run(committed)]
@@ -860,7 +860,7 @@ def test_publishing_evidence_with_waiting_names_queues_the_job(
         session.commit()
     report_id, _ = add_report(committed, JobKind.EXTRACTION)
     model.answers += [EVIDENCE, MAPPINGS]
-    assert [run(committed) for _ in range(6)][-1] == JobKind.QUALITY_SCORING
+    assert [run(committed) for _ in range(7)][-1] == JobKind.QUALITY_SCORING
     scored, queued = jobs(committed, report_id)[-2:]
     assert (scored.kind, scored.state) == ("quality_scoring", "succeeded")
     assert (queued.kind, queued.state) == ("name_decision", "queued")
@@ -922,7 +922,7 @@ def test_evidence_with_no_name_to_ask_about_queues_no_job(
     report_id, _ = add_report(committed, JobKind.EXTRACTION)
     only_known = {**EVIDENCE, "entities": EVIDENCE["entities"][:1]}
     model.answers += [only_known, MAPPINGS]
-    assert [run(committed) for _ in range(7)][-2:] == [JobKind.QUALITY_SCORING, None]
+    assert [run(committed) for _ in range(8)][-2:] == [JobKind.QUALITY_SCORING, None]
     assert jobs(committed, report_id)[-1].kind == "quality_scoring"
 
 

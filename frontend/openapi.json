@@ -150,6 +150,49 @@
     "title": "AttackVersionOut",
     "type": "object"
    },
+   "AttributionOut": {
+    "description": "The pass in which a model said which names each behavior belongs to.",
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "model_alias": {
+      "title": "Model Alias",
+      "type": "string"
+     },
+     "model_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null when there was no behavior or no name, and no model was asked.",
+      "title": "Model Id"
+     },
+     "prompt_version": {
+      "title": "Prompt Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "model_alias",
+     "model_id",
+     "prompt_version"
+    ],
+    "title": "AttributionOut",
+    "type": "object"
+   },
    "BehaviorClassification": {
     "enum": [
      "report_supported",
@@ -186,8 +229,53 @@
     "title": "BehaviorLink",
     "type": "object"
    },
+   "BehaviorName": {
+    "description": "A name of the report that a behavior belongs to, as a model read it.",
+    "properties": {
+     "entity": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ResolvedTo"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The entity the name was resolved to. Null while it waits for a decision."
+     },
+     "kind": {
+      "$ref": "#/components/schemas/EntityKind",
+      "description": "The kind the report gave the name."
+     },
+     "mention_id": {
+      "title": "Mention Id",
+      "type": "integer"
+     },
+     "name": {
+      "description": "The name as the report writes it.",
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "mention_id",
+     "name",
+     "kind",
+     "entity"
+    ],
+    "title": "BehaviorName",
+    "type": "object"
+   },
    "BehaviorOut": {
     "properties": {
+     "actors": {
+      "description": "The actors the report says did this, or whose intrusion it is part of. Empty when the report attributes it to nobody it names, and when the evidence has no `attribution`.",
+      "items": {
+       "$ref": "#/components/schemas/BehaviorName"
+      },
+      "title": "Actors",
+      "type": "array"
+     },
      "classification": {
       "$ref": "#/components/schemas/BehaviorClassification"
      },
@@ -227,6 +315,14 @@
       "title": "Statement",
       "type": "string"
      },
+     "tools": {
+      "description": "The tools and malware it was done with or by, or that it delivers or installs.",
+      "items": {
+       "$ref": "#/components/schemas/BehaviorName"
+      },
+      "title": "Tools",
+      "type": "array"
+     },
      "uncertainties": {
       "items": {
        "type": "string"
@@ -263,7 +359,9 @@
      "verified_at",
      "sources",
      "mappings",
-     "procedures"
+     "procedures",
+     "actors",
+     "tools"
     ],
     "title": "BehaviorOut",
     "type": "object"
@@ -1187,6 +1285,14 @@
    },
    "ClusterBehavior": {
     "properties": {
+     "actors": {
+      "description": "The actors the report says did this, or whose intrusion it is part of. Empty when the report attributes it to nobody it names, and when the evidence has no `attribution`.",
+      "items": {
+       "$ref": "#/components/schemas/BehaviorName"
+      },
+      "title": "Actors",
+      "type": "array"
+     },
      "classification": {
       "$ref": "#/components/schemas/BehaviorClassification"
      },
@@ -1230,6 +1336,14 @@
       "title": "Statement",
       "type": "string"
      },
+     "tools": {
+      "description": "The tools and malware it was done with or by, or that it delivers or installs.",
+      "items": {
+       "$ref": "#/components/schemas/BehaviorName"
+      },
+      "title": "Tools",
+      "type": "array"
+     },
      "uncertainties": {
       "items": {
        "type": "string"
@@ -1267,6 +1381,8 @@
      "sources",
      "mappings",
      "procedures",
+     "actors",
+     "tools",
      "report_id"
     ],
     "title": "ClusterBehavior",
@@ -2443,6 +2559,17 @@
    },
    "EvidenceOut": {
     "properties": {
+     "attribution": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AttributionOut"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The latest such pass over this extraction. Null: no model has said whose the behaviors are, so every behavior's `actors` and `tools` are empty and a search matches the report by the names it mentions."
+     },
      "behaviors": {
       "items": {
        "$ref": "#/components/schemas/BehaviorOut"
@@ -2487,6 +2614,7 @@
     "required": [
      "report_id",
      "extraction",
+     "attribution",
      "notice",
      "limitations",
      "behaviors",
@@ -3598,6 +3726,7 @@
    "HitOut": {
     "properties": {
      "actors": {
+      "description": "The actors the report's behaviors are attributed to. For a report whose evidence no model has attributed yet: every actor it names.",
       "items": {
        "type": "string"
       },
@@ -3932,7 +4061,8 @@
      "attack_remap",
      "feed_poll",
      "feed_triage",
-     "name_decision"
+     "name_decision",
+     "attribution"
     ],
     "title": "JobKind",
     "type": "string"
@@ -4328,6 +4458,14 @@
    },
    "LinkedBehavior": {
     "properties": {
+     "actors": {
+      "description": "The actors the report says did this, or whose intrusion it is part of. Empty when the report attributes it to nobody it names, and when the evidence has no `attribution`.",
+      "items": {
+       "$ref": "#/components/schemas/BehaviorName"
+      },
+      "title": "Actors",
+      "type": "array"
+     },
      "classification": {
       "$ref": "#/components/schemas/BehaviorClassification"
      },
@@ -4377,6 +4515,14 @@
       "title": "Superseded",
       "type": "boolean"
      },
+     "tools": {
+      "description": "The tools and malware it was done with or by, or that it delivers or installs.",
+      "items": {
+       "$ref": "#/components/schemas/BehaviorName"
+      },
+      "title": "Tools",
+      "type": "array"
+     },
      "uncertainties": {
       "items": {
        "type": "string"
@@ -4414,6 +4560,8 @@
      "sources",
      "mappings",
      "procedures",
+     "actors",
+     "tools",
      "superseded",
      "linked_at"
     ],
@@ -4515,6 +4663,18 @@
    },
    "LinkedReport": {
     "properties": {
+     "behaviors": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "How many behaviors of the report's published evidence belong to the entity: an actor's own, or those done with a tool. 0: the report names it and gives it no behavior. Null: no model has said whose the report's behaviors are.",
+      "title": "Behaviors"
+     },
      "cluster_id": {
       "anyOf": [
        {
@@ -4583,7 +4743,8 @@
      "publisher",
      "published_on",
      "cluster_id",
-     "mentions"
+     "mentions",
+     "behaviors"
     ],
     "title": "LinkedReport",
     "type": "object"
@@ -5328,7 +5489,7 @@
       "title": "Active Extraction Id"
      },
      "actors": {
-      "description": "Names of the actors linked to the report.",
+      "description": "Names of the actors the report has behaviors of; for a report whose behaviors no model has attributed, of the actors it names.",
       "items": {
        "type": "string"
       },
@@ -5996,7 +6157,7 @@
     "description": "A report as lists show it.",
     "properties": {
      "actors": {
-      "description": "Names of the actors linked to the report.",
+      "description": "Names of the actors the report has behaviors of; for a report whose behaviors no model has attributed, of the actors it names.",
       "items": {
        "type": "string"
       },
@@ -6348,7 +6509,7 @@
     "description": "Filters are on the report, and all of them must hold. Within a list,\nevery value must match.",
     "properties": {
      "actors": {
-      "description": "Names or aliases of actors, matched exactly, any case.",
+      "description": "Names or aliases of actors, matched exactly, any case. A report matches when a behavior of it is attributed to the actor; see `mentions`.",
       "items": {
        "maxLength": 200,
        "minLength": 1,
@@ -6370,6 +6531,12 @@
        }
       ],
       "title": "Cluster Id"
+     },
+     "mentions": {
+      "default": false,
+      "description": "True: `actors` and `tools` also match a report that only names the actor or the tool, in a comparison or a list, with no behavior of it. A report whose evidence no model has attributed yet, and one an operator linked to the entity by hand, match on the name either way.",
+      "title": "Mentions",
+      "type": "boolean"
      },
      "min_quality": {
       "anyOf": [
@@ -6454,7 +6621,7 @@
       "type": "array"
      },
      "tools": {
-      "description": "Names or aliases of tools or malware.",
+      "description": "Names or aliases of tools or malware. A report matches when a behavior of it was done with the tool; see `mentions`.",
       "items": {
        "maxLength": 200,
        "minLength": 1,
@@ -7496,6 +7663,11 @@
       "title": "Known",
       "type": "boolean"
      },
+     "mentioned": {
+      "description": "For an actor or a tool: searched reports name it, and none has a behavior of it. `mentions: true` in the filters finds them.",
+      "title": "Mentioned",
+      "type": "boolean"
+     },
      "similar": {
       "description": "For an actor or a tool: at most five names that reports are linked to and that have the value in the name or an alias.",
       "items": {
@@ -7514,7 +7686,8 @@
      "filter",
      "value",
      "similar",
-     "known"
+     "known",
+     "mentioned"
     ],
     "title": "UnmatchedOut",
     "type": "object"
@@ -10113,7 +10286,7 @@
   },
   "/entities/{kind}/{entity_id}": {
    "delete": {
-    "description": "Delete an entity that was made here, with its aliases and its links.\n\nRefused for an entity ATT&CK lists, and for one an operator linked by\nhand to a report or a behavior. The names that were resolved to it, in\npublished evidence and in evidence that was replaced, are put back to\nwaiting or rejected, as `mentions` says.",
+    "description": "Delete an entity that was made here, with its aliases and its links.\n\nRefused for an entity ATT&CK lists, and for one an operator linked by\nhand to a report. The names that were resolved to it, in\npublished evidence and in evidence that was replaced, are put back to\nwaiting or rejected, as `mentions` says.",
     "operationId": "delete_entity",
     "parameters": [
      {
@@ -14306,6 +14479,116 @@
      }
     ],
     "summary": "Analyze Report",
+    "tags": [
+     "reports"
+    ]
+   }
+  },
+  "/reports/{report_id}/attributions": {
+   "post": {
+    "description": "Have a model say again, or for the first time, which actor and\nwhich tools each behavior of a `ready` report belongs to.\n\nReturns the attribution job. The behaviors stay as they are, with what\nan operator set on them. When the job succeeds, its links replace\nthose of the run before in one step. For evidence published before\nbehaviors were attributed, this is what makes the `actors` and `tools`\nsearch filters go by behaviors and not by the names a report mentions.",
+    "operationId": "attribute_report",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "report_id",
+      "required": true,
+      "schema": {
+       "maximum": 9223372036854775807,
+       "minimum": 1,
+       "title": "Report Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Unauthorized"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Forbidden"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Conflict"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Unprocessable Content"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Too Many Requests"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Service Unavailable"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Attribute Report",
     "tags": [
      "reports"
     ]

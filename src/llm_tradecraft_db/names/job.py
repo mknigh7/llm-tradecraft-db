@@ -42,6 +42,7 @@ from llm_tradecraft_db.db.models import (
     Report,
 )
 from llm_tradecraft_db.db.models.intake import ACTIVE_JOB_STATES
+from llm_tradecraft_db.enrich import attribution_job
 from llm_tradecraft_db.jobs import queue
 from llm_tradecraft_db.jobs.failures import FailureCode, PermanentFailure, RetryLater
 from llm_tradecraft_db.jobs.handlers import Handler, JobContext
@@ -230,6 +231,7 @@ def queue_reports(session: Session, *, report_id: int | None, actor: str) -> Que
             latest is not None
             and latest.state in (JobState.FAILED, JobState.CANCELLED)
             and latest.kind != JobKind.NAME_DECISION
+            and not attribution_job.outside_chain(latest, report)
         ):
             out.passed_over.append(found_id)
             continue

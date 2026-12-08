@@ -178,6 +178,10 @@ export const KIND: Record<JobKind, readonly [string, string]> = {
     "Technique mapping",
     "Maps behaviors to techniques of the current ATT&CK release.",
   ],
+  attribution: [
+    "Attribution",
+    "Has a model say which actor and which tools each behavior belongs to.",
+  ],
   entity_resolution: [
     "Entity resolution",
     "Links names that match an alias exactly; the rest go to the review queue.",

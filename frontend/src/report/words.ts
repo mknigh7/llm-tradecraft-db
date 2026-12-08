@@ -51,6 +51,18 @@ export function metaLine(report: Pick<Report, "publisher" | "published_on" | "ac
   );
 }
 
+/** "Actors: APT29 · Tools: Mimikatz, PsExec" for a behavior: who the
+    report says did it and what it was done with, each by its entity's name
+    or, while it has none, as the report writes it. "" when it has neither. */
+export function behaviorNames(behavior: Pick<Behavior, "actors" | "tools">): string {
+  const named = (found: Behavior["actors"]): string =>
+    [...new Set(found.map((name) => name.entity?.name ?? name.name))].join(", ");
+  const parts: string[] = [];
+  if (behavior.actors.length > 0) parts.push(`Actors: ${named(behavior.actors)}`);
+  if (behavior.tools.length > 0) parts.push(`Tools: ${named(behavior.tools)}`);
+  return parts.join(" · ");
+}
+
 // A job.
 
 /** What each kind of job is called at the start of a sentence. */
@@ -61,6 +73,7 @@ export const JOB_KIND: Record<JobKind, string> = {
   extraction: "Extraction",
   normalization: "Normalization",
   technique_mapping: "Technique mapping",
+  attribution: "Attribution",
   entity_resolution: "Name resolution",
   quality_scoring: "Quality scoring",
   indexing: "Indexing",

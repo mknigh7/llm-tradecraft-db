@@ -33,6 +33,7 @@ import styles from "./report.module.css";
 import { TechniqueDialog } from "./TechniqueDialog";
 import { around, numberedLines } from "./text";
 import {
+  behaviorNames,
   behaviorTitle,
   citeLabel,
   citeParts,
@@ -216,6 +217,9 @@ function Content({ evidence, behavior }: { evidence: Evidence; behavior: Behavio
             ? `Procedures: ${behavior.procedures.map((procedure) => procedure.name).join(", ")}`
             : "No procedure linked."}
         </p>
+        {behaviorNames(behavior) !== "" ? (
+          <p className={styles.procedures}>{behaviorNames(behavior)}</p>
+        ) : null}
         {flagged.map((mapping) => (
           <Flagged
             key={mapping.id}

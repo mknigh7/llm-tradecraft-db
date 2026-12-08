@@ -10,7 +10,9 @@ from sqlalchemy.orm import Session
 from llm_tradecraft_db.db.enums import AliasSource, BehaviorClassification, Confidence
 from llm_tradecraft_db.db.models import (
     AttackVersion,
+    AttributionRun,
     Behavior,
+    BehaviorMention,
     Entity,
     EntityAlias,
     Extraction,
@@ -83,6 +85,33 @@ def make_behavior(session: Session, extraction: Extraction, ordinal: int = 1) ->
     extraction.behaviors.append(behavior)
     session.flush()
     return behavior
+
+
+def attribute(
+    session: Session, extraction: Extraction, links: list[tuple[int, int]] | None = None
+) -> AttributionRun:
+    """An attribution run over the extraction, with (behavior ID, mention
+    ID) links."""
+    run = AttributionRun(
+        extraction_id=extraction.id,
+        report_id=extraction.report_id,
+        prompt_version="a1",
+        model_alias="extraction",
+        model_id="provider.model-v1",
+    )
+    session.add(run)
+    session.flush()
+    session.add_all(
+        BehaviorMention(
+            behavior_id=behavior_id,
+            mention_id=mention_id,
+            extraction_id=extraction.id,
+            attribution_run_id=run.id,
+        )
+        for behavior_id, mention_id in links or []
+    )
+    session.flush()
+    return run
 
 
 def count(session: Session, model: type) -> int:

@@ -32,10 +32,10 @@ from llm_tradecraft_db.audit import ADMIN_CLI_ACTOR
 from llm_tradecraft_db.config import get_settings
 from llm_tradecraft_db.db import migrations
 from llm_tradecraft_db.db.enums import ApiKeyRole, FeedDecision, FeedItemState, FeedKind
-from llm_tradecraft_db.db.models import ApiKey, AttackVersion, Feed, FeedItem, Technique
+from llm_tradecraft_db.db.models import ApiKey, AttackVersion, Feed, FeedItem, Report, Technique
 from llm_tradecraft_db.db.roles import APP_ROLE, RoleError, grant_app_role
 from llm_tradecraft_db.db.session import make_engine, make_session_factory
-from llm_tradecraft_db.enrich import backfill_job, embedding_models
+from llm_tradecraft_db.enrich import attribution_job, backfill_job, embedding_models
 from llm_tradecraft_db.feeds import admin as feed_admin
 from llm_tradecraft_db.feeds import check as feed_check
 from llm_tradecraft_db.feeds import items as feed_items
@@ -325,6 +325,34 @@ def _add_feed_commands(groups: argparse._SubParsersAction) -> None:
         "--report", type=_positive_int, metavar="ID", help="only this report, if it has work"
     )
     decide.set_defaults(run=_names_decide)
+
+    attribution = groups.add_parser(
+        "attribution", help="which actor and which tools each behavior belongs to"
+    )
+    commands = attribution.add_subparsers(dest="command", required=True)
+    attribute = commands.add_parser(
+        "queue",
+        help="queue the jobs that have a model attribute published behaviors",
+        description=(
+            "Queue an attribution job for every ready report whose published evidence "
+            "no model has attributed: reports published before behaviors were "
+            "attributed. Each job is one request to the model, of the size of the "
+            "report's extraction, so --limit bounds what one run spends. The behaviors "
+            "stay as they are. Until a report's job has succeeded, the actor and tool "
+            "search filters match it by the names it mentions. Run the command again "
+            "until it says that nothing is queued, busy or left."
+        ),
+    )
+    attribute.add_argument("--report", type=_positive_int, metavar="ID", help="only this report")
+    attribute.add_argument(
+        "--again",
+        action="store_true",
+        help="also reports whose evidence has been attributed, to replace their links",
+    )
+    attribute.add_argument(
+        "--limit", type=_positive_int, metavar="N", help="queue at most this many jobs"
+    )
+    attribute.set_defaults(run=_attribution_queue)
 
 
 def _add_embedding_commands(groups: argparse._SubParsersAction) -> None:
@@ -949,6 +977,37 @@ def _names_decide(args: argparse.Namespace, session: Session) -> None:
             f"cancelled; retry that job first: {reports(found.passed_over)}"
         )
     if found.queued or found.busy:
+        print("Run the command again when these jobs have ended.")
+
+
+def _attribution_queue(args: argparse.Namespace, session: Session) -> None:
+    if args.report is not None and session.get(Report, args.report) is None:
+        raise CommandError(f"no report has the ID {args.report}")
+    found = attribution_job.queue_reports(
+        session, report_id=args.report, actor=ADMIN_CLI_ACTOR, again=args.again, limit=args.limit
+    )
+
+    def reports(ids: list[int]) -> str:
+        return ", ".join(str(report_id) for report_id in ids)
+
+    if found.queued:
+        print(f"Queued a job for {len(found.queued)} reports: {reports(found.queued)}")
+    else:
+        print("Nothing queued.")
+    if found.busy:
+        print(
+            f"Busy, {len(found.busy)} reports with a job that is queued or running: "
+            f"{reports(found.busy)}"
+        )
+    if found.passed_over:
+        print(
+            f"Passed over, {len(found.passed_over)} reports whose latest job failed or was "
+            f"cancelled; retry that job first, or for a failed attribution give the report "
+            f"with --report: {reports(found.passed_over)}"
+        )
+    if found.left:
+        print(f"Left for the next run by --limit: {found.left} reports.")
+    if found.busy or found.left:
         print("Run the command again when these jobs have ended.")
 
 

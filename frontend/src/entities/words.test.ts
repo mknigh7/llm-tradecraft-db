@@ -10,6 +10,7 @@ import {
   aliasSource,
   alsoLine,
   attackLine,
+  behaviorsLine,
   byName,
   checkAlias,
   DELETE_AGAIN,
@@ -238,6 +239,16 @@ describe("an entity", () => {
     expect(linkedHelp("actor", true)).toBe(
       "Under each report: the names in it that were linked to this actor, and whether a name matched an alias exactly, an operator chose, or a model decided. Up to 20 names for a report.",
     );
+    // How many of a report's behaviors are the entity's, once a model has said.
+    const named = [mention()];
+    expect(behaviorsLine({ behaviors: null, mentions: named }, "actor")).toBe("");
+    expect(behaviorsLine({ behaviors: 0, mentions: named }, "actor")).toBe(
+      "Named only: no behavior of the report is linked to it.",
+    );
+    // An operator's link: the report does not name the entity.
+    expect(behaviorsLine({ behaviors: 0, mentions: [] }, "actor")).toBe("");
+    expect(behaviorsLine({ behaviors: 1, mentions: named }, "actor")).toBe("1 behavior attributed to it");
+    expect(behaviorsLine({ behaviors: 12, mentions: [] }, "malware")).toBe("12 behaviors done with it");
     expect(anyByModel([])).toBe(false);
     expect(anyByModel([{ mentions: [] }, { mentions: [mention(), mention({ resolved_by: "operator" })] }])).toBe(false);
     expect(anyByModel([{ mentions: [mention()] }, { mentions: [mention({ resolved_by: "model" })] }])).toBe(true);

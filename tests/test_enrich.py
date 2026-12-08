@@ -806,6 +806,7 @@ CHAIN = [
     JobKind.EXTRACTION,
     JobKind.NORMALIZATION,
     JobKind.TECHNIQUE_MAPPING,
+    JobKind.ATTRIBUTION,
     JobKind.ENTITY_RESOLUTION,
     JobKind.INDEXING,
     JobKind.QUALITY_SCORING,
@@ -825,7 +826,7 @@ def test_a_report_is_mapped_resolved_scored_and_published(
     committed: sessionmaker[Session], model, release, entities
 ) -> None:
     report_id = publish(committed, model, EVIDENCE, MAPPINGS)
-    _, _, mapped, resolved, indexed, scored = jobs(committed, report_id)
+    _, _, mapped, _, resolved, indexed, scored = jobs(committed, report_id)
     with committed() as session:
         report = session.get(Report, report_id)
         extraction = session.scalars(select(Extraction)).one()
@@ -1060,7 +1061,7 @@ def test_a_mapping_answer_of_the_wrong_shape_is_asked_for_again(
     assert (job.state, job.error.split(":")[0]) == ("queued", "model_output_invalid")
     with committed() as session:
         assert session.scalar(select(func.count()).select_from(MappingRun)) == 0
-    assert [run(committed) for _ in range(4)] == CHAIN[2:6]
+    assert [run(committed) for _ in range(5)] == CHAIN[2:7]
     with committed() as session:
         assert session.scalar(select(func.count()).select_from(MappingRun)) == 1
         assert session.scalar(select(func.count()).select_from(BehaviorTechnique)) == 0
@@ -1361,7 +1362,7 @@ def test_a_model_without_a_vector_index_is_not_used(
     model.embedding_models[:] = ["provider/unknown-embedder"]
     report_id, _ = add_report(committed, JobKind.EXTRACTION)
     model.answers.append(document())
-    assert [run(committed) for _ in CHAIN[:5]] == CHAIN[:5]
+    assert [run(committed) for _ in CHAIN[:6]] == CHAIN[:6]
     job = jobs(committed, report_id)[-1]
     assert (job.kind, job.state) == ("indexing", "failed")
     assert job.error.startswith("embedding_model_not_indexed:")
@@ -1379,13 +1380,13 @@ def test_a_report_embedded_by_two_models_is_indexed_again(
     model.embedding_models[:] = ["openrouter/cohere/embed-5-fast", "cohere.embed-v4:0"]
     report_id, _ = add_report(committed, JobKind.EXTRACTION)
     model.answers += [EVIDENCE, {"mappings": []}]
-    assert [run(committed) for _ in CHAIN[:5]] == CHAIN[:5]
+    assert [run(committed) for _ in CHAIN[:6]] == CHAIN[:6]
     job = jobs(committed, report_id)[-1]
     assert (job.state, job.error.split(":")[0]) == ("queued", "model_changed")
     with committed() as session:
         assert session.scalar(select(func.count()).select_from(Embedding)) == 0
     # From here on the alias answers with the second model alone.
-    assert [run(committed) for _ in CHAIN[4:]] == CHAIN[4:]
+    assert [run(committed) for _ in CHAIN[5:]] == CHAIN[5:]
     with committed() as session:
         assert {name for _, _, name, _ in indexed(session)} == {"cohere.embed-v4:0"}
         assert session.scalar(select(func.count()).select_from(Embedding)) == 3
@@ -1396,7 +1397,7 @@ def test_a_report_that_was_not_indexed_is_not_published(
 ) -> None:
     report_id, _ = add_report(committed, JobKind.EXTRACTION)
     model.answers.append(document())
-    assert [run(committed) for _ in CHAIN[:4]] == CHAIN[:4]
+    assert [run(committed) for _ in CHAIN[:5]] == CHAIN[:5]
     with committed() as session:
         extraction_id = session.scalars(select(Extraction.id)).one()
         session.execute(Job.__table__.delete().where(Job.kind == JobKind.INDEXING))
@@ -1424,13 +1425,13 @@ def test_extracting_again_indexes_the_new_behaviors_only(
         queue.enqueue(session, kind=JobKind.EXTRACTION, payload={}, report_id=report_id)
         session.commit()
     model.answers += [document(behaviors=[behavior(statement="The actor left.")]), {"mappings": []}]
-    assert [run(committed) for _ in CHAIN[:5]] == CHAIN[:5]
+    assert [run(committed) for _ in CHAIN[:6]] == CHAIN[:6]
     with committed() as session:
         # Indexed, not yet published: the first extraction is still served
         # and still has its embeddings.
         assert session.get(Report, report_id).active_extraction_id == first
         assert len(indexed(session)) == 4
-    assert [run(committed) for _ in CHAIN[5:]] == CHAIN[5:]
+    assert [run(committed) for _ in CHAIN[6:]] == CHAIN[6:]
     with committed() as session:
         report = session.get(Report, report_id)
         assert (report.state, report.active_extraction_id != first) == ("ready", True)

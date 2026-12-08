@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { reportChip } from "../components/chips";
 import {
+  behaviorNames,
   availableEmpty,
   availableLabel,
   behaviorLinks,
@@ -112,6 +113,8 @@ function behavior(mappings: Mapping[], more: Partial<Behavior> = {}): Behavior {
     sources: [],
     mappings,
     procedures: [],
+    actors: [],
+    tools: [],
     ...more,
   };
 }
@@ -127,6 +130,7 @@ function evidence(behaviors: Behavior[], more: Partial<Evidence> = {}): Evidence
       model_id: "m",
       prompt_version: "p",
     },
+    attribution: null,
     notice: "",
     limitations: [],
     behaviors,
@@ -732,6 +736,38 @@ describe("what changes a report", () => {
     );
     expect(deleteLines({ summary: null, campaigns: [] })[0]).toBe(
       "The original file, the text, the figures and everything extracted from them are deleted.",
+    );
+  });
+});
+
+describe("the names a behavior belongs to", () => {
+  const name = (
+    mention_id: number,
+    kind: "actor" | "tool" | "malware",
+    written: string,
+    entity: string | null = null,
+  ) => ({
+    mention_id,
+    kind,
+    name: written,
+    entity: entity === null ? null : { id: mention_id + 100, kind, name: entity },
+  });
+
+  test("nothing is said of a behavior with no name", () => {
+    expect(behaviorNames(behavior([]))).toBe("");
+  });
+
+  test("each by its entity's name, or as written while it has none, once", () => {
+    expect(
+      behaviorNames(
+        behavior([], {
+          actors: [name(1, "actor", "Cozy Bear", "APT29"), name(2, "actor", "APT29", "APT29")],
+          tools: [name(3, "tool", "mimikatz", "Mimikatz"), name(4, "malware", "BuildDrop")],
+        }),
+      ),
+    ).toBe("Actors: APT29 · Tools: Mimikatz, BuildDrop");
+    expect(behaviorNames(behavior([], { tools: [name(3, "tool", "PsExec")] }))).toBe(
+      "Tools: PsExec",
     );
   });
 });

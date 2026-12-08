@@ -94,6 +94,8 @@ function behavior(id: number, more: Partial<Behavior> = {}): Behavior {
     sources: [],
     mappings: [],
     procedures: [],
+    actors: [],
+    tools: [],
     ...more,
   };
 }
@@ -108,6 +110,7 @@ const EVIDENCE: Evidence = {
     model_id: "m",
     prompt_version: "p",
   },
+  attribution: null,
   notice: "",
   limitations: [],
   behaviors: [behavior(1, { mappings: [mapping(21), mapping(22)] }), behavior(2, { mappings: [mapping(23)] })],

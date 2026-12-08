@@ -40,6 +40,7 @@ class JobKind(StrEnum):
     FEED_POLL = "feed_poll"
     FEED_TRIAGE = "feed_triage"
     NAME_DECISION = "name_decision"
+    ATTRIBUTION = "attribution"
 
 
 class JobState(StrEnum):

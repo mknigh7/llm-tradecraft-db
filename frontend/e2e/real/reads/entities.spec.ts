@@ -6,6 +6,7 @@ import {
   aliasSource,
   alsoLine,
   attackLine,
+  behaviorsLine,
   byName,
   kindCount,
   kindPlural,
@@ -84,7 +85,7 @@ async function expectEntity(page: Page, detail: EntityDetail): Promise<void> {
   await expect(reportsSection(page).locator("h3")).toHaveText(`Linked reports · ${detail.reports}`);
   await expect(reports(page)).toHaveText(
     detail.linked_reports.map(
-      (report) => `${reportTitle(report)}${reportMeta(report)}${report.mentions.map(mentionLine).join("")}`,
+      (report) => `${reportTitle(report)}${reportMeta(report)}${behaviorsLine(report, detail.kind)}${report.mentions.map(mentionLine).join("")}`,
     ),
   );
   const more = moreReports(detail.linked_reports.length, detail.reports);
