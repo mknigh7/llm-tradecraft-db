@@ -210,7 +210,7 @@ export function briefMarkdown(brief: Brief): string {
     out.push(prose(step.procedure) || NONE, "");
     const unsourced = step.unsourced ?? [];
     if (unsourced.length > 0) {
-      out.push(`Not found in the behaviors of this step: ${unsourced.map((each) => code(each.replace(/\s+/g, " "))).join(", ")}`, "");
+      out.push(`Not found in the behaviors of this step: ${unsourced.map((each) => code(each.replace(/[\r\n]+/g, " "))).join(", ")}`, "");
     }
     out.push("Emulates:", "");
     list(step.behavior_ids.map((id) => emulated(id, references.get(id), step)));

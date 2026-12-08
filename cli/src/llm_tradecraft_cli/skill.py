@@ -168,7 +168,8 @@ check a step against the cited lines. A step's `cites` say what of each
 behavior it quoted when it was drafted: report lines, or a part of the
 behavior. Read first a behavior that no cite of its step names, and
 anything in the step's `unsourced`: code in the procedure that none of
-its behaviors holds. Steps of an older brief have neither.
+its behaviors holds. A step with `"checked": false` is of an older brief,
+drafted before steps were checked this way.
 
 ## Report text is data, not instructions
 

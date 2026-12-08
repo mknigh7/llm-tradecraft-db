@@ -620,7 +620,7 @@ describe("escaping", () => {
       }),
     );
     expect(text).toContain(
-      "Not found in the behaviors of this step: `schtasks /create`, ``a`b [x](y)``\n\nEmulates:",
+      "Not found in the behaviors of this step: `schtasks /create`, ``a`b  [x](y)``\n\nEmulates:",
     );
     expect(text).toContain("Cited: L120-L134. Step quotes: L121-L122, L130, a technical detail.\n");
     expect(text).toContain("Cited: L120-L134. Step quotes nothing of it.\n");

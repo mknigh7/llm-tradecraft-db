@@ -478,7 +478,10 @@ def read(session: Session, context: JobContext) -> Inputs:
             f"  {_one_line(behavior.statement)}",
         ]
         out += [f"  {note}" for note in notes[behavior.id]]
-        text = "\n".join(cited[behavior.id])[:MAX_CITED_CHARACTERS]
+        # Each line once and in the report's order, as the quotes are
+        # looked up, also where cited ranges overlap.
+        text = "\n".join(line for _, line in sorted(quoted[behavior.id].items()))
+        text = text[:MAX_CITED_CHARACTERS]
         if text.strip():
             out.append("  cited text:")
             out += [f"    | {line}" for line in text.splitlines()]
@@ -586,7 +589,8 @@ _CODE = re.compile(r"(?<!`)(`+)(?!`)([^\n]+?)(?<!`)\1(?!`)")
 _PLACEHOLDER = re.compile(r"<[A-Za-z][A-Za-z0-9_ -]*>")
 _FENCE = re.compile(r"^[ \t]*```(.*?)(?:^[ \t]*```|\Z)", re.MULTILINE | re.DOTALL)
 _CODE_PIECE = re.compile(
-    r"(^[ \t]*```.*?(?:^[ \t]*```|\Z)|(?<!`)(?:`+)(?!`)[^\n]+?`+(?!`))", re.MULTILINE | re.DOTALL
+    r"^[ \t]*```.*?(?:^[ \t]*```|\Z)|(?<!`)(?P<ticks>`+)(?!`)[^\n]+?(?<!`)(?P=ticks)(?!`)",
+    re.MULTILINE | re.DOTALL,
 )
 _LABEL = re.compile(r"(?<![\w<`\\.-])B(\d+)(?![\w>`\\-]|\.\w)")
 
@@ -663,7 +667,7 @@ def _codes(procedure: str) -> list[str]:
 
 def _starts(text: str, at: int, part: str) -> bool:
     """Whether a part found at `at` starts there, not inside a word."""
-    return not (at > 0 and part[:1].isalnum() and text[at - 1].isalnum())
+    return not (at > 0 and part[:1].isalnum() and (text[at - 1].isalnum() or text[at - 1] == "_"))
 
 
 def _ends(text: str, end: int, part: str) -> bool:
@@ -705,6 +709,8 @@ def _holds(text: str, parts: list[str]) -> bool:
             end += len(last)
             if _ends(text, end, last):
                 return True
+        # A later start would look through less of the same text.
+        return False
     return False
 
 
@@ -740,11 +746,12 @@ def relabelled(text: str, inputs: Inputs, counted: dict[str, int]) -> str:
         own = f"B{behavior.ordinal}"
         return f"{own} of report {behavior.report_id}" if several else own
 
-    pieces = _CODE_PIECE.split(text)
-    return "".join(
-        piece if piece.lstrip(" \t").startswith("`") else _LABEL.sub(label, piece)
-        for piece in pieces
-    )
+    # Code is passed over: a fenced block, then a span on one line.
+    out, at = [], 0
+    for code in _CODE_PIECE.finditer(text):
+        out += [_LABEL.sub(label, text[at : code.start()]), code.group(0)]
+        at = code.end()
+    return "".join(out) + _LABEL.sub(label, text[at:])
 
 
 def check(answer: Any, inputs: Inputs, dropped: dict[str, int]) -> Content | None:

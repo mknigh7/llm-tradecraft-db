@@ -397,6 +397,11 @@ def brief(answer: dict[str, Any]) -> dict[str, Any]:
             "notice": answer.get("notice"),
             "tags": answer.get("tags"),
             **answer["content"],
+            # Pruning drops an empty list: say which steps were never checked.
+            "steps": [
+                step | ({"checked": False} if step.get("cites") is None else {})
+                for step in answer["content"]["steps"]
+            ],
             "source_reports": answer["source_reports"],
             "behaviors": behaviors,
         }
