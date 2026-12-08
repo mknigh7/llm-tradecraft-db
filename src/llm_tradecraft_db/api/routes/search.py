@@ -2,7 +2,7 @@
 
 import re
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Request
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
@@ -178,6 +178,13 @@ class HitOut(BaseModel):
     )
     summary: SummaryOut
     score: float | None = Field(description="Relative to the other hits of this search only.")
+    words: Literal["all", "some", "none"] | None = Field(
+        description="With a query, how much of it the report holds in words. `all`: one "
+        "passage, behavior, technical detail, figure, or name holds every word, as "
+        "`all_words` asks. `some`: at least one word is in the report, which can be a "
+        "common one. `none`: no word is; the report is only the nearest by meaning, "
+        "however far that is. Null without a query."
+    )
     snippets: list[SnippetOut]
 
 
@@ -281,6 +288,7 @@ def search(body: SearchIn, request: Request, session: SessionDep, principal: Rea
                 techniques=hit.techniques,
                 summary=SummaryOut(**hit.counts),
                 score=hit.score,
+                words=hit.words,
                 snippets=[SnippetOut.model_validate(snippet) for snippet in hit.snippets],
             )
             for hit in found.hits

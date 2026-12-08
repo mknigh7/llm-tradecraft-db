@@ -76,7 +76,7 @@ def corpus(committed: sessionmaker[Session]):
     def add(
         title: str,
         *,
-        sections: list[tuple[str | None, str, int]] = (),
+        sections: list[tuple[str | None, str, int | list[float]]] = (),
         behaviors: list[tuple[str, int]] = (),
         quality: float = 0.8,
         active: bool = True,
@@ -119,7 +119,7 @@ def corpus(committed: sessionmaker[Session]):
                         report_section_id=section.id,
                         model_id=MODEL,
                         dimension=1024,
-                        embedding=direction(axis),
+                        embedding=direction(axis) if isinstance(axis, int) else axis,
                     )
                 )
             for ordinal, (statement, axis) in enumerate(behaviors, start=1):
@@ -196,6 +196,9 @@ def test_words_and_meaning_are_fused_into_report_hits(
     # Each is found one way; the report that only shares no word and no
     # meaning is ranked last by the vector lists alone.
     assert ids(found)[:2] == [worded, meant]
+    # One passage of the first holds every word that counts; the others
+    # hold none and are only the nearest.
+    assert [hit["words"] for hit in found["results"]] == ["all", "none", "none"]
     first, second = found["results"][:2]
     assert first["score"] > second["score"] > 0
     section = next(snippet for snippet in first["snippets"] if snippet["kind"] == "section")
@@ -253,7 +256,7 @@ def test_every_word_can_be_required(client: TestClient, keys, corpus, embedder) 
         "Apart",
         sections=[(None, "It used schtasks.", 52), (None, "Then /create was given.", 53)],
     )
-    corpus("Neither", sections=[(None, "Invoices and payment terms.", 1)])
+    neither = corpus("Neither", sections=[(None, "Invoices and payment terms.", 1)])
 
     def exact(query: str | None, **filters) -> dict:
         body = {"query": query, "all_words": True, "filters": filters}
@@ -262,9 +265,19 @@ def test_every_word_can_be_required(client: TestClient, keys, corpus, embedder) 
         return response.json()
 
     # Any word is enough without it, and meaning brings in the rest.
-    assert set(ids(find(client, keys, "schtasks /create"))) >= {both, one, apart}
+    loose = find(client, keys, "schtasks /create")
+    assert set(ids(loose)) >= {both, one, apart}
+    # Each hit says how much of the query it holds: a word here and a word
+    # there is not every word in one passage.
+    assert {hit["id"]: hit["words"] for hit in loose["results"]} == {
+        both: "all",
+        one: "some",
+        apart: "some",
+        neither: "none",
+    }
     found = exact("schtasks /create")
     assert (ids(found), found["semantic"], found["has_more"]) == ([both], False, False)
+    assert found["results"][0]["words"] == "all"
     assert found["results"][0]["snippets"][0]["start_line"] == 10
     # Nothing was embedded for it.
     assert [call["texts"] for call in embedder.calls] == [["schtasks /create"]]
@@ -277,8 +290,9 @@ def test_every_word_can_be_required(client: TestClient, keys, corpus, embedder) 
     # Words that no passage has together find nothing, however near a report is.
     found = exact("schtasks invoices")
     assert (found["results"], found["unmatched"]) == ([], [])
-    # Without a query it changes nothing.
-    assert len(ids(exact(None))) == 4
+    # Without a query it changes nothing, and no hit has words to hold.
+    listed = exact(None)
+    assert [hit["words"] for hit in listed["results"]] == [None] * 4
 
 
 def test_every_kind_of_evidence_can_match(client: TestClient, keys, corpus, committed) -> None:
@@ -378,6 +392,45 @@ def test_without_a_query_reports_are_listed_newest_first(
     assert ids(find(client, keys, published_from="2021-01-01", published_to="2024-12-31")) == [
         recent
     ]
+
+
+def test_a_long_report_does_not_keep_others_out_of_a_list(
+    client: TestClient, keys, corpus, embedder
+) -> None:
+    # More passages than a list holds, each a better match than any other
+    # report's: by words in one report, by meaning in the other.
+    assert query.LIST_SIZE < 60
+    near = direction(MEANINGS["exfiltration"])
+    farther = [
+        0.8 if at == MEANINGS["exfiltration"] else 0.6 if at == 40 else 0.0 for at in range(1024)
+    ]
+    worded = corpus(
+        "Long, by words",
+        sections=[(None, "Beacon after beacon after beacon.", 70 + at) for at in range(60)],
+    )
+    meant = corpus("Long, by meaning", sections=[(None, "Data left the network.", near)] * 60)
+    short_worded = [
+        corpus(f"Short {n}", sections=[(None, "A beacon was seen once.", 200 + n)])
+        for n in range(4)
+    ]
+    short_meant = [
+        corpus(f"Near {n}", sections=[(None, "Archives were staged.", farther)]) for n in range(4)
+    ]
+
+    found = find(client, keys, "beacon", limit=50, min_quality=0)
+    assert set(short_worded) < set(ids(found))
+    assert ids(found)[0] == worded
+    assert len(found["results"][0]["snippets"]) == query.SNIPPETS
+    found = find(client, keys, "exfiltration", limit=50, min_quality=0)
+    assert set(short_meant) < set(ids(found))
+    assert ids(found)[0] == meant
+    # Every word in one passage finds them too, with nothing matched by meaning.
+    response = client.post(
+        "/search",
+        headers=keys["reader"],
+        json={"query": "beacon", "all_words": True, "limit": 50},
+    )
+    assert sorted(ids(response.json())) == sorted([worded, *short_worded])
 
 
 def test_units_are_fused_by_rank() -> None:

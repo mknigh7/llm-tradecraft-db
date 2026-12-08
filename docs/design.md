@@ -2764,7 +2764,7 @@ first by the date the range filter uses, with no snippets and no score.
 **With a query.** White space is collapsed and the query is embedded with
 `MODEL_EMBEDDING` as a `search_query`, before any database work. Then
 seven ranked lists are read, each of at most 50 units of the allowed
-reports:
+reports and at most three units of any one report:
 
 | List | Units | Matching |
 | --- | --- | --- |
@@ -2788,6 +2788,29 @@ reports:
   query ranks the allowed reports; it does not exclude any until the limit
   does. The score compares hits of one search and means nothing across
   searches.
+- **A list holds at most three units of one report**, as many as a
+  report's score counts. Before this a long report could fill a list by
+  itself: of fifty places in the lists of eight queries on eighty
+  reports, one report took up to nine, and the reports below it were
+  not in the list at all. A full-text list takes each report's three
+  best units and then the fifty best of those. A vector list reads the
+  500 nearest units in the index's order and passes over a report's
+  units after its third, so a window over every vector is not needed; a
+  report with several hundred units nearer than any other's can still
+  shorten that list.
+- **A hit says how much of the query it holds in words** (`words`),
+  since the score does not: `all` when one unit of the report holds
+  every term of the query, which is what `all_words` asks; `some` when
+  a unit holds at least one; `none` when no unit holds any and the
+  report is in the result only as the nearest by meaning. It is read
+  for the returned reports from all their units, not from the ranked
+  lists, which hold only the best. `some` is weak: one common word is
+  enough, and a technical detail or a name counts `the` as a word. On
+  eighty reports `what is the weather in Paris` had 29 reports with
+  `some` and none with `all`, and `persistence through scheduled tasks`
+  had 23 with `all`. No distance is given and no hit is left out for
+  it: a threshold on distance waits for measurements on a larger corpus
+  ([known-limitations.md](known-limitations.md#search)).
 - The lists are read one after another in the request's session, not in
   parallel as section 7.2 has it. Each takes milliseconds at this size.
 - If the query cannot be embedded, within
@@ -2814,7 +2837,8 @@ reports:
 effective quality, cluster, its actors' names, the ATT&CK IDs of its
 active mappings (at most 50 of each), a summary (counts of behaviors,
 technical details, those that are commands, relevant figures, and
-mapped techniques), its score, and its snippets. The techniques are in
+mapped techniques), its score, `words` (null without a query), and its
+snippets. The techniques are in
 order of ID, so a report with more than 50 loses the highest of them
 from the list; the summary's `techniques` counts them
 all, and a reader can tell that the list is cut.

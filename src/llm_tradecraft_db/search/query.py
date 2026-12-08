@@ -59,7 +59,12 @@ from llm_tradecraft_db.db.models import (
 LIST_SIZE = 50
 RRF_K = 60
 # A report's score is the sum of its best units, and those are its snippets.
+# A list holds no more units of one report than that, so that a long
+# report cannot fill a list and keep other reports out of it.
 SNIPPETS = 3
+# Nearest vectors read to fill one list: the index gives them in order,
+# and those past a report's first `SNIPPETS` are passed over.
+VECTORS_READ = 500
 MAX_SNIPPET_CHARACTERS = 500
 # The most of a section a snippet is cut from.
 MAX_HEADLINE_SOURCE = 8000
@@ -126,6 +131,10 @@ class Hit:
     quality: float
     score: float | None
     snippets: list[Snippet]
+    # With a query, how much of it the report holds in words: `all` when
+    # one unit holds every word, `some` when a unit holds at least one,
+    # `none` when the report was found by meaning alone.
+    words: str | None = None
     cluster_name: str | None = None
     actors: list[str] = field(default_factory=list)
     techniques: list[str] = field(default_factory=list)
@@ -405,16 +414,10 @@ def _terms(config: str, words: str, every: bool = False) -> ColumnElement[Any]:
     return cast(joined, TSQUERY)
 
 
-def _ranked_lists(
-    session: Session,
-    allowed: Select[Any],
-    words: str,
-    vector: QueryVector | None,
-    every: bool = False,
-) -> list[list[tuple[str, int, int]]]:
-    """Each list is (unit kind, unit ID, report ID), best first."""
-    e = allowed.subquery("eligible")
-    in_report = {
+def _units(e: Any) -> dict[str, tuple[Any, str, ColumnElement[bool]]]:
+    """The kinds of unit searched by words: the model, the text search
+    configuration, and how a unit belongs to an eligible report."""
+    return {
         "section": (ReportSection, "english", ReportSection.report_id == e.c.report_id),
         "figure": (
             Figure,
@@ -429,14 +432,40 @@ def _ranked_lists(
         ),
         "mention": (EntityMention, "simple", EntityMention.extraction_id == e.c.extraction_id),
     }
+
+
+def _ranked_lists(
+    session: Session,
+    allowed: Select[Any],
+    words: str,
+    vector: QueryVector | None,
+    every: bool = False,
+) -> list[list[tuple[str, int, int]]]:
+    """Each list is (unit kind, unit ID, report ID), best first, with at
+    most `SNIPPETS` units of one report."""
+    e = allowed.subquery("eligible")
+    in_report = _units(e)
     lists = []
     for kind, (model, config, joined) in in_report.items():
         terms = _terms(config, words, every)
-        rows = session.execute(
-            select(model.id, e.c.report_id)
+        rank = func.ts_rank_cd(model.search_vector, terms)
+        matched = (
+            select(
+                model.id.label("unit_id"),
+                e.c.report_id,
+                rank.label("rank"),
+                func.row_number()
+                .over(partition_by=e.c.report_id, order_by=(rank.desc(), model.id))
+                .label("place"),
+            )
             .join(e, joined)
             .where(model.search_vector.op("@@")(terms))
-            .order_by(func.ts_rank_cd(model.search_vector, terms).desc(), model.id)
+            .subquery("matched")
+        )
+        rows = session.execute(
+            select(matched.c.unit_id, matched.c.report_id)
+            .where(matched.c.place <= SNIPPETS)
+            .order_by(matched.c.rank.desc(), matched.c.unit_id)
             .limit(LIST_SIZE)
         )
         lists.append([(kind, unit_id, report_id) for unit_id, report_id in rows])
@@ -454,10 +483,40 @@ def _ranked_lists(
                 .join(e, in_report[kind][2])
                 .where(Embedding.model_id == vector.model_id)
                 .order_by(Embedding.embedding.cosine_distance(vector.vector))
-                .limit(LIST_SIZE)
+                .limit(VECTORS_READ)
             )
-            lists.append([(kind, unit_id, report_id) for unit_id, report_id in rows])
+            # A window over the nearest of each report would read every
+            # vector, so the report's share is kept here instead.
+            taken: dict[int, int] = {}
+            nearest = []
+            for unit_id, report_id in rows:
+                taken[report_id] = taken.get(report_id, 0) + 1
+                if taken[report_id] <= SNIPPETS and len(nearest) < LIST_SIZE:
+                    nearest.append((kind, unit_id, report_id))
+            lists.append(nearest)
     return lists
+
+
+def words_held(
+    session: Session, allowed: Select[Any], report_ids: list[int], words: str
+) -> dict[int, str]:
+    """For each of the reports with a unit that holds a word of the query:
+    `all` when one unit holds every word, as `every` asks of a search,
+    else `some`. A report that is not in the answer holds none."""
+    e = allowed.subquery("eligible")
+    held: dict[int, str] = {}
+    for model, config, joined in _units(e).values():
+        some, every = _terms(config, words), _terms(config, words, every=True)
+        rows = session.execute(
+            select(e.c.report_id, func.bool_or(model.search_vector.op("@@")(every)))
+            .join(e, joined)
+            .where(e.c.report_id.in_(report_ids), model.search_vector.op("@@")(some))
+            .group_by(e.c.report_id)
+        )
+        for report_id, whole in rows:
+            if whole or report_id not in held:
+                held[report_id] = "all" if whole else "some"
+    return held
 
 
 def fuse(lists: list[list[tuple[str, int, int]]]) -> dict[int, list[tuple[float, str, int]]]:
@@ -700,6 +759,12 @@ def search(
         (kind, unit_id) for report, _ in top for _, kind, unit_id in by_report[report.id][:SNIPPETS]
     }
     snippets = _snippets(session, wanted, words)
+    # Asked for every word, a report is found only by a unit that holds them.
+    held = (
+        {}
+        if all_words or not top
+        else words_held(session, allowed, [report.id for report, _ in top], words)
+    )
     hits = [
         Hit(
             report,
@@ -710,6 +775,7 @@ def search(
                 for _, kind, unit_id in by_report[report.id][:SNIPPETS]
                 if (kind, unit_id) in snippets
             ],
+            words="all" if all_words else held.get(report.id, "none"),
         )
         for report, quality in top
     ]

@@ -32,6 +32,7 @@ function hit(id: number, more: Partial<Hit> = {}): Hit {
     techniques: [],
     summary: { behaviors: 31, technical_details: 40, commands: 14, figures: 4, techniques: 0 },
     score: 0.04,
+    words: "some",
     snippets: [],
     ...more,
   };

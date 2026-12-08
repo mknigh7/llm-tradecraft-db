@@ -64,6 +64,7 @@ export function hit(id: number, more: Partial<Hit> = {}): Hit {
     techniques: [],
     summary: { behaviors: 9, technical_details: 4, commands: 2, figures: 1, techniques: 0 },
     score: 0.04,
+    words: "some",
     snippets: [],
     ...more,
   };
@@ -228,7 +229,7 @@ export const AT_LIMIT = result([...FOUR, ...SIX], { has_more: true });
 export const FILTERS_ONLY = result(
   [...FOUR]
     .sort((a, b) => (a.published_on! < b.published_on! ? 1 : -1))
-    .map((one) => ({ ...one, snippets: [], score: null })),
+    .map((one) => ({ ...one, snippets: [], score: null, words: null })),
   { semantic: false },
 );
 /** `state: no results`. */

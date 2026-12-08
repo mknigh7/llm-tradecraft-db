@@ -260,6 +260,16 @@ def test_a_reader_searches_and_fetches(ltdb, published) -> None:
     assert render.search(cut)["results"][0]["more_techniques"] == 3
     assert "    techniques: T1003, T1005, and 3 more" in render.show_search(render.search(cut))
     assert "more_techniques" not in json.loads(ltdb(*words[:3], " Evasive Panda", "--json")[1])
+    # A hit says how much of the query it holds in words; without a query, nothing.
+    told = {"results": [{"id": 1, "quality": 0.5, "words": "none"}, {"id": 2, "words": None}]}
+    shaped = render.search(told)
+    assert [hit.get("query_words") for hit in shaped["results"]] == ["none", None]
+    assert render.show_search(shaped).splitlines()[:4] == [
+        "[1] untitled",
+        "    quality 0.5 | no word of the query, nearest by meaning only",
+        "",
+        "[2] untitled",
+    ]
     status, out, _ = ltdb(*words, "--json")
     assert json.loads(out)["unmatched"] == ltdb(*words)[1].splitlines()[1:]
     status, _, error = ltdb("search")
