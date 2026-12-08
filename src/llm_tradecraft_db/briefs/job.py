@@ -572,7 +572,9 @@ def _texts(raw: Any, limit: int, dropped: dict[str, int], reason: str) -> list[s
 _QUOTE_MARGIN = re.compile(r"^\s*\| ?", re.MULTILINE)
 _CODE = re.compile(r"`+([^`\n]+)`+")
 _PLACEHOLDER = re.compile(r"<[A-Za-z][A-Za-z0-9_ -]*>")
-_LABEL = re.compile(r"(?<![\w<`/\\.-])B(\d+)(?![\w>`/\\.-])")
+_FENCE = re.compile(r"^[ \t]*```(.*?)(?:^[ \t]*```|\Z)", re.MULTILINE | re.DOTALL)
+_CODE_PIECE = re.compile(r"(^[ \t]*```.*?(?:^[ \t]*```|\Z)|`+[^`\n]+`+)", re.MULTILINE | re.DOTALL)
+_LABEL = re.compile(r"(?<![\w<`/\\.-])B(\d+)(?![\w>`/\\-]|\.\w)")
 
 
 def _cite(behavior: Offered, quote: str) -> StepCite | None:
@@ -627,24 +629,41 @@ def _cites(raw: Any, chosen: list[Offered], dropped: dict[str, int]) -> list[Ste
     return kept
 
 
+def _codes(procedure: str) -> list[str]:
+    """The code in a procedure: each line of a fenced block, and each
+    piece between backticks on a line."""
+    found: list[str] = []
+    for at, piece in enumerate(_FENCE.split(procedure)):
+        if at % 2:
+            found += piece.splitlines()[1:]
+        else:
+            found += _CODE.findall(piece)
+    return list(dict.fromkeys(code.strip() for code in found if code.strip()))
+
+
+def _holds(text: str, parts: list[str]) -> bool:
+    """Whether the parts stand in the text in this order, with anything
+    between them."""
+    at = 0
+    for part in parts:
+        at = text.find(part, at)
+        if at < 0:
+            return False
+        at += len(part)
+    return True
+
+
 def _unsourced(procedure: str, chosen: list[Offered]) -> list[str]:
     """The code in a procedure that none of the step's behaviors holds. A
     placeholder stands for any text."""
     out: list[str] = []
-    for code in dict.fromkeys(_CODE.findall(procedure)):
-        code = code.strip()
-        parts = [_plain(part) for part in _PLACEHOLDER.split(code)]
-        if sum(len(part) for part in parts) < MIN_CODE:
-            continue
+    for code in _codes(procedure):
         # White space around a placeholder is part of what is compared.
-        pattern = re.compile(
-            ".{1,400}?".join(
-                re.escape(part)
-                for part in (_plain(f"x{part}x")[1:-1] for part in _PLACEHOLDER.split(code))
-            )
-        )
+        parts = [_plain(f"x{part}x")[1:-1] for part in _PLACEHOLDER.split(code)]
+        if sum(len(part.strip()) for part in parts) < MIN_CODE:
+            continue
         if not any(
-            pattern.search(passage.text) for behavior in chosen for passage in behavior.passages
+            _holds(passage.text, parts) for behavior in chosen for passage in behavior.passages
         ):
             out.append(code)
     return out[:MAX_LIST]
@@ -665,8 +684,11 @@ def relabelled(text: str, inputs: Inputs, counted: dict[str, int]) -> str:
         own = f"B{behavior.ordinal}"
         return f"{own} of report {behavior.report_id}" if several else own
 
-    pieces = re.split(r"(`+[^`\n]+`+)", text)
-    return "".join(piece if piece.startswith("`") else _LABEL.sub(label, piece) for piece in pieces)
+    pieces = _CODE_PIECE.split(text)
+    return "".join(
+        piece if piece.lstrip(" \t").startswith("`") else _LABEL.sub(label, piece)
+        for piece in pieces
+    )
 
 
 def check(answer: Any, inputs: Inputs, dropped: dict[str, int]) -> Content | None:

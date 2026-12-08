@@ -3091,14 +3091,16 @@ Reads are open to `reader`; writes need `operator` and are audited.
   quoted nowhere. Only an answer without a `quotes` list is invalid.
 - **Code in a procedure.** The prompt asks for every command, path, key
   and file name between backticks, as the behavior gives it. Each such
-  piece of four characters or more is looked up in the step's behaviors
-  the same way, a placeholder such as `<C2_HOST>` standing for any text;
-  what is found nowhere is listed in the step's `unsourced`.
+  piece of four characters or more, and each line of a fenced block, is
+  looked up in the step's behaviors the same way; a placeholder such as
+  `<C2_HOST>` stands for any text, so the parts around it have to stand
+  in one place of a behavior in their order. What is found nowhere is
+  listed in the step's `unsourced`.
 - **Behavior numbers.** The model is told not to write the request's
   numbers (`B3`) in its text, since a reader never sees them. Where it
   does, outside backticks, the number of an offered behavior is replaced
   by the behavior's number on its report (`B7`, or `B7 of report 12`
-  when the brief has several reports) and counted as `relabelled`.
+  when the brief has several reports) and counted as `relabelled`. Code is left as it is.
 - **The job's record** adds `cites`, `unquoted` (behaviors of a step that
   no cite names), `unsourced` and `relabelled` to its counts.
 - **A brief's content** holds behaviors by ID only, and a step's
