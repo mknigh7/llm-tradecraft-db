@@ -6876,6 +6876,21 @@
       "title": "Behavior Ids",
       "type": "array"
      },
+     "cites": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/StepCite"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What the step quotes of its behaviors, each quote found word for word when the brief was drafted. A behavior of the step that none of these names was quoted nowhere: the step may not describe it. Null for a brief drafted before steps had citations.",
+      "title": "Cites"
+     },
      "procedure": {
       "description": "How to carry the step out.",
       "title": "Procedure",
@@ -6884,6 +6899,21 @@
      "title": {
       "title": "Title",
       "type": "string"
+     },
+     "unsourced": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The commands, paths, and keys of the procedure, as written between backticks, that are in none of the step's behaviors: changed or made up by the model. A placeholder such as `<C2_HOST>` stands for any text. Null for a brief drafted before steps had citations.",
+      "title": "Unsourced"
      }
     },
     "required": [
@@ -6893,6 +6923,59 @@
      "actions"
     ],
     "title": "Step",
+    "type": "object"
+   },
+   "StepCite": {
+    "description": "Where words the model quoted for a step were found. The words are\nnot kept: read them from the report or the behavior.",
+    "properties": {
+     "behavior_id": {
+      "description": "One of the step's behaviors.",
+      "title": "Behavior Id",
+      "type": "integer"
+     },
+     "end_line": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "For `lines`, the last.",
+      "title": "End Line"
+     },
+     "found_in": {
+      "description": "`lines`: the report lines the behavior cites. Otherwise the part of the behavior: a technical detail, its statement, or a procedure linked to it.",
+      "enum": [
+       "lines",
+       "detail",
+       "statement",
+       "procedure"
+      ],
+      "title": "Found In",
+      "type": "string"
+     },
+     "start_line": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "For `lines`, the first report line quoted.",
+      "title": "Start Line"
+     }
+    },
+    "required": [
+     "behavior_id",
+     "found_in",
+     "start_line",
+     "end_line"
+    ],
+    "title": "StepCite",
     "type": "object"
    },
    "SubmissionOut": {

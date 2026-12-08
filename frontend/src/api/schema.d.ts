@@ -4354,12 +4354,50 @@ export interface components {
              */
             behavior_ids: number[];
             /**
+             * Cites
+             * @description What the step quotes of its behaviors, each quote found word for word when the brief was drafted. A behavior of the step that none of these names was quoted nowhere: the step may not describe it. Null for a brief drafted before steps had citations.
+             */
+            cites?: components["schemas"]["StepCite"][] | null;
+            /**
              * Procedure
              * @description How to carry the step out.
              */
             procedure: string;
             /** Title */
             title: string;
+            /**
+             * Unsourced
+             * @description The commands, paths, and keys of the procedure, as written between backticks, that are in none of the step's behaviors: changed or made up by the model. A placeholder such as `<C2_HOST>` stands for any text. Null for a brief drafted before steps had citations.
+             */
+            unsourced?: string[] | null;
+        };
+        /**
+         * StepCite
+         * @description Where words the model quoted for a step were found. The words are
+         *     not kept: read them from the report or the behavior.
+         */
+        StepCite: {
+            /**
+             * Behavior Id
+             * @description One of the step's behaviors.
+             */
+            behavior_id: number;
+            /**
+             * End Line
+             * @description For `lines`, the last.
+             */
+            end_line: number | null;
+            /**
+             * Found In
+             * @description `lines`: the report lines the behavior cites. Otherwise the part of the behavior: a technical detail, its statement, or a procedure linked to it.
+             * @enum {string}
+             */
+            found_in: "lines" | "detail" | "statement" | "procedure";
+            /**
+             * Start Line
+             * @description For `lines`, the first report line quoted.
+             */
+            start_line: number | null;
         };
         /** SubmissionOut */
         SubmissionOut: {

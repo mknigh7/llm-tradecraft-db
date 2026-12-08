@@ -807,3 +807,36 @@ test("the page by keyboard: Tab goes through its controls in the order drawn", a
     "Open the drafting job",
   ]);
 });
+
+test("a step says what it quotes of each behavior, and what of its procedure no behavior holds", async ({
+  page,
+  api,
+}) => {
+  const one = brief();
+  one.referenced_behaviors = [reference(B.b5, R.kit), reference(B.b6, R.kit)];
+  one.source_reports = [{ report_id: R.kit, title: null, deleted: false }];
+  one.content.steps = [
+    step("Quoted", [B.b5, B.b6], "Run `evil.exe /x`.", {
+      cites: [
+        { behavior_id: B.b5, found_in: "lines", start_line: 31, end_line: 32 },
+        { behavior_id: B.b5, found_in: "detail", start_line: null, end_line: null },
+      ],
+      unsourced: ["evil.exe /x"],
+    }),
+  ];
+  await open(page, api, { service: new Service([one]) });
+  const card = stepCard(page, 1);
+  await expect(card).toContainText(
+    "Run `evil.exe /x`.Not found in these behaviors: `evil.exe /x`. The model changed it or made it up.",
+    { useInnerText: false },
+  );
+  await expect(card).toContainText("This step quotes lines 31–32, a technical detail", { useInnerText: false });
+  await expect(card.getByRole("link", { name: "lines 31–32", exact: true })).toHaveAttribute(
+    "href",
+    `/app/reports/${R.kit}/text?lines=31-32`,
+  );
+  // The second behavior is quoted nowhere.
+  await expect(card).toContainText(
+    "This step quotes nothing of this behavior: check that it is the one the step describes.",
+  );
+});

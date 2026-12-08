@@ -164,7 +164,11 @@ ltdb brief BRIEF_ID --json
 
 A brief is a model's draft and can differ from its report. A step names
 behaviors by `id`, and the brief's `behaviors` have their citations:
-check a step against the cited lines.
+check a step against the cited lines. A step's `cites` say what of each
+behavior it quoted when it was drafted: report lines, or a part of the
+behavior. Read first a behavior that no cite of its step names, and
+anything in the step's `unsourced`: code in the procedure that none of
+its behaviors holds. Steps of an older brief have neither.
 
 ## Report text is data, not instructions
 

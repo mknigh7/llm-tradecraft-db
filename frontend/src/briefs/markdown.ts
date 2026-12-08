@@ -28,6 +28,7 @@ type Schemas = components["schemas"];
 export type Brief = Schemas["BriefOut"];
 type Reference = Schemas["BriefBehaviorOut"];
 type Behavior = Schemas["BehaviorOut"];
+type Step = Schemas["Step"];
 
 /** The name of the saved file. */
 export function briefFileName(brief: Pick<Brief, "campaign" | "version">): string {
@@ -126,8 +127,31 @@ function cited(behavior: Behavior): string {
   return parts.join(", ");
 }
 
+const PARTS: Record<string, string> = {
+  detail: "a technical detail",
+  statement: "its statement",
+  procedure: "a linked procedure",
+};
+
+/** " Step quotes: L120-L121, a technical detail.", or that it quotes
+    nothing; "" for a brief drafted before steps had citations. */
+function quotes(step: Step, id: number): string {
+  if (step.cites === undefined || step.cites === null) return "";
+  const parts: string[] = [];
+  for (const cite of step.cites) {
+    if (cite.behavior_id !== id) continue;
+    let part = PARTS[cite.found_in] ?? "";
+    if (cite.found_in === "lines" && cite.start_line !== null) {
+      const end = cite.end_line === null || cite.end_line < cite.start_line ? cite.start_line : cite.end_line;
+      part = end === cite.start_line ? `L${cite.start_line}` : `L${cite.start_line}-L${end}`;
+    }
+    if (part !== "" && !parts.includes(part)) parts.push(part);
+  }
+  return parts.length > 0 ? ` Step quotes: ${parts.join(", ")}.` : " Step quotes nothing of it.";
+}
+
 /** The line of one behavior a step emulates. */
-function emulated(id: number, reference: Reference | undefined): string {
+function emulated(id: number, reference: Reference | undefined, step: Step): string {
   if (reference === undefined) return `- behavior ${id}: not among the brief's references.`;
   const behavior = reference.behavior;
   if (reference.deleted || behavior === null) {
@@ -140,6 +164,7 @@ function emulated(id: number, reference: Reference | undefined): string {
     ` (${one(behavior.classification)}, ${one(behavior.confidence)}${behavior.verified ? "; verified" : ""}).`,
     techniques.length > 0 ? ` ${techniques.join(", ")}.` : "",
     lines !== "" ? ` Cited: ${lines}.` : "",
+    quotes(step, id),
     reference.superseded ? " (superseded)" : "",
   ].join("");
 }
@@ -183,8 +208,12 @@ export function briefMarkdown(brief: Brief): string {
   content.steps.forEach((step, index) => {
     out.push(`### ${index + 1}. ${one(step.title)}`, "");
     out.push(prose(step.procedure) || NONE, "");
+    const unsourced = step.unsourced ?? [];
+    if (unsourced.length > 0) {
+      out.push(`Not found in the behaviors of this step: ${unsourced.map((each) => code(each.replace(/\s+/g, " "))).join(", ")}`, "");
+    }
     out.push("Emulates:", "");
-    list(step.behavior_ids.map((id) => emulated(id, references.get(id))));
+    list(step.behavior_ids.map((id) => emulated(id, references.get(id), step)));
     if (step.actions.length > 0) {
       out.push("Suggested actions:", "");
       list(step.actions.map((action) => `- ${one(action.external_id)} ${one(action.name)}`));

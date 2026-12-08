@@ -1,16 +1,19 @@
 """The brief drafting job: a campaign's linked behaviors go to a model, and
 the outline it writes is checked and kept as a new brief version (design 9).
 
-The model writes the prose and says which behaviors each step emulates.
-Everything else in a brief comes from the database: a behavior is held by
+The model writes the prose and says which behaviors each step emulates,
+quoting from each the words the step carries out. A quote is looked up in
+what the behavior holds and kept as a place only: the lines of the report,
+or the part of the behavior, where it was found. Everything else in a brief comes from the database: a behavior is held by
 its ID, and its statement, citations, and techniques are read from the
 behavior whenever the brief is shown. So a brief copies no report text of
 its own accord, and a citation cannot point at nothing.
 """
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 from datetime import date
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import and_, func, or_, select
@@ -51,7 +54,7 @@ from llm_tradecraft_db.jobs.handlers import Handler, JobContext
 from llm_tradecraft_db.jobs.queue import Outcome
 from llm_tradecraft_db.llm import client, refusal
 
-PROMPT_VERSION = "brief-1"
+PROMPT_VERSION = "brief-2"
 # The most behaviors one brief is drafted from.
 MAX_BEHAVIORS = 200
 # What of each behavior the model is shown.
@@ -68,6 +71,13 @@ MAX_OBJECTIVE = 2000
 MAX_PROCEDURE = 8000
 MAX_LIST = 50
 MAX_ITEM = 1000
+# Quotes a step may give, and how long one may be.
+MAX_QUOTES = 50
+MAX_QUOTE = 2000
+# A quote shorter than this could be found almost anywhere and proves
+# nothing; code in a procedure shorter than this is not looked up.
+MIN_QUOTE = 8
+MIN_CODE = 4
 CALL_SECONDS = 600.0
 DEADLINE_SECONDS = 900.0
 LOCK_WAIT_SECONDS = 5.0
@@ -92,11 +102,18 @@ from the campaign's own objective if one is given.
 - actors, tools: which of the listed names are in scope. Use only names \
 from the list, spelled as there.
 - steps: the behaviors in the order a team would carry them out. Each step \
-has a short title, the numbers of the behaviors it emulates, and the \
-procedure: how to do it, as concretely as the behaviors allow, with the \
-commands, paths, and keys they give. A step covers one or more behaviors, \
-and every step names at least one. Use only what the behaviors show; do \
-not invent commands.
+has a short title, the numbers of the behaviors it emulates, quotes, and \
+the procedure: how to do it, as concretely as the behaviors allow, with \
+the commands, paths, and keys they give. A step covers one or more \
+behaviors, and every step names at least one. Use only what the behaviors \
+show; do not invent commands. In a procedure, write every command, path, \
+key, and file name between backticks, character for character as the \
+behavior gives it.
+- quotes, in each step: for every behavior the step names, at least one \
+quote: the behavior's number and the words under it that the step carries \
+out, copied exactly from its statement, a technical detail, or its cited \
+text, without the leading `|`. A quote is used to find the place and is \
+not kept, so copy it as it stands, addresses included.
 - platforms: the operating systems and environments the steps need.
 - uncertainties: what the behaviors leave open that the team has to decide \
 or find out.
@@ -104,9 +121,13 @@ or find out.
 each with the reason.
 
 Never write a domain name, an IP address, a URL, or an email address, in \
-any form, even where a behavior gives one. Where a command needs one, \
-write a placeholder such as <C2_HOST>, <C2_URL>, or <TARGET_ADDRESS>. File \
-paths, registry keys, and command lines are wanted as they are.
+any form, even where a behavior gives one, except inside a quote. Where \
+a command needs one, write a placeholder such as <C2_HOST>, <C2_URL>, or \
+<TARGET_ADDRESS>. File paths, registry keys, and command lines are wanted \
+as they are.
+
+The behavior numbers are for this request only and the reader does not \
+see them. Do not refer to a behavior by its number in any text you write.
 """
 
 SCHEMA: dict[str, Any] = {
@@ -122,9 +143,21 @@ SCHEMA: dict[str, Any] = {
                 "properties": {
                     "title": {"type": "string"},
                     "behaviors": {"type": "array", "items": {"type": "integer"}},
+                    "quotes": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "behavior": {"type": "integer"},
+                                "text": {"type": "string"},
+                            },
+                            "required": ["behavior", "text"],
+                            "additionalProperties": False,
+                        },
+                    },
                     "procedure": {"type": "string"},
                 },
-                "required": ["title", "behaviors", "procedure"],
+                "required": ["title", "behaviors", "quotes", "procedure"],
                 "additionalProperties": False,
             },
         },
@@ -161,12 +194,39 @@ class ActionRef(BaseModel):
     name: str
 
 
+class StepCite(BaseModel):
+    """Where words the model quoted for a step were found. The words are
+    not kept: read them from the report or the behavior."""
+
+    behavior_id: int = Field(description="One of the step's behaviors.")
+    found_in: Literal["lines", "detail", "statement", "procedure"] = Field(
+        description="`lines`: the report lines the behavior cites. Otherwise the part of "
+        "the behavior: a technical detail, its statement, or a procedure linked to it."
+    )
+    start_line: int | None = Field(description="For `lines`, the first report line quoted.")
+    end_line: int | None = Field(description="For `lines`, the last.")
+
+
 class Step(BaseModel):
     title: str
     behavior_ids: list[int] = Field(description="The behaviors the step emulates.")
     procedure: str = Field(description="How to carry the step out.")
     actions: list[ActionRef] = Field(
         description="Emulation actions linked to the procedures of these behaviors."
+    )
+    cites: list[StepCite] | None = Field(
+        default=None,
+        description="What the step quotes of its behaviors, each quote found word for "
+        "word when the brief was drafted. A behavior of the step that none of these "
+        "names was quoted nowhere: the step may not describe it. Null for a brief "
+        "drafted before steps had citations.",
+    )
+    unsourced: list[str] | None = Field(
+        default=None,
+        description="The commands, paths, and keys of the procedure, as written between "
+        "backticks, that are in none of the step's behaviors: changed or made up by "
+        "the model. A placeholder such as `<C2_HOST>` stands for any text. Null for a "
+        "brief drafted before steps had citations.",
     )
 
 
@@ -197,6 +257,17 @@ class BriefPayload(BaseModel):
 
 
 @dataclass(frozen=True)
+class Passage:
+    """Something a behavior holds that a step can quote, as one line in
+    lower case with single spaces."""
+
+    found_in: str
+    text: str
+    # For report lines: where in `text` each line starts, and its number.
+    lines: tuple[tuple[int, int], ...] = ()
+
+
+@dataclass(frozen=True)
 class Offered:
     """One behavior as the model is shown it."""
 
@@ -205,6 +276,9 @@ class Offered:
     report_id: int
     text: str
     actions: list[tuple[str, str]]
+    # Its number on its report, which is what a reader sees.
+    ordinal: int = 0
+    passages: list[Passage] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -231,6 +305,31 @@ class Drafted:
 def _one_line(value: str | None, limit: int | None = None) -> str:
     line = " ".join((value or "").split())
     return line if limit is None or len(line) <= limit else line[:limit] + " [cut]"
+
+
+def _plain(text: str | None) -> str:
+    """Text as it is compared: one line, single spaces, case ignored."""
+    return " ".join((text or "").split()).casefold()
+
+
+def _passage(found_in: str, text: str | None) -> list[Passage]:
+    plain = _plain(text)
+    return [Passage(found_in, plain)] if plain else []
+
+
+def _cited_passage(lines: list[str], first: int) -> list[Passage]:
+    """Report lines from line number `first` on, as one passage."""
+    parts: list[str] = []
+    starts: list[tuple[int, int]] = []
+    at = 0
+    for number, line in enumerate(lines, start=first):
+        plain = _plain(line)
+        if not plain:
+            continue
+        starts.append((at, number))
+        parts.append(plain)
+        at += len(plain) + 1
+    return [Passage("lines", " ".join(parts), tuple(starts))] if parts else []
 
 
 def _names(found: list[str]) -> list[str]:
@@ -290,6 +389,11 @@ def read(session: Session, context: JobContext) -> Inputs:
         ).all()
     )
 
+    passages: dict[int, list[Passage]] = {
+        behavior.id: _passage("statement", behavior.statement) for behavior in behaviors
+    }
+    # Looked through before the rest: a place in the report says the most.
+    quoted: dict[int, list[Passage]] = {behavior_id: [] for behavior_id in ids}
     notes: dict[int, list[str]] = {behavior_id: [] for behavior_id in ids}
     cited: dict[int, list[str]] = {behavior_id: [] for behavior_id in ids}
     where: dict[int, list[str]] = {behavior_id: [] for behavior_id in ids}
@@ -313,6 +417,8 @@ def read(session: Session, context: JobContext) -> Inputs:
         if procedure.description:
             line += f": {_one_line(procedure.description, MAX_DETAIL_CHARACTERS)}"
         notes[behavior_id].append(line)
+        passages[behavior_id] += _passage("procedure", procedure.name)
+        passages[behavior_id] += _passage("procedure", procedure.description)
     for external_id, name, behavior_id in session.execute(
         select(Action.external_id, Action.name, BehaviorProcedure.behavior_id)
         .join(ProcedureAction, ProcedureAction.action_id == Action.id)
@@ -329,6 +435,7 @@ def read(session: Session, context: JobContext) -> Inputs:
         .order_by(TechnicalDetail.id)
     ):
         shown[detail.behavior_id] = shown.get(detail.behavior_id, 0) + 1
+        passages[detail.behavior_id] += _passage("detail", detail.value)
         if shown[detail.behavior_id] <= MAX_DETAILS_SHOWN:
             platform = f" ({_one_line(detail.platform)})" if detail.platform else ""
             notes[detail.behavior_id].append(
@@ -343,9 +450,9 @@ def read(session: Session, context: JobContext) -> Inputs:
             where[source.behavior_id].append(f"F{figures.get(source.figure_id, '?')}")
             continue
         where[source.behavior_id].append(f"lines {source.start_line}-{source.end_line}")
-        cited[source.behavior_id] += texts[source.report_id][
-            source.start_line - 1 : source.end_line
-        ]
+        lines = texts[source.report_id][source.start_line - 1 : source.end_line]
+        cited[source.behavior_id] += lines
+        quoted[source.behavior_id] += _cited_passage(lines, source.start_line)
 
     offered = []
     for number, behavior in enumerate(behaviors, start=1):
@@ -371,6 +478,12 @@ def read(session: Session, context: JobContext) -> Inputs:
                 report_id=report.id,
                 text="\n".join(out),
                 actions=actions[behavior.id],
+                ordinal=behavior.ordinal,
+                passages=quoted[behavior.id]
+                + sorted(
+                    passages[behavior.id],
+                    key=lambda one: ("detail", "statement", "procedure").index(one.found_in),
+                ),
             )
         )
 
@@ -456,14 +569,121 @@ def _texts(raw: Any, limit: int, dropped: dict[str, int], reason: str) -> list[s
     return kept
 
 
+_QUOTE_MARGIN = re.compile(r"^\s*\| ?", re.MULTILINE)
+_CODE = re.compile(r"`+([^`\n]+)`+")
+_PLACEHOLDER = re.compile(r"<[A-Za-z][A-Za-z0-9_ -]*>")
+_LABEL = re.compile(r"(?<![\w<`/\\.-])B(\d+)(?![\w>`/\\.-])")
+
+
+def _cite(behavior: Offered, quote: str) -> StepCite | None:
+    """Where in a behavior the quoted words stand, or None when nowhere."""
+    plain = _plain(_QUOTE_MARGIN.sub("", quote).replace(" [cut]", " "))
+    if len(plain) < MIN_QUOTE:
+        return None
+    for passage in behavior.passages:
+        at = passage.text.find(plain)
+        if at < 0:
+            continue
+        first = last = None
+        for start, number in passage.lines:
+            if start <= at:
+                first = number
+            if start < at + len(plain):
+                last = number
+        return StepCite(
+            behavior_id=behavior.behavior_id,
+            found_in=passage.found_in,
+            start_line=first,
+            end_line=last,
+        )
+    return None
+
+
+def _cites(raw: Any, chosen: list[Offered], dropped: dict[str, int]) -> list[StepCite] | None:
+    """A step's quotes as places. One that names another behavior, or
+    words that are not in the behavior, is left out and counted."""
+    if not isinstance(raw, list):
+        return None
+    of_step = {behavior.number: behavior for behavior in chosen}
+    kept: list[StepCite] = []
+
+    def drop(reason: str) -> None:
+        dropped[reason] = dropped.get(reason, 0) + 1
+
+    for item in raw:
+        number = item.get("behavior") if isinstance(item, dict) else None
+        text = item.get("text") if isinstance(item, dict) else None
+        if type(number) is not int or not isinstance(text, str) or len(text) > MAX_QUOTE:
+            drop("quote")
+        elif number not in of_step:
+            drop("quote_other_behavior")
+        elif (cite := _cite(of_step[number], text)) is None:
+            drop("quote_not_found")
+        elif cite not in kept:
+            if len(kept) >= MAX_QUOTES:
+                drop("quote")
+            else:
+                kept.append(cite)
+    return kept
+
+
+def _unsourced(procedure: str, chosen: list[Offered]) -> list[str]:
+    """The code in a procedure that none of the step's behaviors holds. A
+    placeholder stands for any text."""
+    out: list[str] = []
+    for code in dict.fromkeys(_CODE.findall(procedure)):
+        code = code.strip()
+        parts = [_plain(part) for part in _PLACEHOLDER.split(code)]
+        if sum(len(part) for part in parts) < MIN_CODE:
+            continue
+        # White space around a placeholder is part of what is compared.
+        pattern = re.compile(
+            ".{1,400}?".join(
+                re.escape(part)
+                for part in (_plain(f"x{part}x")[1:-1] for part in _PLACEHOLDER.split(code))
+            )
+        )
+        if not any(
+            pattern.search(passage.text) for behavior in chosen for passage in behavior.passages
+        ):
+            out.append(code)
+    return out[:MAX_LIST]
+
+
+def relabelled(text: str, inputs: Inputs, counted: dict[str, int]) -> str:
+    """Text with the request's own behavior numbers (`B3`) replaced by
+    what a reader sees: the behavior's number on its report. Code between
+    backticks is left alone, and so is a number that was not offered."""
+    by_number = {behavior.number: behavior for behavior in inputs.behaviors}
+    several = len(inputs.report_ids) > 1
+
+    def label(match: re.Match[str]) -> str:
+        behavior = by_number.get(int(match.group(1)))
+        if behavior is None:
+            return match.group(0)
+        counted["relabelled"] = counted.get("relabelled", 0) + 1
+        own = f"B{behavior.ordinal}"
+        return f"{own} of report {behavior.report_id}" if several else own
+
+    pieces = re.split(r"(`+[^`\n]+`+)", text)
+    return "".join(piece if piece.startswith("`") else _LABEL.sub(label, piece) for piece in pieces)
+
+
 def check(answer: Any, inputs: Inputs, dropped: dict[str, int]) -> Content | None:
     """The brief an answer makes, or None when it is not one. A step is
     never repaired: one that names no behavior, or a behavior that was not
     offered, makes the whole answer unusable. What is left out of the
-    lists is counted in `dropped` by reason."""
+    lists is counted in `dropped` by reason, and so is a quote that was
+    not found; the request's behavior numbers in the prose are counted as
+    `relabelled`."""
     if not isinstance(answer, dict):
         return None
-    objective = cleaned(answer.get("objective"), MAX_OBJECTIVE)
+
+    def text(raw: Any, limit: int) -> str | None:
+        kept = cleaned(raw, limit)
+        return None if kept is None else relabelled(kept, inputs, dropped)
+
+    objective = text(answer.get("objective"), MAX_OBJECTIVE)
     raw_steps = answer.get("steps")
     if objective is None or not isinstance(raw_steps, list) or not 1 <= len(raw_steps) <= MAX_STEPS:
         return None
@@ -472,8 +692,8 @@ def check(answer: Any, inputs: Inputs, dropped: dict[str, int]) -> Content | Non
     for raw in raw_steps:
         if not isinstance(raw, dict):
             return None
-        title = cleaned(raw.get("title"), MAX_TITLE)
-        procedure = cleaned(raw.get("procedure"), MAX_PROCEDURE)
+        title = text(raw.get("title"), MAX_TITLE)
+        procedure = text(raw.get("procedure"), MAX_PROCEDURE)
         numbers = raw.get("behaviors")
         if (
             title is None
@@ -484,6 +704,9 @@ def check(answer: Any, inputs: Inputs, dropped: dict[str, int]) -> Content | Non
         ):
             return None
         chosen = [by_number[number] for number in dict.fromkeys(numbers)]
+        cites = _cites(raw.get("quotes"), chosen, dropped)
+        if cites is None:
+            return None
         actions = dict.fromkeys(action for behavior in chosen for action in behavior.actions)
         steps.append(
             Step(
@@ -491,6 +714,8 @@ def check(answer: Any, inputs: Inputs, dropped: dict[str, int]) -> Content | Non
                 behavior_ids=[behavior.behavior_id for behavior in chosen],
                 procedure=procedure,
                 actions=[ActionRef(external_id=key, name=name) for key, name in actions],
+                cites=cites,
+                unsourced=_unsourced(procedure, chosen),
             )
         )
 
@@ -511,13 +736,15 @@ def check(answer: Any, inputs: Inputs, dropped: dict[str, int]) -> Content | Non
     actors, tools = offered("actors", inputs.actors), offered("tools", inputs.tools)
     platforms = _texts(answer.get("platforms"), MAX_TITLE, dropped, "platform")
     uncertainties = _texts(answer.get("uncertainties"), MAX_ITEM, dropped, "uncertainty")
+    if uncertainties is not None:
+        uncertainties = [relabelled(item, inputs, dropped) for item in uncertainties]
     raw_gaps = answer.get("not_reproduced")
     if None in (actors, tools, platforms, uncertainties) or not isinstance(raw_gaps, list):
         return None
     gaps = []
     for raw in raw_gaps:
-        what = cleaned(raw.get("what"), MAX_ITEM) if isinstance(raw, dict) else None
-        why = cleaned(raw.get("why"), MAX_ITEM) if isinstance(raw, dict) else None
+        what = text(raw.get("what"), MAX_ITEM) if isinstance(raw, dict) else None
+        why = text(raw.get("why"), MAX_ITEM) if isinstance(raw, dict) else None
         if what is None or why is None or len(gaps) >= MAX_LIST:
             dropped["not_reproduced"] = dropped.get("not_reproduced", 0) + 1
         else:
@@ -581,7 +808,20 @@ def work(context: JobContext) -> Drafted:
         # Counts only: what was found is not repeated anywhere.
         context.metadata["indicators"] = dict(sorted(found.items()))
         raise RetryLater(FailureCode.BRIEF_INDICATOR)
-    context.metadata.update(steps=len(content.steps), dropped=dict(sorted(dropped.items())))
+    # Counted with what was dropped, but nothing was: the text was kept.
+    relabelled_count = dropped.pop("relabelled", 0)
+    context.metadata.update(
+        steps=len(content.steps),
+        cites=sum(len(step.cites or []) for step in content.steps),
+        # Behaviors of a step that the step quotes nowhere.
+        unquoted=sum(
+            len(set(step.behavior_ids) - {cite.behavior_id for cite in step.cites or []})
+            for step in content.steps
+        ),
+        unsourced=sum(len(step.unsourced or []) for step in content.steps),
+        relabelled=relabelled_count,
+        dropped=dict(sorted(dropped.items())),
+    )
     return Drafted(content=content, model_id=completion.model_id)
 
 

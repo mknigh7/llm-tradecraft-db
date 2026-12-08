@@ -134,6 +134,53 @@ export function lostWords(emulated: Emulated): string {
     : `Behavior ${emulated.reference.behavior_id} of report ${emulated.reference.report_id} was deleted with its report.`;
 }
 
+/** What a step quotes of one of its behaviors: where the words the model
+    copied were found when the brief was drafted. */
+export type Quoted = {
+  /** The report lines quoted, each with the address that opens them. */
+  lines: { label: string; to: string }[];
+  /** The other parts of the behavior quoted: "a technical detail". */
+  parts: string[];
+};
+
+const PARTS: Record<string, string> = {
+  detail: "a technical detail",
+  statement: "its statement",
+  procedure: "a linked procedure",
+};
+
+/** Null for a brief drafted before steps had citations: nothing is said. */
+export function quotedBy(step: Pick<Step, "cites">, behaviorId: number, reportId: number): Quoted | null {
+  if (step.cites === undefined || step.cites === null) return null;
+  const quoted: Quoted = { lines: [], parts: [] };
+  for (const cite of step.cites) {
+    if (cite.behavior_id !== behaviorId) continue;
+    if (cite.found_in === "lines" && cite.start_line !== null) {
+      const [range] = citedRanges(reportId, [
+        { start_line: cite.start_line, end_line: cite.end_line, figure_id: null, figure_ordinal: null },
+      ]);
+      if (range === undefined) continue;
+      const label = range.start === range.end ? `line ${range.start}` : `lines ${range.start}–${range.end}`;
+      if (!quoted.lines.some((one) => one.to === range.to)) quoted.lines.push({ label, to: range.to });
+    } else {
+      const part = PARTS[cite.found_in];
+      if (part !== undefined && !quoted.parts.includes(part)) quoted.parts.push(part);
+    }
+  }
+  return quoted;
+}
+
+export const QUOTES = "This step quotes ";
+export const QUOTES_NOTHING =
+  "This step quotes nothing of this behavior: check that it is the one the step describes.";
+
+/** "Not found in these behaviors: `a`, `b`. …", or "" when all was found. */
+export function unsourcedWords(step: Pick<Step, "unsourced">): string {
+  const codes = step.unsourced ?? [];
+  if (codes.length === 0) return "";
+  return `Not found in these behaviors: ${codes.map((code) => `\`${code}\``).join(", ")}. The model changed it or made it up.`;
+}
+
 /** A source's title as drafted, or "Report 215" when none was kept. */
 export function sourceTitle(source: Pick<Source, "report_id" | "title"> | undefined, reportId: number): string {
   const title = source?.title ?? null;

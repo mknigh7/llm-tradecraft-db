@@ -14,6 +14,7 @@ import {
   metaRows,
   outline,
   previousVersion,
+  quotedBy,
   readTag,
   savedWords,
   sourceNote,
@@ -26,6 +27,7 @@ import {
   taggedRow,
   taggedTitle,
   titleOf,
+  unsourcedWords,
   withoutTag,
   withTags,
   writeTag,
@@ -167,6 +169,30 @@ describe("the notices", () => {
 });
 
 describe("the steps", () => {
+  it("says what a step quotes of a behavior: the lines once each, then the parts", () => {
+    const cite = (behavior_id: number, found_in: "lines" | "detail" | "statement", start: number | null = null, end = start) =>
+      ({ behavior_id, found_in, start_line: start, end_line: end });
+    const step = {
+      cites: [cite(1, "detail"), cite(1, "lines", 30, 31), cite(2, "lines", 9), cite(1, "lines", 30, 31), cite(1, "statement"), cite(1, "detail")],
+    };
+    expect(quotedBy(step, 1, 10)).toEqual({
+      lines: [{ label: "lines 30–31", to: "/reports/10/text?lines=30-31" }],
+      parts: ["a technical detail", "its statement"],
+    });
+    expect(quotedBy(step, 2, 10)).toEqual({ lines: [{ label: "line 9", to: "/reports/10/text?lines=9" }], parts: [] });
+    expect(quotedBy(step, 3, 10)).toEqual({ lines: [], parts: [] });
+    // Drafted before steps had citations: nothing is said.
+    expect(quotedBy({ cites: null }, 1, 10)).toBeNull();
+    expect(quotedBy({}, 1, 10)).toBeNull();
+  });
+
+  it("names the code of a procedure that no behavior of the step holds", () => {
+    expect(unsourcedWords({ unsourced: ["a.exe /x", "C:\\b"] })).toBe(
+      "Not found in these behaviors: `a.exe /x`, `C:\\b`. The model changed it or made it up.",
+    );
+    expect([unsourcedWords({ unsourced: [] }), unsourcedWords({ unsourced: null }), unsourcedWords({})]).toEqual(["", "", ""]);
+  });
+
   it("numbers them with two digits", () => {
     expect([0, 8, 9, 99].map(stepNumber)).toEqual(["01", "09", "10", "100"]);
   });

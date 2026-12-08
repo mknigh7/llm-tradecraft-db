@@ -1714,6 +1714,30 @@ class Seeder:
         self.clock.at(3, 18, 14)
         one = self.brief(spring, 1, first_content, {rich: [old["lsass"]]})
         self.clock.at(3, 19, 10)
+
+        def quoted(behavior: Behavior, *parts: str) -> list[dict[str, Any]]:
+            """A step's citations of a behavior: its first cited lines, and
+            the named parts of it."""
+            source = self.session.scalars(
+                select(BehaviorSource)
+                .where(
+                    BehaviorSource.behavior_id == behavior.id,
+                    BehaviorSource.start_line.is_not(None),
+                )
+                .order_by(BehaviorSource.id)
+            ).first()
+            places = [("lines", source.start_line, source.end_line)]
+            places += [(part, None, None) for part in parts]
+            return [
+                {
+                    "behavior_id": behavior.id,
+                    "found_in": found_in,
+                    "start_line": start,
+                    "end_line": end,
+                }
+                for found_in, start, end in places
+            ]
+
         # The other two behaviors of the first extraction were linked for
         # the second draft and unlinked again when the report was read anew.
         second_content = {
@@ -1734,15 +1758,20 @@ class Seeder:
                         "<STAGING_DIR> and compress it."
                     ),
                     "actions": [lsass_action],
+                    "cites": quoted(old["lsass"]),
+                    "unsourced": [],
                 },
                 {
                     "title": "Keep access with a task that runs at logon",
                     "behavior_ids": [old["task"].id],
                     "procedure": (
-                        "Register a scheduled task under Microsoft\\Windows\\Maintenance "
+                        "Register a scheduled task under `Microsoft\\Windows\\Maintenance` "
                         "that starts a harmless script as SYSTEM at logon."
                     ),
                     "actions": [],
+                    # The step quotes nothing, and its path is not the report's.
+                    "cites": [],
+                    "unsourced": ["Microsoft\\Windows\\Maintenance"],
                 },
                 {
                     "title": "Move to the file servers with PsExec",
@@ -1752,6 +1781,9 @@ class Seeder:
                         "through PsExec over the admin share. Leave PSEXESVC in place."
                     ),
                     "actions": [],
+                    # Only the newer report's behavior is quoted.
+                    "cites": quoted(theirs["psexec"], "detail"),
+                    "unsourced": [],
                 },
                 {
                     "title": "Copy staged data to cloud storage",
@@ -1761,6 +1793,8 @@ class Seeder:
                         "with Rclone, renamed as in the report."
                     ),
                     "actions": [],
+                    "cites": quoted(theirs["rclone"], "statement"),
+                    "unsourced": [],
                 },
             ],
             "platforms": ["Windows", "Active Directory"],
