@@ -317,19 +317,30 @@ def _passage(found_in: str, text: str | None) -> list[Passage]:
     return [Passage(found_in, plain)] if plain else []
 
 
-def _cited_passage(lines: list[str], first: int) -> list[Passage]:
-    """Report lines from line number `first` on, as one passage."""
+def _cited_passages(lines: dict[int, str]) -> list[Passage]:
+    """Report lines by number, as one passage for each run of lines that
+    follow one another: ranges cited side by side read as one text."""
+    out: list[Passage] = []
     parts: list[str] = []
     starts: list[tuple[int, int]] = []
-    at = 0
-    for number, line in enumerate(lines, start=first):
-        plain = _plain(line)
-        if not plain:
-            continue
-        starts.append((at, number))
-        parts.append(plain)
-        at += len(plain) + 1
-    return [Passage("lines", " ".join(parts), tuple(starts))] if parts else []
+    at, before = 0, None
+
+    def close() -> None:
+        if parts:
+            out.append(Passage("lines", " ".join(parts), tuple(starts)))
+
+    for number in sorted(lines):
+        if before is not None and number != before + 1:
+            close()
+            parts, starts, at = [], [], 0
+        before = number
+        plain = _plain(lines[number])
+        if plain:
+            starts.append((at, number))
+            parts.append(plain)
+            at += len(plain) + 1
+    close()
+    return out
 
 
 def _names(found: list[str]) -> list[str]:
@@ -393,7 +404,7 @@ def read(session: Session, context: JobContext) -> Inputs:
         behavior.id: _passage("statement", behavior.statement) for behavior in behaviors
     }
     # Looked through before the rest: a place in the report says the most.
-    quoted: dict[int, list[Passage]] = {behavior_id: [] for behavior_id in ids}
+    quoted: dict[int, dict[int, str]] = {behavior_id: {} for behavior_id in ids}
     notes: dict[int, list[str]] = {behavior_id: [] for behavior_id in ids}
     cited: dict[int, list[str]] = {behavior_id: [] for behavior_id in ids}
     where: dict[int, list[str]] = {behavior_id: [] for behavior_id in ids}
@@ -452,7 +463,7 @@ def read(session: Session, context: JobContext) -> Inputs:
         where[source.behavior_id].append(f"lines {source.start_line}-{source.end_line}")
         lines = texts[source.report_id][source.start_line - 1 : source.end_line]
         cited[source.behavior_id] += lines
-        quoted[source.behavior_id] += _cited_passage(lines, source.start_line)
+        quoted[source.behavior_id].update(enumerate(lines, start=source.start_line))
 
     offered = []
     for number, behavior in enumerate(behaviors, start=1):
@@ -479,7 +490,7 @@ def read(session: Session, context: JobContext) -> Inputs:
                 text="\n".join(out),
                 actions=actions[behavior.id],
                 ordinal=behavior.ordinal,
-                passages=quoted[behavior.id]
+                passages=_cited_passages(quoted[behavior.id])
                 + sorted(
                     passages[behavior.id],
                     key=lambda one: ("detail", "statement", "procedure").index(one.found_in),
@@ -570,18 +581,27 @@ def _texts(raw: Any, limit: int, dropped: dict[str, int], reason: str) -> list[s
 
 
 _QUOTE_MARGIN = re.compile(r"^\s*\| ?", re.MULTILINE)
-_CODE = re.compile(r"`+([^`\n]+)`+")
+# A span is closed by as many backticks as opened it, so it can hold one.
+_CODE = re.compile(r"(?<!`)(`+)(?!`)([^\n]+?)(?<!`)\1(?!`)")
 _PLACEHOLDER = re.compile(r"<[A-Za-z][A-Za-z0-9_ -]*>")
 _FENCE = re.compile(r"^[ \t]*```(.*?)(?:^[ \t]*```|\Z)", re.MULTILINE | re.DOTALL)
-_CODE_PIECE = re.compile(r"(^[ \t]*```.*?(?:^[ \t]*```|\Z)|`+[^`\n]+`+)", re.MULTILINE | re.DOTALL)
-_LABEL = re.compile(r"(?<![\w<`/\\.-])B(\d+)(?![\w>`/\\-]|\.\w)")
+_CODE_PIECE = re.compile(
+    r"(^[ \t]*```.*?(?:^[ \t]*```|\Z)|(?<!`)(?:`+)(?!`)[^\n]+?`+(?!`))", re.MULTILINE | re.DOTALL
+)
+_LABEL = re.compile(r"(?<![\w<`\\.-])B(\d+)(?![\w>`\\-]|\.\w)")
 
 
 def _cite(behavior: Offered, quote: str) -> StepCite | None:
     """Where in a behavior the quoted words stand, or None when nowhere."""
-    plain = _plain(_QUOTE_MARGIN.sub("", quote).replace(" [cut]", " "))
-    if len(plain) < MIN_QUOTE:
-        return None
+    quote = quote.replace(" [cut]", " ")
+    # As it stands first: a line of a table starts with a bar of its own.
+    for plain in dict.fromkeys((_plain(quote), _plain(_QUOTE_MARGIN.sub("", quote)))):
+        if len(plain) >= MIN_QUOTE and (cite := _found(behavior, plain)) is not None:
+            return cite
+    return None
+
+
+def _found(behavior: Offered, plain: str) -> StepCite | None:
     for passage in behavior.passages:
         at = passage.text.find(plain)
         if at < 0:
@@ -637,20 +657,55 @@ def _codes(procedure: str) -> list[str]:
         if at % 2:
             found += piece.splitlines()[1:]
         else:
-            found += _CODE.findall(piece)
+            found += [match.group(2) for match in _CODE.finditer(piece)]
     return list(dict.fromkeys(code.strip() for code in found if code.strip()))
+
+
+def _starts(text: str, at: int, part: str) -> bool:
+    """Whether a part found at `at` starts there, not inside a word."""
+    return not (at > 0 and part[:1].isalnum() and text[at - 1].isalnum())
+
+
+def _ends(text: str, end: int, part: str) -> bool:
+    """Whether a part that ends before `end` ends there: `app.conf` is not
+    found in `app.conf.bak`, nor `copy` in `copying`."""
+    if end >= len(text):
+        return True
+    after = text[end]
+    if part[-1:].isalnum() and (after.isalnum() or after == "_"):
+        return False
+    return not (after in ".-_" and end + 1 < len(text) and text[end + 1].isalnum())
 
 
 def _holds(text: str, parts: list[str]) -> bool:
     """Whether the parts stand in the text in this order, with anything
-    between them."""
-    at = 0
-    for part in parts:
-        at = text.find(part, at)
-        if at < 0:
-            return False
-        at += len(part)
-    return True
+    between them, the first and the last as whole words."""
+    first, *rest = parts
+    start = 0
+    while (at := text.find(first, start)) >= 0:
+        start = at + 1
+        if not first:
+            start = len(text) + 1
+        elif not _starts(text, at, first):
+            continue
+        end = at + len(first)
+        if not rest:
+            if _ends(text, end, first):
+                return True
+            continue
+        for part in rest[:-1]:
+            end = text.find(part, end)
+            if end < 0:
+                return False
+            end += len(part)
+        last = rest[-1]
+        if not last:
+            return True
+        while (end := text.find(last, end)) >= 0:
+            end += len(last)
+            if _ends(text, end, last):
+                return True
+    return False
 
 
 def _unsourced(procedure: str, chosen: list[Offered]) -> list[str]:
@@ -660,7 +715,8 @@ def _unsourced(procedure: str, chosen: list[Offered]) -> list[str]:
     for code in _codes(procedure):
         # White space around a placeholder is part of what is compared.
         parts = [_plain(f"x{part}x")[1:-1] for part in _PLACEHOLDER.split(code)]
-        if sum(len(part.strip()) for part in parts) < MIN_CODE:
+        # Nothing but a placeholder, or too short to look up.
+        if not any(part.strip() for part in parts) or len(code) < MIN_CODE:
             continue
         if not any(
             _holds(passage.text, parts) for behavior in chosen for passage in behavior.passages

@@ -3079,7 +3079,9 @@ Reads are open to `reader`; writes need `operator` and are audited.
   asked for at least one quote: words copied from the behavior's cited
   lines, a technical detail, its statement, or a linked procedure. The
   code looks each quote up in that behavior, ignoring case and runs of
-  white space, in that order of places. A quote that is found becomes a
+  white space, in that order of places. Cited ranges whose lines follow
+  one another are read as one text, so a quote can run over both. A
+  quote that is found becomes a
   `cite` of the step: the behavior, where it was found (`lines`,
   `detail`, `statement`, `procedure`), and for lines the first and last
   report line. The quoted words are not kept, so a quote may hold an
@@ -3094,7 +3096,9 @@ Reads are open to `reader`; writes need `operator` and are audited.
   piece of four characters or more, and each line of a fenced block, is
   looked up in the step's behaviors the same way; a placeholder such as
   `<C2_HOST>` stands for any text, so the parts around it have to stand
-  in one place of a behavior in their order. What is found nowhere is
+  in one place of a behavior in their order. A piece is found as whole
+  words: `app.conf` is not found in `app.conf.bak`. A piece that is only
+  a placeholder is not looked up. What is found nowhere is
   listed in the step's `unsourced`.
 - **Behavior numbers.** The model is told not to write the request's
   numbers (`B3`) in its text, since a reader never sees them. Where it
