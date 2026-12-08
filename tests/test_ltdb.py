@@ -295,7 +295,7 @@ def test_a_reader_searches_and_fetches(ltdb, published) -> None:
     assert render.show_technique_counts(shaped).splitlines() == [
         "5 reports counted, 4 activities with each cluster counted once.",
         "    3  T1003 (2 activities)",
-        "3 more techniques; raise --limit to see them.",
+        "3 more techniques; raise --limit (200 at most) or narrow the filters to see them.",
         (
             "2 more reports are below the quality threshold and were not counted; "
             "add --min-quality 0 to count them."

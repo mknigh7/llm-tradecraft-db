@@ -557,7 +557,10 @@ def show_technique_counts(shaped: dict[str, Any]) -> str:
             line += f" ({row['activities']} activities)"
         out.append(line)
     if shaped.get("more_techniques"):
-        out.append(f"{shaped['more_techniques']} more techniques; raise --limit to see them.")
+        out.append(
+            f"{shaped['more_techniques']} more techniques; raise --limit (200 at most) or "
+            "narrow the filters to see them."
+        )
     if shaped.get("not_counted_low_quality"):
         out.append(
             f"{shaped['not_counted_low_quality']} more reports are below the quality "
