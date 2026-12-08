@@ -109,7 +109,7 @@ before relying on it.
 - **A quote found in a technical detail, the statement or a procedure does not say which one.** The page and the export name the kind of place only.
 - **The indicator rule is a set of patterns.** A domain with an ending not on its list, or written with an upper-case ending, passes; a bare file name such as `a.com` is refused. A draft that breaks the rule is retried.
 - **Multi-report briefs are barely tried.** Almost all drafting was from a single report.
-- **A brief whose source report was deleted keeps its steps without citations.** A brief drafted while a name is being reopened can read that name twice, as the entity and as written.
+- **A brief whose source report was deleted keeps its steps, and the line numbers its steps quoted, but nothing to read them in:** the behaviors and their citations are gone with the report. A brief drafted while a name is being reopened can read that name twice, as the entity and as written.
 
 ### ATT&CK loading and upgrades
 

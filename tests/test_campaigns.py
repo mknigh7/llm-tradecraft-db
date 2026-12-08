@@ -753,6 +753,7 @@ def test_the_requests_behavior_numbers_are_written_as_a_reader_sees_them() -> No
                 "procedure": "As in B1, run ``B1 `B2`` and `B1.exe /B2`:\n```\nB1.exe /B2\nrundll32 wsc.dll,Run\nB2.exe\n```",
             }
         ],
+        platforms=["Windows (B1)"],
         uncertainties=["B2 gives no user."],
         not_reproduced=[{"what": "B1", "why": "B2 does it."}],
     )
@@ -765,9 +766,10 @@ def test_the_requests_behavior_numbers_are_written_as_a_reader_sees_them() -> No
         "As in B2, run ``B1 `B2`` and `B1.exe /B2`:\n```\nB1.exe /B2\nrundll32 wsc.dll,Run\nB2.exe\n```"
     )
     assert (step.cites, step.unsourced) == ([], ["B1 `B2", "B1.exe /B2", "B2.exe"])
+    assert one.platforms == ["Windows (B2)"]
     assert one.uncertainties == ["B4 gives no user."]
     assert (one.not_reproduced[0].what, one.not_reproduced[0].why) == ("B2", "B4 does it.")
-    assert counted == {"relabelled": 9}
+    assert counted == {"relabelled": 10}
     # From two reports, a number alone would not say which behavior.
     two = brief_job.check(answer, inputs(offered(1), offered(2, report_id=8)), {})
     assert two.objective.startswith("Emulate B2 of report 7, then B4 of report 8 (not B9).")

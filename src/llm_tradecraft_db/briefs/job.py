@@ -831,6 +831,8 @@ def check(answer: Any, inputs: Inputs, dropped: dict[str, int]) -> Content | Non
     actors, tools = offered("actors", inputs.actors), offered("tools", inputs.tools)
     platforms = _texts(answer.get("platforms"), MAX_TITLE, dropped, "platform")
     uncertainties = _texts(answer.get("uncertainties"), MAX_ITEM, dropped, "uncertainty")
+    if platforms is not None:
+        platforms = [relabelled(item, inputs, dropped) for item in platforms]
     if uncertainties is not None:
         uncertainties = [relabelled(item, inputs, dropped) for item in uncertainties]
     raw_gaps = answer.get("not_reproduced")
