@@ -781,24 +781,33 @@ def count_techniques(
     sub-technique counts as its technique. A report counts once for a
     technique however many of its behaviors are mapped to it."""
     e = eligible(session, filters).subquery("eligible")
-    below = session.scalar(select(func.count()).select_from(e).where(e.c.quality < min_quality))
-    kept = e.c.quality >= min_quality
-    # What a report counts as: its cluster, or itself when it has none.
-    activity = {
-        report_id: ("cluster", cluster_id) if cluster_id is not None else ("report", report_id)
-        for report_id, cluster_id in session.execute(
-            select(Report.id, Report.cluster_id).join(e, e.c.report_id == Report.id).where(kept)
-        )
-    }
-    replaced = replacements(session)
-    reports: dict[str, set[int]] = {}
-    for report_id, attack_id in session.execute(
-        select(e.c.report_id, Technique.attack_id)
-        .join(BehaviorTechnique, BehaviorTechnique.extraction_id == e.c.extraction_id)
+    mapped = (
+        select(BehaviorTechnique.extraction_id, Technique.attack_id)
         .join(Technique, Technique.id == BehaviorTechnique.technique_id)
-        .where(kept, BehaviorTechnique.is_active)
+        .where(BehaviorTechnique.is_active)
         .distinct()
+        .subquery("mapped")
+    )
+    replaced = replacements(session)
+    # One statement reads the reports and their techniques, so a report
+    # published or rescored meanwhile is counted wholly or not at all.
+    below: set[int] = set()
+    # What a report counts as: its cluster, or itself when it has none.
+    activity: dict[int, tuple[str, int]] = {}
+    reports: dict[str, set[int]] = {}
+    for report_id, cluster_id, quality, attack_id in session.execute(
+        select(e.c.report_id, Report.cluster_id, e.c.quality, mapped.c.attack_id)
+        .join(Report, Report.id == e.c.report_id)
+        .outerjoin(mapped, mapped.c.extraction_id == e.c.extraction_id)
     ):
+        if quality < min_quality:
+            below.add(report_id)
+            continue
+        activity[report_id] = (
+            ("cluster", cluster_id) if cluster_id is not None else ("report", report_id)
+        )
+        if attack_id is None:
+            continue
         attack_id = replaced.get(attack_id, attack_id)
         if rollup:
             attack_id = attack_id.partition(".")[0]
@@ -827,7 +836,7 @@ def count_techniques(
         total=len(ranked),
         reports=len(activity),
         activities=len(set(activity.values())),
-        below_quality=below or 0,
+        below_quality=len(below),
         unmatched=[] if activity or below else unmatched(session, filters),
     )
 
