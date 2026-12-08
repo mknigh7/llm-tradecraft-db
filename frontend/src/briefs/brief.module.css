@@ -427,6 +427,8 @@
   max-width: 72ch;
   color: var(--amber);
   font-size: var(--size-m);
+  /* A path keeps its spaces. */
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 

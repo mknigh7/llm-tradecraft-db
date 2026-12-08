@@ -3080,7 +3080,8 @@ Reads are open to `reader`; writes need `operator` and are audited.
   lines, a technical detail, its statement, or a linked procedure. The
   code looks each quote up in that behavior, ignoring case and runs of
   white space, in that order of places. Cited ranges whose lines follow
-  one another are read as one text, so a quote can run over both. A
+  one another are read as one text, so a quote can run over both; where
+  lines are left out between two ranges the request shows `[...]`. A
   quote that is found becomes a
   `cite` of the step: the behavior, where it was found (`lines`,
   `detail`, `statement`, `procedure`), and for lines the first and last

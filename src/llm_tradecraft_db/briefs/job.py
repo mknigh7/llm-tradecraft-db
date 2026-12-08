@@ -78,6 +78,8 @@ MAX_QUOTE = 2000
 # nothing; code in a procedure shorter than this is not looked up.
 MIN_QUOTE = 8
 MIN_CODE = 4
+# Stands in the cited text where report lines between two ranges are left out.
+GAP = "[...]"
 CALL_SECONDS = 600.0
 DEADLINE_SECONDS = 900.0
 LOCK_WAIT_SECONDS = 5.0
@@ -112,7 +114,8 @@ behavior gives it.
 - quotes, in each step: for every behavior the step names, at least one \
 quote: the behavior's number and the words under it that the step carries \
 out, copied exactly from its statement, a technical detail, or its cited \
-text, without the leading `|`. A quote is used to find the place and is \
+text, without the leading `|`. A line `[...]` in cited text stands for \
+report lines left out: a quote does not run over it. A quote is used to find the place and is \
 not kept, so copy it as it stands, addresses included.
 - platforms: the operating systems and environments the steps need.
 - uncertainties: what the behaviors leave open that the team has to decide \
@@ -480,8 +483,15 @@ def read(session: Session, context: JobContext) -> Inputs:
         out += [f"  {note}" for note in notes[behavior.id]]
         # Each line once and in the report's order, as the quotes are
         # looked up, also where cited ranges overlap.
-        text = "\n".join(line for _, line in sorted(quoted[behavior.id].items()))
-        text = text[:MAX_CITED_CHARACTERS]
+        shown_lines: list[str] = []
+        before = None
+        for line_number, line in sorted(quoted[behavior.id].items()):
+            if before is not None and line_number != before + 1:
+                # Lines left out between: a quote cannot run over them.
+                shown_lines.append(GAP)
+            shown_lines.append(line)
+            before = line_number
+        text = "\n".join(shown_lines)[:MAX_CITED_CHARACTERS]
         if text.strip():
             out.append("  cited text:")
             out += [f"    | {line}" for line in text.splitlines()]

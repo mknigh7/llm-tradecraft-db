@@ -16,6 +16,7 @@ from llm_tradecraft_db.config import get_settings
 from llm_tradecraft_db.db.enums import JobKind
 from llm_tradecraft_db.db.models import (
     Action,
+    BehaviorSource,
     Brief,
     CampaignBehavior,
     EntityMention,
@@ -784,3 +785,20 @@ def test_a_brief_drafted_before_steps_had_citations_says_so() -> None:
     }
     (step,) = brief_job.Content.model_validate(old).model_dump(mode="json")["steps"]
     assert (step["cites"], step["unsourced"]) == (None, None)
+
+
+def test_cited_ranges_apart_are_shown_with_the_gap_between_them(
+    client: TestClient, keys, published, committed, model
+) -> None:
+    with committed() as session:
+        session.add(
+            BehaviorSource(
+                behavior_id=published.first, report_id=published.report, start_line=5, end_line=5
+            )
+        )
+        session.commit()
+    request_draft(client, keys, published)
+    model.answers.append(draft())
+    assert run(committed) == JobKind.BRIEF_DRAFT
+    asked = model.calls[0]["messages"][1]["content"]
+    assert "    | The actor ran schtasks to stay.\n    | [...]\n    | " in asked
