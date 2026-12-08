@@ -3841,7 +3841,7 @@ export interface components {
             active_extraction_id: number | null;
             /**
              * Actors
-             * @description Names of the actors linked to the report.
+             * @description Names of the actors the report has behaviors of; for a report whose behaviors no model has attributed, of the actors it names.
              */
             actors: string[];
             /** Campaigns */
@@ -4056,7 +4056,7 @@ export interface components {
         ReportSummary: {
             /**
              * Actors
-             * @description Names of the actors linked to the report.
+             * @description Names of the actors the report has behaviors of; for a report whose behaviors no model has attributed, of the actors it names.
              */
             actors: string[];
             /** Cluster Id */

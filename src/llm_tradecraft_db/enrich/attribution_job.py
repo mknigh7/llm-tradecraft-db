@@ -181,11 +181,12 @@ def has_run(extraction_id: Any) -> Any:
 
 def outside_chain(job: Job, report: Report) -> bool:
     """Whether a job that failed or was cancelled can be left behind by a
-    newer job of its report: a run over evidence that is published, which
-    no later stage waits for. One in the chain of a new extraction has to
-    be retried, and a newer job would make that impossible."""
+    newer job of its report: an attribution or a mapping run again over
+    evidence that is published, which no later stage waits for. One in the
+    chain of a new extraction has to be retried, and a newer job would
+    make that impossible."""
     return (
-        job.kind == JobKind.ATTRIBUTION
+        job.kind in (JobKind.ATTRIBUTION, JobKind.TECHNIQUE_MAPPING)
         and job.payload.get("extraction_id") == report.active_extraction_id
     )
 

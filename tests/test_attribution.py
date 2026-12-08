@@ -297,6 +297,25 @@ def unattributed(committed: Committed, model) -> int:
     return report_id
 
 
+def test_a_mapping_run_again_that_was_cancelled_does_not_hold_the_command_back(
+    committed: Committed, model, release, capsys: pytest.CaptureFixture[str]
+) -> None:
+    report_id = unattributed(committed, model)
+    with committed() as session:
+        active = session.get(Report, report_id).active_extraction_id
+        session.add(
+            Job(
+                kind="technique_mapping",
+                state="cancelled",
+                report_id=report_id,
+                payload={"extraction_id": active, "attack_version": "1"},
+            )
+        )
+        session.commit()
+    assert cli.main(["attribution", "queue"], session_factory=committed) == 0
+    assert f"Queued a job for 1 reports: {report_id}" in capsys.readouterr().out
+
+
 def test_the_command_queues_a_job_for_each_report_that_lacks_one(
     client: TestClient,
     keys,
