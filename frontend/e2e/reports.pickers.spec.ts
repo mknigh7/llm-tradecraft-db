@@ -32,6 +32,7 @@ import {
   test,
   type Call,
 } from "./fixtures";
+import { endsWith } from "./support/address";
 import type { Api } from "./support/api";
 
 const START = new Date("2026-11-13T10:00:00Z");
@@ -365,7 +366,7 @@ test("every filter of the address is on its chip, and Search carries them all", 
   expect(api.calls("get", "/clusters").map(query)).toEqual([{ limit: "200" }]);
   await page.getByRole("searchbox", { name: /^Search the text/ }).fill("lsass");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/app/search\\?q=lsass&${EVERY.replace(/[+.?]/g, "\\$&")}$`));
+  await expect(page).toHaveURL(endsWith(`/app/search?q=lsass&${EVERY}`));
   // The page after a search sends every one of them to the service.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Top 4 reports/);
   expect(api.calls("post", "/search").map((call) => call.body)).toEqual([

@@ -119,6 +119,7 @@ def proxy(issued: Path) -> Iterator[int]:
 
 def trusting(authority: Path | None) -> ssl.SSLContext:
     context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
     if authority is not None:
         context.load_verify_locations(authority)
     return context
