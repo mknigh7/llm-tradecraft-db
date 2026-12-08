@@ -357,7 +357,10 @@ def work(context: JobContext) -> Attributed:
         names={name.number: name.mention_id for name in inputs.names},
         dropped=dropped,
     )
-    if links is None:
+    # An answer of which nothing could be kept is no answer: stored, it
+    # would take the names off every behavior. One that gives no behavior
+    # a name says so with an empty list.
+    if links is None or (not links and dropped):
         raise RetryLater(FailureCode.MODEL_OUTPUT_INVALID)
     context.metadata.update(
         links=len(links),
@@ -472,7 +475,13 @@ def queue_reports(
             latest is not None
             and latest.state in (JobState.FAILED, JobState.CANCELLED)
             and latest.kind != JobKind.NAME_DECISION
-            and not outside_chain(latest, report)
+            and (
+                not outside_chain(latest, report)
+                # Asked for by its ID, a report whose attribution failed
+                # is tried again. Among all reports it is not: the same
+                # one would be queued by every run, before the others.
+                or (report_id is None and latest.kind == JobKind.ATTRIBUTION)
+            )
         ):
             out.passed_over.append(found_id)
             continue

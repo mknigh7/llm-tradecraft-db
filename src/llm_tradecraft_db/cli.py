@@ -1002,7 +1002,8 @@ def _attribution_queue(args: argparse.Namespace, session: Session) -> None:
     if found.passed_over:
         print(
             f"Passed over, {len(found.passed_over)} reports whose latest job failed or was "
-            f"cancelled; retry that job first: {reports(found.passed_over)}"
+            f"cancelled; retry that job first, or for a failed attribution give the report "
+            f"with --report: {reports(found.passed_over)}"
         )
     if found.left:
         print(f"Left for the next run by --limit: {found.left} reports.")

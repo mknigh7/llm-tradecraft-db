@@ -579,7 +579,9 @@ and prints their IDs; the workers do the rest, and Jobs shows them as
 `--limit` for the rest. A report with a job queued or running is passed
 over and named; run the command again later for it. `--report ID`
 queues one report, and `--again` replaces what an earlier run said. A
-job that fails leaves its report as it was.
+job that fails leaves its report as it was, and the command passes that
+report over from then on: read the job's error on Jobs, and queue the
+report again with `--report ID`.
 
 ### A changed setting
 

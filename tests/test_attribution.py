@@ -345,7 +345,7 @@ def test_the_command_queues_a_job_for_each_report_that_lacks_one(
     said = capsys.readouterr().out
     assert f"Queued a job for 1 reports: {older}" in said
     assert f"Busy, 2 reports with a job that is queued or running: {old}, {busy}" in said
-    assert f"retry that job first: {stage_failed}" in said
+    assert f"with --report: {stage_failed}" in said
     with committed() as session:
         queued = session.scalars(
             select(Job).where(Job.kind == JobKind.ATTRIBUTION, Job.state == "queued")
@@ -378,15 +378,39 @@ def test_a_failed_run_over_published_evidence_does_not_hold_the_report(
         "failed",
         "ready",
     )
-    # Its own failed run is no stage a later job would strand.
-    assert attribution_queue(committed) == [report_id]
+    # Among all reports it is passed over: every run would queue it again,
+    # before the others. Its own failed run is no stage a later job would
+    # strand, so it is tried again when asked for by its ID.
+    assert attribution_queue(committed) == []
+    assert attribution_queue(committed, report_id) == [report_id]
     assert run(committed) == JobKind.ATTRIBUTION
     assert len(links(committed)) == 4
 
 
-def attribution_queue(committed: Committed) -> list[int]:
+def test_an_answer_with_nothing_to_keep_does_not_take_the_names_away(
+    committed: Committed, model, release
+) -> None:
+    model.attribution.append(LINKS)
+    report_id = publish(committed, model, EVIDENCE, MAPPINGS)
+    model.attribution.append({"behaviors": [{"behavior": 0, "names": [1]}]})
+    assert attribution_queue(committed, report_id, again=True) == [report_id]
+    assert run(committed) == JobKind.ATTRIBUTION
+    job = jobs(committed, report_id)[-1]
+    assert (job.state, job.error.split(":")[0]) == ("queued", "model_output_invalid")
+    assert len(links(committed)) == 4
+    # An answer that gives no behavior a name is one, and is stored.
+    model.attribution.append({"behaviors": []})
+    assert run(committed) == JobKind.ATTRIBUTION
+    assert links(committed) == []
+
+
+def attribution_queue(
+    committed: Committed, report_id: int | None = None, again: bool = False
+) -> list[int]:
     with committed() as session:
-        found = attribution_job.queue_reports(session, report_id=None, actor="test")
+        found = attribution_job.queue_reports(
+            session, report_id=report_id, actor="test", again=again
+        )
         session.commit()
         return found.queued
 

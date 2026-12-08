@@ -1659,7 +1659,9 @@ what it knows of the name.
 
 *The check.* An item is left out and counted by reason when it is
 malformed, names a behavior or a name that was not sent, repeats a pair,
-or gives a behavior more than twelve names.
+or gives a behavior more than twelve names. An answer of which every
+item was left out is asked for again, as one of the wrong shape is: it
+would take the names off every behavior. An empty list is an answer.
 
 *What is stored.* An `attribution_run` row (prompt version, alias, model,
 tokens, the job) and a `behavior_mention` row for each pair, in one
@@ -1682,7 +1684,9 @@ as `report.attribute`) queues a run over the active extraction of a
 whose active extraction has no run, oldest first: `--limit N` for a
 part, `--report ID` for one, `--again` to replace a run. A report with a
 queued or running job, or whose newest job failed in the chain, is
-passed over and named.
+passed over and named; so is one whose newest job is a failed
+attribution, unless it is asked for with `--report`, since every run
+would otherwise queue it again before the others.
 
 *What reads the pairs.* The evidence (`actors` and `tools` on a behavior,
 and `attribution`, the newest run or null: section 8.1a); search's
