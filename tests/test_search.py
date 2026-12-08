@@ -436,14 +436,36 @@ def test_a_long_report_does_not_keep_others_out_of_a_list(
 def test_units_are_fused_by_rank() -> None:
     fused = query.fuse(
         [
-            [("section", 1, 10), ("section", 2, 20)],
-            [("section", 2, 20), ("behavior", 1, 10)],
+            [("section", 1, 10, 1), ("section", 2, 20, 2)],
+            [("section", 2, 20, 1), ("behavior", 1, 10, 2)],
         ]
     )
     assert fused == {
         10: [(1 / 61, "section", 1), (1 / 62, "behavior", 1)],
         20: [(1 / 62 + 1 / 61, "section", 2)],
     }
+
+
+def test_a_report_takes_three_places_of_a_list_and_keeps_its_other_units() -> None:
+    # Report 10 has four units ahead of report 20's one.
+    rows = [(1, 10), (2, 10), (3, 10), (4, 10), (5, 20), (6, 10)]
+    placed = query._placed("section", rows)
+    # The fourth and the sixth take no place: report 20 is at 4, not 5.
+    assert [(unit, rank) for _, unit, _, rank in placed] == [
+        (1, 1),
+        (2, 2),
+        (3, 3),
+        (4, 4),
+        (5, 4),
+        (6, 5),
+    ]
+    # A unit that is fourth of its report in two lists is still counted in
+    # both, and can be the report's best.
+    fused = query.fuse([placed, query._placed("section", [(7, 10), (8, 10), (9, 10), (4, 10)])])
+    assert fused[10][0] == (2 / 64, "section", 4)
+    # A list ends when its places are taken.
+    many = query._placed("section", [(unit, unit) for unit in range(1, 80)])
+    assert len(many) == query.LIST_SIZE
 
 
 # Quality

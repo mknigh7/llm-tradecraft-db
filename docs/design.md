@@ -2764,7 +2764,7 @@ first by the date the range filter uses, with no snippets and no score.
 **With a query.** White space is collapsed and the query is embedded with
 `MODEL_EMBEDDING` as a `search_query`, before any database work. Then
 seven ranked lists are read, each of at most 50 units of the allowed
-reports and at most three units of any one report:
+reports, of which one report takes at most three:
 
 | List | Units | Matching |
 | --- | --- | --- |
@@ -2788,16 +2788,17 @@ reports and at most three units of any one report:
   query ranks the allowed reports; it does not exclude any until the limit
   does. The score compares hits of one search and means nothing across
   searches.
-- **A list holds at most three units of one report**, as many as a
-  report's score counts. Before this a long report could fill a list by
-  itself: of fifty places in the lists of eight queries on eighty
-  reports, one report took up to nine, and the reports below it were
-  not in the list at all. A full-text list takes each report's three
-  best units and then the fifty best of those. A vector list reads the
-  500 nearest units in the index's order and passes over a report's
-  units after its third, so a window over every vector is not needed; a
-  report with several hundred units nearer than any other's can still
-  shorten that list.
+- **A report takes at most three of a list's fifty places**, as many
+  units as its score counts. Before this a long report could fill a
+  list by itself: of fifty places in the lists of eight queries on
+  eighty reports, one report took up to nine, and the reports below it
+  were not in the list at all. Each list is read 500 units deep, best
+  first, until fifty places are taken. A report's fourth unit and those
+  after it take no place and stay in the list at the rank of the place
+  after them, so they push no other report down and are still fused: a
+  unit that is fourth of its report by words and fourth by meaning can
+  be the report's best. A report with several hundred units better than
+  any other's can still shorten a list.
 - **A hit says how much of the query it holds in words** (`words`),
   since the score does not: `all` when one unit of the report holds
   every term of the query, which is what `all_words` asks; `some` when

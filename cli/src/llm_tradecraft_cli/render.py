@@ -512,7 +512,7 @@ def show_text(answer: dict[str, Any]) -> str:
 
 # What a hit holds of the query in words, as the text output says it.
 _WORDS = {
-    "all": "every word of the query in one passage",
+    "all": "every word of the query in one passage, common words not counted",
     "some": "some words of the query",
     "none": "no word of the query, nearest by meaning only",
 }

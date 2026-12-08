@@ -91,7 +91,7 @@ before relying on it.
 ### Search
 
 - **No cut-off and no paging.** A query ranks every report the filters allow; poor matches are not excluded, only the limit (50 at most) cuts them off, and there is no further page. Each hit says how much of the query it holds in words (`words`, `query_words` in the client): `all` for every word in one passage, `some`, or `none`. Only `all` is a firm mark. `some` can be one common word, and in technical details and names `the` counts as a word; `none` does not say how far the report is from the query. Use `--exact` for a literal string.
-- **A very long report can still shorten a list of nearest passages.** A list holds three units of a report at most. For the lists by meaning that is kept among the 500 nearest units, so a report with several hundred units nearer than any other's leaves fewer places for the rest.
+- **A very long report can still shorten a ranked list.** A report takes three of a list's fifty places at most, counted among the 500 best units of the list, so a report with several hundred units better than any other's leaves fewer places for the rest.
 - **Titles are not searched by `POST /search`.** The report list has a title-or-publisher filter (`q` on `GET /reports`) instead.
 - **Exact matching follows how the text was parsed.** `--exact` requires all words in one unit (a section, a behavior, a technical detail, a figure, a name), not adjacent. A name with an extension is one term: `schtasks` does not find `schtasks.exe`, so search both. Common English words in the query are not required, and a query of such words alone finds nothing without saying why.
 - **A hit lists every technique of its report**, which can be a third of the hit's size.

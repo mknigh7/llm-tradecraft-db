@@ -36,8 +36,8 @@ reports, and the hits after the first few are often only loosely
 related. Each hit says in `query_words` how much of the query it holds
 in words:
 
-- `all`: one passage holds every word, as `--exact` asks. A match in
-  words.
+- `all`: one passage holds every word, as `--exact` asks and with its
+  rules below: a common English word is not counted. A match in words.
 - `some`: at least one word is somewhere in the report. That can be a
   common word, so it says little.
 - `none`: no word is. The report is only the nearest by meaning, however
