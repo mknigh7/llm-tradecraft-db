@@ -7,6 +7,7 @@ only what belongs to that extraction.
 """
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from datetime import date
 from typing import Any
@@ -59,7 +60,12 @@ from llm_tradecraft_db.db.models import (
 LIST_SIZE = 50
 RRF_K = 60
 # A report's score is the sum of its best units, and those are its snippets.
+# No more units of one report than that take a place in a list, so that a
+# long report cannot fill a list and keep other reports out of it.
 SNIPPETS = 3
+# Units read, best first, to fill one list. Those past a report's first
+# `SNIPPETS` take no place, so more than `LIST_SIZE` are read.
+UNITS_READ = 500
 MAX_SNIPPET_CHARACTERS = 500
 # The most of a section a snippet is cut from.
 MAX_HEADLINE_SOURCE = 8000
@@ -126,6 +132,10 @@ class Hit:
     quality: float
     score: float | None
     snippets: list[Snippet]
+    # With a query, how much of it the report holds in words: `all` when
+    # one unit holds every word, `some` when a unit holds at least one,
+    # `none` when the report was found by meaning alone.
+    words: str | None = None
     cluster_name: str | None = None
     actors: list[str] = field(default_factory=list)
     techniques: list[str] = field(default_factory=list)
@@ -405,16 +415,10 @@ def _terms(config: str, words: str, every: bool = False) -> ColumnElement[Any]:
     return cast(joined, TSQUERY)
 
 
-def _ranked_lists(
-    session: Session,
-    allowed: Select[Any],
-    words: str,
-    vector: QueryVector | None,
-    every: bool = False,
-) -> list[list[tuple[str, int, int]]]:
-    """Each list is (unit kind, unit ID, report ID), best first."""
-    e = allowed.subquery("eligible")
-    in_report = {
+def _units(e: Any) -> dict[str, tuple[Any, str, ColumnElement[bool]]]:
+    """The kinds of unit searched by words: the model, the text search
+    configuration, and how a unit belongs to an eligible report."""
+    return {
         "section": (ReportSection, "english", ReportSection.report_id == e.c.report_id),
         "figure": (
             Figure,
@@ -429,6 +433,18 @@ def _ranked_lists(
         ),
         "mention": (EntityMention, "simple", EntityMention.extraction_id == e.c.extraction_id),
     }
+
+
+def _ranked_lists(
+    session: Session,
+    allowed: Select[Any],
+    words: str,
+    vector: QueryVector | None,
+    every: bool = False,
+) -> list[list[tuple[str, int, int]]]:
+    """Each list is (unit kind, unit ID, report ID, rank), best first."""
+    e = allowed.subquery("eligible")
+    in_report = _units(e)
     lists = []
     for kind, (model, config, joined) in in_report.items():
         terms = _terms(config, words, every)
@@ -437,9 +453,9 @@ def _ranked_lists(
             .join(e, joined)
             .where(model.search_vector.op("@@")(terms))
             .order_by(func.ts_rank_cd(model.search_vector, terms).desc(), model.id)
-            .limit(LIST_SIZE)
+            .limit(UNITS_READ)
         )
-        lists.append([(kind, unit_id, report_id) for unit_id, report_id in rows])
+        lists.append(_placed(kind, rows))
     if vector is not None:
         # Keep reading the index until enough rows pass the filters; without
         # this a narrow filter leaves a nearest-neighbor query nearly empty.
@@ -454,13 +470,57 @@ def _ranked_lists(
                 .join(e, in_report[kind][2])
                 .where(Embedding.model_id == vector.model_id)
                 .order_by(Embedding.embedding.cosine_distance(vector.vector))
-                .limit(LIST_SIZE)
+                .limit(UNITS_READ)
             )
-            lists.append([(kind, unit_id, report_id) for unit_id, report_id in rows])
+            lists.append(_placed(kind, rows))
     return lists
 
 
-def fuse(lists: list[list[tuple[str, int, int]]]) -> dict[int, list[tuple[float, str, int]]]:
+def _placed(kind: str, rows: Iterable[tuple[int, int]]) -> list[tuple[str, int, int, int]]:
+    """Ranks the (unit ID, report ID) rows of one list, best first. Only a
+    report's first `SNIPPETS` units take a place, and the list ends when
+    `LIST_SIZE` places are taken. A further unit of the report stays in
+    the list at the rank of the place after it, taking none: it pushes no
+    other report down, and a unit that is fourth of its report in two
+    lists can still be the report's best once the lists are fused."""
+    taken: dict[int, int] = {}
+    places = 0
+    ranked = []
+    for unit_id, report_id in rows:
+        if places == LIST_SIZE:
+            break
+        if taken.get(report_id, 0) < SNIPPETS:
+            taken[report_id] = taken.get(report_id, 0) + 1
+            places += 1
+            ranked.append((kind, unit_id, report_id, places))
+        else:
+            ranked.append((kind, unit_id, report_id, places + 1))
+    return ranked
+
+
+def words_held(
+    session: Session, allowed: Select[Any], report_ids: list[int], words: str
+) -> dict[int, str]:
+    """For each of the reports with a unit that holds a word of the query:
+    `all` when one unit holds every word, as `every` asks of a search,
+    else `some`. A report that is not in the answer holds none."""
+    e = allowed.subquery("eligible")
+    held: dict[int, str] = {}
+    for model, config, joined in _units(e).values():
+        some, every = _terms(config, words), _terms(config, words, every=True)
+        rows = session.execute(
+            select(e.c.report_id, func.bool_or(model.search_vector.op("@@")(every)))
+            .join(e, joined)
+            .where(e.c.report_id.in_(report_ids), model.search_vector.op("@@")(some))
+            .group_by(e.c.report_id)
+        )
+        for report_id, whole in rows:
+            if whole or report_id not in held:
+                held[report_id] = "all" if whole else "some"
+    return held
+
+
+def fuse(lists: list[list[tuple[str, int, int, int]]]) -> dict[int, list[tuple[float, str, int]]]:
     """Reciprocal rank fusion. For each report, its units as (score, kind,
     ID), best first. The nearest vectors are always a list, however far
     they are, so a search with words ranks reports; it does not exclude
@@ -468,7 +528,7 @@ def fuse(lists: list[list[tuple[str, int, int]]]) -> dict[int, list[tuple[float,
     scores: dict[tuple[str, int], float] = {}
     report_of: dict[tuple[str, int], int] = {}
     for ranked in lists:
-        for rank, (kind, unit_id, report_id) in enumerate(ranked, start=1):
+        for kind, unit_id, report_id, rank in ranked:
             scores[kind, unit_id] = scores.get((kind, unit_id), 0.0) + 1.0 / (RRF_K + rank)
             report_of[kind, unit_id] = report_id
     by_report: dict[int, list[tuple[float, str, int]]] = {}
@@ -700,6 +760,12 @@ def search(
         (kind, unit_id) for report, _ in top for _, kind, unit_id in by_report[report.id][:SNIPPETS]
     }
     snippets = _snippets(session, wanted, words)
+    # Asked for every word, a report is found only by a unit that holds them.
+    held = (
+        {}
+        if all_words or not top
+        else words_held(session, allowed, [report.id for report, _ in top], words)
+    )
     hits = [
         Hit(
             report,
@@ -710,6 +776,7 @@ def search(
                 for _, kind, unit_id in by_report[report.id][:SNIPPETS]
                 if (kind, unit_id) in snippets
             ],
+            words="all" if all_words else held.get(report.id, "none"),
         )
         for report, quality in top
     ]

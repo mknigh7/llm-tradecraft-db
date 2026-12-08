@@ -189,6 +189,9 @@ def search(answer: dict[str, Any]) -> dict[str, Any]:
                     "publisher": hit.get("publisher"),
                     "published_on": hit.get("published_on"),
                     "quality": hit.get("quality"),
+                    # all, some or none: how much of the query the report
+                    # holds in words. Left out when there was no query.
+                    "query_words": hit.get("words"),
                     "actors": hit.get("actors"),
                     "techniques": hit.get("techniques"),
                     # The list is cut off: this many more are mapped.
@@ -507,13 +510,26 @@ def show_text(answer: dict[str, Any]) -> str:
     return "\n\n".join([head, *(part["text"] for part in parts)])
 
 
+# What a hit holds of the query in words, as the text output says it.
+_WORDS = {
+    "all": "every word of the query in one passage, common words not counted",
+    "some": "some words of the query",
+    "none": "no word of the query, nearest by meaning only",
+}
+
+
 def show_search(shaped: dict[str, Any]) -> str:
     if not shaped["results"]:
         out = ["No reports matched.", *shaped.get("unmatched", [])]
     else:
         out = []
     for hit in shaped["results"]:
-        facts = [hit.get("publisher"), hit.get("published_on"), f"quality {hit.get('quality')}"]
+        facts = [
+            hit.get("publisher"),
+            hit.get("published_on"),
+            f"quality {hit.get('quality')}",
+            _WORDS.get(hit.get("query_words")),
+        ]
         out.append(f"[{hit['id']}] {hit.get('title') or 'untitled'}")
         out.append("    " + " | ".join(str(fact) for fact in facts if fact))
         for label in ("actors", "techniques"):

@@ -3281,6 +3281,11 @@ export interface components {
             techniques: string[];
             /** Title */
             title: string | null;
+            /**
+             * Words
+             * @description With a query, how much of it the report holds in words. `all`: one passage, behavior, technical detail, figure, or name holds every word, as `all_words` asks. `some`: at least one word is in the report, which can be a common one. `none`: no word is; the report is only the nearest by meaning, however far that is. Null without a query.
+             */
+            words: ("all" | "some" | "none") | null;
         };
         /** ImportPayload */
         ImportPayload: {

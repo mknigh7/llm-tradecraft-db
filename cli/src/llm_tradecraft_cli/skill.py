@@ -48,8 +48,20 @@ Filters narrow the result and can be used without a query.
 A query ranks reports by likeness; it is not cut off where the likeness
 ends. A query that nothing matches usually still returns the nearest
 reports, and the hits after the first few are often only loosely
-related. Judge a hit by its matched passages: a report whose passages do
-not hold the term or the idea is not a match.
+related. Each hit says in `query_words` how much of the query it holds
+in words:
+
+- `all`: one passage holds every word, as `--exact` asks and with its
+  rules below: a common English word is not counted. A match in words.
+- `some`: at least one word is somewhere in the report. That can be a
+  common word, so it says little.
+- `none`: no word is. The report is only the nearest by meaning, however
+  far that is.
+
+A question in plain language seldom has all its words in one passage, so
+`some` and `none` are not "no match". Judge those hits by their matched
+passages: a report whose passages do not hold the term or the idea is
+not a match.
 
 For a literal string (a command, a file name, a registry key) add
 `--exact`: only reports with a passage that holds every word of the

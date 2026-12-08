@@ -90,8 +90,9 @@ before relying on it.
 
 ### Search
 
-- **No cut-off and no paging.** A query ranks every report the filters allow; poor matches are not excluded, only the limit (50 at most) cuts them off, and there is no further page. The compact client output carries no score to tell a literal match from a resemblance; use `--exact` for a literal string.
-- **A long report can crowd others out.** The candidate list is 50 sections, and one long report can fill it by itself.
+- **No cut-off and no paging.** A query ranks every report the filters allow; poor matches are not excluded, only the limit (50 at most) cuts them off, and there is no further page. Each hit says how much of the query it holds in words (`words`, `query_words` in the client): `all` for every word in one passage, `some`, or `none`. Only `all` is a firm mark. `some` can be one common word, and in technical details and names `the` counts as a word; `none` does not say how far the report is from the query. Use `--exact` for a literal string.
+- **A search that coincides with a report's new extraction can mix the two.** The ranked passages, their snippets and a hit's `words` are read one after another; if a new extraction of a report is published between those reads, the hit can show a passage of the old evidence beside a `words` of the new. Search again.
+- **A very long report can still shorten a ranked list.** A report takes three of a list's fifty places at most, counted among the 500 best units of the list, so a report with several hundred units better than any other's leaves fewer places for the rest.
 - **Titles are not searched by `POST /search`.** The report list has a title-or-publisher filter (`q` on `GET /reports`) instead.
 - **Exact matching follows how the text was parsed.** `--exact` requires all words in one unit (a section, a behavior, a technical detail, a figure, a name), not adjacent. A name with an extension is one term: `schtasks` does not find `schtasks.exe`, so search both. Common English words in the query are not required, and a query of such words alone finds nothing without saying why.
 - **A hit lists every technique of its report**, which can be a third of the hit's size.
@@ -240,6 +241,10 @@ before relying on it.
   figures and entity names of reports with published evidence. Report
   titles and procedures are not searched; find a report by title or
   publisher with the field over the Reports inventory.
+- **A hit does not say how much of the query it holds.** The service
+  marks each hit `all`, `some` or `none` by the query's words; the page
+  does not show the mark. Read the passages, or search with every word
+  required through the API (`all_words`).
 - **A hit does not list its ATT&CK IDs.** The service returns up to 50
   for a hit; the page shows passages, counts and chips only. Open the
   report, or read the search answer through the API.
@@ -771,7 +776,7 @@ In rough order; none is scheduled.
 
 1. **A first deployment on a network**: HTTPS with a real name, the two-machine failed-login check, a build behind registry mirrors, backups off the host with one restore from there ([operations.md](operations.md#10-not-tried)).
 2. **Other model routes**: one report through every stage and a few briefs on Bedrock or Azure chat models; a second embedding model registered, backfilled, and the old one dropped.
-3. **Model and search tuning on a real corpus**: the extraction and mapping prompts on more reports and on the model in use (`extraction-3` and `mapping-2` were tried on six), mapping the older reports again, the attribution prompt on real reports and a way to correct a pair, quality score weights and the default search threshold, a cut-off for poor matches, one long report crowding the candidate list, fewer techniques on a search hit. Prompts are to be settled on the model in use before operators verify behaviors in number.
+3. **Model and search tuning on a real corpus**: the extraction and mapping prompts on more reports and on the model in use (`extraction-3` and `mapping-2` were tried on six), mapping the older reports again, the attribution prompt on real reports and a way to correct a pair, quality score weights and the default search threshold, a threshold on distance for poor matches (a hit's `words` says only whether its words match), fewer techniques on a search hit. Prompts are to be settled on the model in use before operators verify behaviors in number.
 4. **Verification of model-decided names on real data**, and a person reading the entities a model made.
 5. **Queue and intake at corpus size**: oldest-first lists and the candidate's ATT&CK ID; paging of entities and an entity's other names in lists; counts by entity kind and job state in `GET /counts`; `Idempotency-Key` sent by the Add a report page; refusing an unsupported file at upload; refusing a retry of a drafting job while a draft of the same campaign is in flight.
 6. **List data for the pages**: several states in one report list, behavior counts, cluster names and flagged techniques where reports are listed; superseded links and drafting-job details for campaigns; passage kinds as enumerations in the API document; the number of reports a remap would queue.
