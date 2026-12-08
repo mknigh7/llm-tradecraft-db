@@ -300,7 +300,12 @@ def narrow(shaped: dict[str, Any], kinds: list[str], texts: list[str]) -> dict[s
     names = shaped.get("names", [])
     # A behavior shows its names as their entities are called. A text
     # that is in a name as the report writes it finds them as well.
-    written = {row["entity"] for row in names if row.get("entity") and _holds(texts, row["text"])}
+    # An actor and a malware family can be called the same, so by kind.
+    written: dict[str, set[str]] = {"actors": set(), "tools": set()}
+    for row in names:
+        if row.get("entity") and _holds(texts, row["text"]):
+            kind = row.get("entity_kind") or row["kind"]
+            written["actors" if kind == "actor" else "tools"].add(row["entity"])
     kept = [
         row
         for row in behaviors
@@ -313,7 +318,7 @@ def narrow(shaped: dict[str, Any], kinds: list[str], texts: list[str]) -> dict[s
             row.get("actors"),
             row.get("tools"),
         )
-        or written & {*row.get("actors", []), *row.get("tools", [])}
+        or any(found & set(row.get(key, [])) for key, found in written.items())
     ]
     of_kept = {row["id"] for row in kept}
     out = dict(shaped)
