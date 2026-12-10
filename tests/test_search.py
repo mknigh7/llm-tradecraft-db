@@ -310,9 +310,10 @@ def test_a_file_name_is_found_without_its_extension(
     elsewhere = corpus(
         "Elsewhere",
         sections=[
-            (None, "Mail went to ops@vssadmin.com from http://vssadmin.org/run.exe?x=1", 23),
+            (None, "Mail went to ops@vssadmin.com.", 23),
             (None, "It kept vssadmin.exe.bak and wrote agent.exe.config.", 24),
             (None, "It fetched https://cdn.example.com/get/agent.exe;jsessionid=7e3d9a", 25),
+            (None, "It searched https://www.example.com/search?q=tool.exe+download", 28),
         ],
     )
     certify = corpus("Certify", sections=[(None, intro + " They ran Certify.exe find.", 26)])
@@ -338,6 +339,14 @@ def test_a_file_name_is_found_without_its_extension(
                 end_line=1,
             )
         )
+        extraction.technical_details.append(
+            TechnicalDetail(
+                kind="command_line",
+                value="cmd.exe /c whoami.exe&&hostname",
+                start_line=2,
+                end_line=2,
+            )
+        )
         session.commit()
 
     def search(query: str) -> dict:
@@ -353,14 +362,22 @@ def test_a_file_name_is_found_without_its_extension(
     assert exact("vssadmin delete shadows") == sorted([prose, detail, bare])
     # The name with its extension finds only that form.
     assert exact("vssadmin.exe delete shadows") == sorted([prose, detail])
-    # No stem is taken from an address's domain or from a URL's path.
+    # No stem is taken from an address's domain, nor from a name with a
+    # dot after it, whose stem is no bare name: `vssadmin.exe` is not
+    # found in its backup.
     assert exact("vssadmin") == sorted([prose, detail, bare])
-    assert exact("run") == []
-    # Nor from a name with a dot after it, whose stem is no bare name: the
-    # name stays whole, and `vssadmin.exe` is not found in its backup.
-    assert exact("agent.exe.config") == [elsewhere]
-    assert exact("https://cdn.example.com/get/agent.exe;jsessionid=7e3d9a") == [elsewhere]
     assert exact("vssadmin.exe") == sorted([prose, detail])
+    # A name joined to an operator gives its stem.
+    assert exact("whoami hostname") == [detail]
+    # The text is indexed as it is, so a stem takes no match away: a URL
+    # with a file name in it is found whole, and by the name's stem.
+    for url in (
+        "https://cdn.example.com/get/agent.exe;jsessionid=7e3d9a",
+        "https://www.example.com/search?q=tool.exe+download",
+    ):
+        assert exact(url) == [elsewhere]
+    assert exact("agent.exe.config") == [elsewhere]
+    assert exact("tool") == [elsewhere]
 
     # The passage shown is the one with the name, not the section's start.
     def passage(query: str, report_id: int) -> str:

@@ -2575,11 +2575,17 @@ mentions use the `simple` configuration: they are tokenized and lowercased
 but not stemmed, so `schtasks` does not match `schtask`. This is still
 full-text search, not literal matching; punctuation inside a path or command
 line splits it into tokens. A file name with an extension parses as one
-token, so each column indexes the text with the name's stem after the name:
-`vssadmin.exe` is indexed as `vssadmin.exe` and `vssadmin`, and a search for
-`vssadmin` finds it (migration 0019). The stem is added only where the name
-ends a token, not in a URL's path, an e-mail address's domain, before a
-`:`, or with a dot before or after the name; an extension is two to four letters and digits, the first a letter.
+token, so each column also indexes the stems of the text's file names,
+after the text: `vssadmin.exe` is indexed as `vssadmin.exe` and, at the
+end, `vssadmin`, and a search for `vssadmin` finds it (migration 0019, with
+the function `file_stems` that lists them). The text itself is parsed as
+before, so a stem only adds a match; one found by a stem ranks as if the
+stem stood apart from the words around the name. No stem is taken from a
+name with a dot before or after it (`agent.exe.config`) or from an e-mail
+address's domain; an extension is two to four letters and digits, the
+first a letter. A section's passage marks the name by the word as
+written followed by a dot (`'vssadmin.':*`), since the text it is cut from
+has no stem.
 
 ### 7.1a Embeddings
 
@@ -4458,7 +4464,7 @@ log (section 12) and the deferred list (section 13).
 | 2026-12-08 | Code that a step carries over from another step is said apart from code that no behavior holds (section 8.1d; prompt unchanged). The first real draft with `brief-2` (6 behaviors, 11 quotes, all found) reported three pieces of code as not found, and each was in an earlier step's behavior: a later step refers back to an earlier one. A step now has `elsewhere`, the code with the other steps' behaviors that hold it, shown without the warning; `unsourced` keeps what no behavior of the brief's steps holds. |
 | 2026-12-08 | Techniques are counted (section 8.1b): `POST /search/techniques` and `ltdb technique-counts` give the techniques of the reports that a search's filters pick, by number of reports. Chosen: the report is the unit and every report counts the same; `activities` beside it counts a cluster once; every active mapping counts, inferred or not; a revoked ID counts under its replacement; `rollup` counts a sub-technique as its technique; no query. Weights, recency decay, trends over time, and the victim's sector stay out (section 13). No migration. |
 | 2026-12-07 | Behaviors say whose they are (`attribution-1`, sections 6.11 and 7.3a, migration 0018). A stage of its own after technique mapping asks a model, for each behavior, which of the report's names it belongs to: the actor the report says did it and the software it was done with. Chosen over a field in the extraction document, with the user, because a stage can be run over published evidence without making new behaviors, which would lose what operators verified and linked, and because the extraction prompt, just tuned, stays as it is; the cost is one more request for a report. A pair is of a behavior and a mention, so name decisions change nothing in it. Search's `actors` and `tools` filters now match by behaviors; `mentions: true` gives the old matching, and a report with no run is matched as before until `llm-tradecraft-admin attribution queue` has covered it. `behavior_tool`, which only test data wrote, is dropped. Not tried on real reports yet. |
-| 2026-12-10 | A file name is found by its bare name (section 7.1, migration 0019). Each full-text column indexes the text with the stem of every name with an extension after it, so `vssadmin delete shadows` finds `vssadmin.exe Delete Shadows`; before, a trial of the skill found that report only by `vssadmin.exe`. The query is not changed, so `vssadmin.exe` still finds only that form. Not stemmed: a name in a URL's path, an e-mail address's domain, one before `:`. |
+| 2026-12-10 | A file name is found by its bare name (section 7.1, migration 0019). Each full-text column also indexes, after the text, the stems of its file names, listed by a function `file_stems`, so `vssadmin delete shadows` finds `vssadmin.exe Delete Shadows`; before, a trial of the skill found that report only by `vssadmin.exe`. Chosen over writing the stem into the text beside the name, which a review showed to split URLs and names such as `agent.exe.config` and lose their matches. The query is not changed, so `vssadmin.exe` still finds only that form. |
 
 ## 13. Deferred
 

@@ -45,27 +45,18 @@ EMBEDDING_INDEX_PREFIX = "ix_embedding_hnsw_"
 
 
 # A file name with an extension, such as `vssadmin.exe`, parses as one
-# word, which `vssadmin` does not match. The text is indexed with each
-# such name's stem after it, so a search for the bare name finds both
-# forms. Not a name in a URL's path, a domain of an e-mail address, or one
-# followed by a port or a stream: there the stem would split the token. Nor
-# a name with a dot before or after it (`agent.exe.config`, `a.b.ps1`):
-# its stem is not the bare name, and would split the token too; nor one
-# with `;` and more after it, as in a URL's parameters.
-NAME_WITH_EXTENSION = (
-    r"(?<![@.])\m([[:alnum:]_-]+)\.[[:alpha:]][[:alnum:]]{1,3}\M"
-    r"(?![[:alnum:]_/\\?#&=%@:-]|[.;][[:alnum:]])"
-)
-
-
-def indexed_text(expression: str) -> str:
-    """The SQL of the text that a full-text column parses: the expression,
-    with the stem of each file name added after it."""
-    return f"regexp_replace({expression}, '{NAME_WITH_EXTENSION}', '\\& \\1', 'g')"
+# word, which `vssadmin` does not match. Each column therefore indexes the
+# stems of the text's file names after the text: `file_stems`, a function
+# of migration 0019, lists them. The text itself is parsed as it is, so a
+# stem only ever adds a match. A match by a stem ranks as if the stem
+# stood after the text, apart from the words around the name.
 
 
 def tsvector_expression(expression: str, config: str) -> str:
-    return f"to_tsvector('{config}', {indexed_text(expression)})"
+    return (
+        f"to_tsvector('{config}', {expression})"
+        f" || to_tsvector('{config}', public.file_stems({expression}))"
+    )
 
 
 def tsvector_column(expression: str, config: str = "english") -> Mapped[Any]:
