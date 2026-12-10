@@ -334,6 +334,24 @@ def test_a_common_word_ranks_no_detail_or_name(client: TestClient, keys, corpus,
     assert ids(response.json()) == [noise]
 
 
+def test_a_word_in_prose_is_kept_though_its_stem_is_a_common_word(
+    client: TestClient, keys, corpus
+) -> None:
+    # English makes `owned` the stem `own`, which it drops as a word: the
+    # stem is a term all the same.
+    owned = corpus("Owned", sections=[(None, "They owned the server.", 1)])
+    corpus("Other", sections=[(None, "Invoices and payment terms.", 1)])
+    found = find(client, keys, "owned")
+    assert (ids(found)[0], found["results"][0]["words"]) == (owned, "all")
+    # A passage is marked by a file name whose stem is a common English
+    # word, as by any other: `at` marks `at.exe` after a long introduction.
+    intro = " ".join(f"Paragraph word{n}." for n in range(80))
+    marked = corpus("Marked", sections=[("Scheduler", intro + " It ran at.exe 23:00.", 1)])
+    found = find(client, keys, "at scheduler")
+    (snippet,) = next(hit for hit in found["results"] if hit["id"] == marked)["snippets"]
+    assert "at.exe" in snippet["text"]
+
+
 def test_a_file_name_is_found_without_its_extension(
     client: TestClient, keys, corpus, committed
 ) -> None:

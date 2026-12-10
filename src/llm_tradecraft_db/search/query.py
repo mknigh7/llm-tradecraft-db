@@ -405,11 +405,14 @@ def _terms(config: str, words: str, every: bool = False, file: bool = False) -> 
     With `file`, a term matches a file name whose stem it is: `vssadmin`
     matches `vssadmin.exe`.
 
-    Without `every`, a word that English text search drops (`the`, `is`)
-    is no term in any configuration: unstemmed, in technical details and
-    names, it would rank a unit and mark a report as holding the query by
-    words that say nothing of it. With `every` it stays a term there, so
-    a command such as `at 23:00` is matched as written."""
+    In the `simple` configuration, without `every` or `file`, a word that
+    English text search drops (`the`, `is`) is no term: unstemmed, in
+    technical details and names, it would rank a unit and mark a report as
+    holding the query by words that say nothing of it. With `every` it
+    stays a term, so a command such as `at 23:00` is matched as written;
+    with `file` too, since the terms then only mark a passage. The English
+    configuration has dropped those words already, and its stems are not
+    looked at again: `owned` is `own`, which English drops as a word."""
     # Built from the lexemes the text parses to, each quoted, so nothing in
     # the words is read as an operator and a lexeme such as a URL with `&`
     # in it stays whole.
@@ -418,7 +421,7 @@ def _terms(config: str, words: str, every: bool = False, file: bool = False) -> 
     escaped = func.replace(func.replace(lexeme, "\\", "\\\\"), "'", "''")
     quoted = literal("'") + escaped + literal(".':*" if file else "'")
     joined = select(func.coalesce(func.string_agg(quoted, " & " if every else " | "), ""))
-    if not every:
+    if config == "simple" and not (every or file):
         english = func.to_tsvector(literal_column("'english'::regconfig"), lexeme)
         joined = joined.where(english != literal_column("''::tsvector"))
     return cast(joined.scalar_subquery(), TSQUERY)
