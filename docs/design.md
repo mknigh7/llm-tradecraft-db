@@ -597,6 +597,10 @@ code are often the only reproducible artifacts in the report.
   consumers, as an unnumbered delimited block so original line numbers are
   preserved (section 7.4).
 - Captions are author claims, not proof. Observations come from pixels.
+- **Describing a figure again.** A description a model got wrong is
+  redone, not edited: `POST /reports/{id}/figures/{ordinal}/descriptions`
+  (section 6.8) queues a `figure_enrichment` job for that one figure of a
+  `ready` report.
 
 ### 6.3 ATT&CK versioning
 
@@ -3091,6 +3095,17 @@ section 8.5: descending ID, `before` and `limit`, `q` a literal substring.
 - **Attributing again.** `POST /reports/{id}/attributions` queues an
   attribution of the report's active extraction (section 6.11,
   migration 0018). The new run replaces the pairs of the one before.
+- **Describing a figure again.** `POST /reports/{id}/figures/{ordinal}/descriptions`
+  (`ltdb op report redescribe`, audited as `figure.redescribe`) queues a
+  `figure_enrichment` job for one figure of a `ready` report, with
+  `redescribe: true` in its payload. Only a relevant figure with a picture
+  is accepted; another is a conflict, as is a report that is not `ready`
+  or has a job queued or running. The job asks the figure model now
+  configured; when it succeeds, the description and the text read from
+  the picture replace the old, and the figure's search column follows. No
+  stage follows it: the evidence is not extracted again. If the model
+  refuses or its answer is cut off or invalid, the job fails, nothing
+  changes, and the report stays `ready`.
 - **Embedding backfill.** `POST /embeddings/backfills` queues an
   `embedding_backfill` job; a second request while one is queued or
   running is a conflict. The job belongs to no report. It takes the next
@@ -4468,6 +4483,7 @@ log (section 12) and the deferred list (section 13).
 | 2026-12-07 | Behaviors say whose they are (`attribution-1`, sections 6.11 and 7.3a, migration 0018). A stage of its own after technique mapping asks a model, for each behavior, which of the report's names it belongs to: the actor the report says did it and the software it was done with. Chosen over a field in the extraction document, with the user, because a stage can be run over published evidence without making new behaviors, which would lose what operators verified and linked, and because the extraction prompt, just tuned, stays as it is; the cost is one more request for a report. A pair is of a behavior and a mention, so name decisions change nothing in it. Search's `actors` and `tools` filters now match by behaviors; `mentions: true` gives the old matching, and a report with no run is matched as before until `llm-tradecraft-admin attribution queue` has covered it. `behavior_tool`, which only test data wrote, is dropped. Not tried on real reports yet. |
 | 2026-12-10 | A file name is found by its bare name (section 7.1, migration 0019). Each full-text column also indexes, after the text, the stems of its file names, listed by a function `file_stems`, so `vssadmin delete shadows` finds `vssadmin.exe Delete Shadows`; before, a trial of the skill found that report only by `vssadmin.exe`. Chosen over writing the stem into the text beside the name, which a review showed to split URLs and names such as `agent.exe.config` and lose their matches. The query is not changed, so `vssadmin.exe` still finds only that form. |
 | 2026-12-10 | A common English word is no term of a ranked search in technical details and names (section 7.3a). Their text search configuration is `simple`, which keeps `the` and `is`, so a detail such as an error message ranked high for a question in plain language and made its report hold `some` of it; in a trial of the skill, a detail that shared only `the`, `is` and `and` with `how the task is created and hidden` came second of its list. A query's words are now dropped from every list when English text search drops them. `all_words` is unchanged, so a command such as `at 23:00` is still matched as written. No migration. |
+| 2026-12-10 | A figure of a published report can be described again (sections 6.2 and 6.8): `ltdb op report redescribe`. A trial of the skill found one garbled description among 466, and nothing could change a description after analysis. Chosen over an operator editing the text, so a description stays a model's reading of the picture, and over a new job kind: the figure enrichment job takes `redescribe` in its payload, stores on a `ready` report and queues nothing. No migration. |
 
 ## 13. Deferred
 

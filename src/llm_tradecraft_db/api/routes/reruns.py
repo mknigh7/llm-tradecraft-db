@@ -1,6 +1,7 @@
 """Work an operator starts again on what is already published: a new
 extraction, a new technique mapping, a new attribution of behaviors to
-names, and the embedding backfill (design 6.8, 6.11, 7.1a)."""
+names, a figure described again, and the embedding backfill (design 6.2,
+6.8, 6.11, 7.1a)."""
 
 from fastapi import APIRouter
 from sqlalchemy import select
@@ -9,9 +10,10 @@ from sqlalchemy.orm import Session
 from llm_tradecraft_db import audit
 from llm_tradecraft_db.api import errors
 from llm_tradecraft_db.api.deps import AuthenticatedRoute, Operator, RowId, SessionDep
+from llm_tradecraft_db.api.routes.figures import Ordinal
 from llm_tradecraft_db.api.routes.jobs import JobOut
-from llm_tradecraft_db.db.enums import JobKind, ReportState
-from llm_tradecraft_db.db.models import AttackVersion, Report
+from llm_tradecraft_db.db.enums import FigureRelevance, JobKind, ReportState
+from llm_tradecraft_db.db.models import AttackVersion, Figure, Report
 from llm_tradecraft_db.enrich import backfill_job
 from llm_tradecraft_db.ingest import review
 from llm_tradecraft_db.jobs import queue
@@ -132,6 +134,39 @@ def attribute_report(report_id: RowId, session: SessionDep, principal: Operator)
     payload = {"extraction_id": report.active_extraction_id}
     return _queue(
         session, report, JobKind.ATTRIBUTION, payload, principal.prefix, "report.attribute"
+    )
+
+
+@router.post(
+    "/reports/{report_id}/figures/{ordinal}/descriptions",
+    operation_id="redescribe_report_figure",
+    tags=["reports"],
+    status_code=202,
+    responses=errors.responses(404, 409, 503),
+)
+def redescribe_report_figure(
+    report_id: RowId, ordinal: Ordinal, session: SessionDep, principal: Operator
+) -> JobOut:
+    """Have the figure model describe a figure of a `ready` report again,
+    with the model and prompt now configured.
+
+    Returns the job. When it succeeds, the new description and the text
+    read from the picture replace the old, and search finds the figure by
+    them; if it fails, nothing changes. The evidence is not extracted
+    again: what was drawn from the old description stays until the report
+    is analyzed again. Only a figure kept as relevant has a description.
+    """
+    report = _ready(session, report_id)
+    figure = session.scalar(
+        select(Figure).where(Figure.report_id == report.id, Figure.ordinal == ordinal)
+    )
+    if figure is None:
+        raise errors.not_found("Figure")
+    if figure.relevance != FigureRelevance.RELEVANT or figure.image_hash is None:
+        raise errors.conflict("Only a relevant figure with a picture is described.")
+    payload = {"figure_ids": [figure.id], "redescribe": True}
+    return _queue(
+        session, report, JobKind.FIGURE_ENRICHMENT, payload, principal.prefix, "figure.redescribe"
     )
 
 

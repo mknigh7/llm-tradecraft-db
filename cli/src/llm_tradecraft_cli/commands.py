@@ -898,6 +898,18 @@ COMMANDS: tuple[Command, ...] = (
         ),
     ),
     Command(
+        ("op", "report", "redescribe"),
+        "redescribe_report_figure",
+        OPERATOR,
+        "Have the figure model describe a figure of a ready report again.",
+        (REPORT, Arg("ordinal", "The figure's number: 3 for `F3`.", kind=int)),
+        details=(
+            "The new description and the text read from the picture replace the old "
+            "when the job succeeds. The evidence is not extracted again: "
+            "`ltdb op report analyze` does that."
+        ),
+    ),
+    Command(
         ("op", "report", "cluster"),
         "set_report_cluster",
         OPERATOR,
