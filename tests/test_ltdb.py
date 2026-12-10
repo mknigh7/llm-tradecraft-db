@@ -69,6 +69,7 @@ def test_the_skill_file_matches_the_commands() -> None:
         "In technical\n  details and names it is matched as written",
         "Each behavior says `verified` true\nor false",
         "`ltdb counts` says how",
+        "read on before counting or ranking what it\nlists",
     ):
         assert said in stored, said
     # A hit's passages are named as the CLI's answer names them.
@@ -777,3 +778,52 @@ def test_the_skill_prints_either_file(capsys) -> None:
     assert capsys.readouterr().out == skill.reference()
     assert main.main(["skill", "--install", "--reference"]) == 1
     assert "leave out --reference" in capsys.readouterr().err
+
+
+def test_a_list_cut_off_by_its_limit_says_so(ltdb, published) -> None:
+    status, out, _ = ltdb("reports", "--json")
+    ids = [row["id"] for row in json.loads(out)]
+    assert status == 0 and len(ids) >= 3
+    # The page is as long as was asked for and more follow: the note says
+    # how to read on, apart from the answer, which stays a list.
+    status, out, error = ltdb("reports", "--limit", 1, "--json")
+    assert [row["id"] for row in json.loads(out)] == ids[:1]
+    assert error == (
+        f"note: the list stops at 1, the limit; there are more. Give --before {ids[0]} for the "
+        "next page, or raise --limit (200 at most).\n"
+    )
+    status, out, error = ltdb("reports", "--limit", 1, "--before", ids[0])
+    assert status == 0 and f"Give --before {ids[1]} for the next page" in error
+    # The last page, even a full one, has no note.
+    status, out, error = ltdb("reports", "--limit", 1, "--before", ids[-1] + 1, "--json")
+    assert (status, len(json.loads(out)), error) == (0, 1, "")
+    # A list shorter than its limit is not followed by a second request.
+    ltdb.sent.clear()
+    status, out, error = ltdb("reports", "--limit", 200)
+    assert (status, error, len(ltdb.sent)) == (0, "", 1)
+
+
+def test_a_list_paged_by_attack_id_says_the_id_to_go_on_from(capsys) -> None:
+    techniques = ["T1003", "T1005"]
+    sent: list[str] = []
+
+    def send(method, url, headers, body):
+        sent.append(url.removeprefix(BASE))
+        after = url.split("after=")[1] if "after=" in url else ""
+        rows = [{"attack_id": attack_id} for attack_id in techniques if attack_id > after]
+        return 200, {"content-type": "application/json"}, json.dumps(rows[:1]).encode()
+
+    def run(*argv: str) -> tuple[str, str]:
+        status = main.main(
+            list(argv), client_factory=lambda: api.Client(api.Config(BASE, "k"), send=send)
+        )
+        captured = capsys.readouterr()
+        assert status == 0
+        return captured.out, captured.err
+
+    out, error = run("techniques", "--limit", "1", "--json")
+    assert json.loads(out) == [{"attack_id": "T1003"}]
+    assert "Give --after T1003 for the next page" in error
+    assert sent == ["/techniques?limit=1", "/techniques?limit=1&after=T1003"]
+    out, error = run("techniques", "--limit", "1", "--after", "T1003", "--json")
+    assert (json.loads(out), error) == ([{"attack_id": "T1005"}], "")

@@ -172,6 +172,7 @@ before relying on it.
 - **No command downloads a report's original file, and none waits for a job to finish.**
 - **Evidence across reports takes one command per report.** The commands of a technique across reports need one `evidence` call for each report `technique-reports` lists; several `--lines` ranges are several requests.
 - **`evidence --q` keeps every technical detail of a behavior that has the text**, so a common word returns many. Nothing groups a report's behaviors by tactic.
+- **A list's answer does not say it was cut off.** The API's list endpoints return a bare array. When a page is as long as its limit, the client asks for one row more and, if there is one, writes a note to the error output with the `--before` or `--after` of the next page; the output itself stays the array. `op keys` (100 by default, its own shape) and `op feed-items` (paged by offset) give no note.
 - **Text output is a plain indented listing for most commands**, and the compact output does not describe its own keys.
 - **`--full` names a search's passages differently.** The compact `--json` gives a hit's passages as `matched`, each with one `cite`; `--full` gives the API's `snippets`, with the place in separate fields. The skill names the compact keys only.
 - **SKILL.md does not say what `--rollup` does.** Its count by actor uses it, and only `reference.md` says that it counts a sub-technique as its parent; a reader who does not open that file can take a parent's row for reports mapped to the parent itself.

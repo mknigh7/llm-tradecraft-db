@@ -35,6 +35,12 @@ lists) for compact JSON. Read text (`source`, `enriched`) without it.
 `--full` gives the API's whole answer when the compact form leaves out
 something needed. `ltdb COMMAND --help` describes any command.
 
+A list (`entities`, `reports`, `techniques`, and the others) returns 50
+items unless `--limit` says otherwise, 200 at most. When it stops there
+with more after it, a note on the error output gives the `--before` or
+`--after` for the next page: read on before counting or ranking what it
+lists.
+
 If a command says no server or key is configured, ask the user to run
 `ltdb login`. Never ask for the key or put one on a command line.
 
