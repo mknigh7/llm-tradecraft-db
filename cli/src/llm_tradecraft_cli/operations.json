@@ -808,6 +808,18 @@
    "returns": "json",
    "url": "/reports/{report_id}/mappings"
   },
+  "redescribe_report_figure": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "ordinal",
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/figures/{ordinal}/descriptions"
+  },
   "remap_attack_mappings": {
    "body": null,
    "header": [],

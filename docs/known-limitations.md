@@ -66,7 +66,7 @@ before relying on it.
 - **The HTML converter drops image captions (`figcaption`).**
 - **Figure capture has blind spots.** An image reference inside an indented code block is captured as a figure (only fenced blocks and code spans count as code); a reference-style image (`![caption][label]`) is not captured. Capture was never run against live image hosts in the automated tests.
 - **Figures cannot be added by hand, and a capture that succeeded cannot be run again.**
-- **A figure's description is redone, not edited.** `ltdb op report redescribe` asks the figure model again for one figure of a `ready` report; no one can write a description by hand, and the earlier description is not kept. The evidence is not extracted again: a behavior or a detail drawn from the old description stays until `ltdb op report analyze`.
+- **A figure's description is redone, not edited.** `ltdb op report redescribe` asks the figure model again for one figure of a `ready` report; no one can write a description by hand, and the earlier description is not kept. The evidence is not extracted again: a behavior or a detail drawn from the old description stays until `ltdb op report analyze`. Nor is the report scored again: a figure described for the first time this way leaves the quality score as it was, which counted the figure as undescribed, until the report is analyzed again.
 - **Figure decisions are one request each**; there is no batch decision.
 
 ### Model stages
