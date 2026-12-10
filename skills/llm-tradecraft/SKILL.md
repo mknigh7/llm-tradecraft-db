@@ -147,7 +147,10 @@ the database holds: say how many were counted, and that a model made
 the mappings. The database does not record a victim's sector or country.
 Such a question can be counted only when `ltdb tags` shows that reports
 are tagged for it; otherwise say so, and do not count the hits of a
-query in its place.
+query in its place. `search --technique ID` with the same filters lists
+the reports behind a row, 50 at most. It also finds the technique's
+sub-techniques and the IDs it replaced, so it can list more reports than
+the row counts.
 
 ```
 ltdb technique-counts --from 2026-03-01 --json
@@ -167,7 +170,8 @@ ltdb search "certutil urlcache" --exact --json
 Which commands does a report give, or what does it say of one thing? Ask
 the evidence for that part: the technical details of a kind, or the
 items with a text in them, such as a technique's ID or a tool's name.
-Both together give the details of that kind that have the text.
+Both together give the details of that kind that have the text, in
+themselves or in the behavior they belong to.
 
 ```
 ltdb evidence REPORT_ID --kind command_line --kind script --json
