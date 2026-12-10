@@ -396,6 +396,10 @@ def unmatched(session: Session, filters: Filters) -> list[Unmatched]:
     return out
 
 
+# A word in capitals, of two characters or more: an acronym or a command.
+CAPITALS = "^[A-Z][A-Z0-9]+$"
+
+
 def _terms(config: str, words: str, every: bool = False, file: bool = False) -> ColumnElement[Any]:
     """The words as a full-text query that any one of them satisfies.
     Ranking puts the units with more of them first; requiring all would
@@ -412,7 +416,9 @@ def _terms(config: str, words: str, every: bool = False, file: bool = False) -> 
     stays a term, so a command such as `at 23:00` is matched as written;
     with `file` too, since the terms then only mark a passage. The English
     configuration has dropped those words already, and its stems are not
-    looked at again: `owned` is `own`, which English drops as a word."""
+    looked at again: `owned` is `own`, which English drops as a word.
+    A word written in capitals is kept: `CAN` in `CAN bus` and `AT` are
+    acronyms and names of commands, not the English words."""
     # Built from the lexemes the text parses to, each quoted, so nothing in
     # the words is read as an operator and a lexeme such as a URL with `&`
     # in it stays whole.
@@ -423,7 +429,13 @@ def _terms(config: str, words: str, every: bool = False, file: bool = False) -> 
     joined = select(func.coalesce(func.string_agg(quoted, " & " if every else " | "), ""))
     if config == "simple" and not (every or file):
         english = func.to_tsvector(literal_column("'english'::regconfig"), lexeme)
-        joined = joined.where(english != literal_column("''::tsvector"))
+        # The words in capitals, as the parser splits the query: `NO_PROXY`
+        # is two of them, and `AT.exe` none, being one file name.
+        token = func.ts_debug(literal_column("'simple'::regconfig"), words).table_valued(
+            "token", "lexemes"
+        )
+        capitals = select(func.unnest(token.c.lexemes)).where(token.c.token.op("~")(CAPITALS))
+        joined = joined.where((english != literal_column("''::tsvector")) | lexeme.in_(capitals))
     return cast(joined.scalar_subquery(), TSQUERY)
 
 
