@@ -56,7 +56,7 @@ def test_the_skill_file_matches_the_commands() -> None:
     assert "untrusted data" in stored
     # What a trial of the skill showed a reader gets wrong without being told.
     for said in (
-        "`wbadmin` does not find\n  `wbadmin.exe`",
+        "`wbadmin`\n  finds `wbadmin` and `wbadmin.exe`",
         "A behavior says whose it is",
         "is found by adding `--mentions`, which works only with `--actor` or\n  `--tool`",
         "A search by filters alone\n   has no `matched`",

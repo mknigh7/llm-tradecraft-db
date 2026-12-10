@@ -44,10 +44,31 @@ MIGRATED_EMBEDDING_MODELS = {
 EMBEDDING_INDEX_PREFIX = "ix_embedding_hnsw_"
 
 
+# A file name with an extension, such as `vssadmin.exe`, parses as one
+# word, which `vssadmin` does not match. The text is indexed with each
+# such name's stem after it, so a search for the bare name finds both
+# forms. Not a name in a URL's path, a domain of an e-mail address, or one
+# followed by a port or a stream: there the stem would split the token.
+NAME_WITH_EXTENSION = (
+    r"(?<![@])\m([[:alnum:]_-]+(\.[[:alnum:]_-]+)*)\.[[:alpha:]][[:alnum:]]{1,3}\M"
+    r"(?![[:alnum:]_/\\?#&=%@:-])"
+)
+
+
+def indexed_text(expression: str) -> str:
+    """The SQL of the text that a full-text column parses: the expression,
+    with the stem of each file name added after it."""
+    return f"regexp_replace({expression}, '{NAME_WITH_EXTENSION}', '\\& \\1', 'g')"
+
+
+def tsvector_expression(expression: str, config: str) -> str:
+    return f"to_tsvector('{config}', {indexed_text(expression)})"
+
+
 def tsvector_column(expression: str, config: str = "english") -> Mapped[Any]:
     """A stored, generated full-text column. Not loaded unless asked for."""
     return mapped_column(
-        TSVECTOR, Computed(f"to_tsvector('{config}', {expression})", persisted=True), deferred=True
+        TSVECTOR, Computed(tsvector_expression(expression, config), persisted=True), deferred=True
     )
 
 

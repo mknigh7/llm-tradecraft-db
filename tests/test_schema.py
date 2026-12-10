@@ -64,6 +64,39 @@ def test_check_constraints_match_models(engine: Engine) -> None:
             assert actual == expected, table.name
 
 
+GENERATED = text(
+    "SELECT a.attname, pg_get_expr(d.adbin, d.adrelid) FROM pg_attribute a"
+    " JOIN pg_attrdef d ON (d.adrelid, d.adnum) = (a.attrelid, a.attnum)"
+    " WHERE a.attgenerated = 's' AND a.attrelid = CAST(:table AS regclass)"
+)
+
+
+def test_generated_columns_match_models(engine: Engine) -> None:
+    """Autogenerate does not compare a generated column's expression either,
+    as of the full-text columns; compared the same way as the checks."""
+    compared = 0
+    with engine.connect() as connection:
+        for table in Base.metadata.tables.values():
+            computed = [column for column in table.columns if column.computed is not None]
+            if not computed:
+                continue
+            connection.execute(text(f'CREATE TEMP TABLE probe (LIKE public."{table.name}")'))
+            for column in computed:
+                connection.execute(text(f'ALTER TABLE probe DROP COLUMN "{column.name}"'))
+                connection.execute(
+                    text(
+                        f'ALTER TABLE probe ADD COLUMN "{column.name}" {column.type.compile()}'
+                        f" GENERATED ALWAYS AS ({column.computed.sqltext}) STORED"
+                    )
+                )
+                compared += 1
+            expected = dict(connection.execute(GENERATED, {"table": "probe"}).all())
+            actual = dict(connection.execute(GENERATED, {"table": f'public."{table.name}"'}).all())
+            connection.execute(text("DROP TABLE probe"))
+            assert actual == expected, table.name
+    assert compared >= 5
+
+
 UPDATE, DELETE, ANY_CHANGE = {"UPDATE"}, {"DELETE"}, {"INSERT", "UPDATE", "DELETE"}
 EXPECTED_TRIGGERS = {
     ("blob", "blob_immutable"): UPDATE,

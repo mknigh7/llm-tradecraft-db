@@ -295,6 +295,46 @@ def test_every_word_can_be_required(client: TestClient, keys, corpus, embedder) 
     assert [hit["words"] for hit in listed["results"]] == [None] * 4
 
 
+def test_a_file_name_is_found_without_its_extension(
+    client: TestClient, keys, corpus, committed
+) -> None:
+    prose = corpus(
+        "Prose",
+        sections=[(None, r"It ran C:\Windows\System32\vssadmin.exe Delete Shadows /all.", 20)],
+    )
+    detail = corpus("Detail", sections=[(None, "Nothing of note.", 21)])
+    bare = corpus("Bare", sections=[(None, "It ran vssadmin delete shadows.", 22)])
+    corpus(
+        "Elsewhere",
+        sections=[(None, "Mail went to ops@vssadmin.com from http://vssadmin.org/run.exe?x=1", 23)],
+    )
+    with committed() as session:
+        extraction = extraction_of(session, detail)
+        extraction.technical_details.append(
+            TechnicalDetail(
+                kind="command_line",
+                value="cmd.exe /c vssadmin.exe Delete Shadows /all /quiet",
+                start_line=1,
+                end_line=1,
+            )
+        )
+        session.commit()
+
+    def exact(query: str) -> list[int]:
+        body = {"query": query, "all_words": True, "filters": {}}
+        response = client.post("/search", headers=keys["reader"], json=body)
+        assert response.status_code == 200, response.text
+        return sorted(ids(response.json()))
+
+    # The bare name finds it with its extension, in prose and in a detail.
+    assert exact("vssadmin delete shadows") == sorted([prose, detail, bare])
+    # The name with its extension finds only that form.
+    assert exact("vssadmin.exe delete shadows") == sorted([prose, detail])
+    # No stem is taken from an address's domain or from a URL's path.
+    assert exact("vssadmin") == sorted([prose, detail, bare])
+    assert exact("run") == []
+
+
 def test_every_kind_of_evidence_can_match(client: TestClient, keys, corpus, committed) -> None:
     report_id = corpus("Evidence", sections=[(None, "Nothing of note.", 70)])
     with committed() as session:

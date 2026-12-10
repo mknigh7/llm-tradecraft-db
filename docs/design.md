@@ -2574,7 +2574,12 @@ Sections, behaviors, and figures use English stemming. Technical details and
 mentions use the `simple` configuration: they are tokenized and lowercased
 but not stemmed, so `schtasks` does not match `schtask`. This is still
 full-text search, not literal matching; punctuation inside a path or command
-line splits it into tokens.
+line splits it into tokens. A file name with an extension parses as one
+token, so each column indexes the text with the name's stem after the name:
+`vssadmin.exe` is indexed as `vssadmin.exe` and `vssadmin`, and a search for
+`vssadmin` finds it (migration 0019). The stem is added only where the name
+ends a token, not in a URL's path, an e-mail address's domain, or before a
+`:`; an extension is two to four letters and digits, the first a letter.
 
 ### 7.1a Embeddings
 
@@ -2826,10 +2831,10 @@ reports, of which one report takes at most three:
   Without it a query for `schtasks` on the first fifty reports put the
   four reports that write the word at places 1, 3, 13, and 20 among 29,
   with nothing to tell them from the others. The terms are still what
-  the text parses to, in the unit's own configuration, so `schtasks`
-  does not find `schtasks.exe`, the words need not be next to each
-  other, and in a section, a behavior, or a figure a stop word of
-  English (`the`, `where`) is no term and is not required: `where
+  the text parses to, in the unit's own configuration, so `schtasks.exe`
+  does not find `schtasks` (though `schtasks` finds both), the words
+  need not be next to each other, and in a section, a behavior, or a
+  figure a stop word of English (`the`, `where`) is no term and is not required: `where
   python` finds a section with `python` alone. The quality threshold
   applies as always, so an empty result with `below_quality` above zero
   is not an absence. Without a query it changes nothing.
@@ -3350,8 +3355,8 @@ without the server's.
     report linked to it (`known` in the response's `unmatched`), from a
     name it does not have. The hint for the text gives `--exact`.
   - The skill says: that `--exact` matches a word's other forms and
-    reads a name with an extension as one word (`wbadmin` does not find
-    `wbadmin.exe`); that a report found by an actor may only mention
+    that a name's bare form finds it with its extension (`wbadmin` finds
+    `wbadmin.exe`, since migration 0019); that a report found by an actor may only mention
     it; what `evidence` holds, with `limitations` and the kinds of a
     technical detail; that a brief is a draft to check against its
     citations; and that only `ready` reports are searched, with
@@ -4453,6 +4458,7 @@ log (section 12) and the deferred list (section 13).
 | 2026-12-08 | Code that a step carries over from another step is said apart from code that no behavior holds (section 8.1d; prompt unchanged). The first real draft with `brief-2` (6 behaviors, 11 quotes, all found) reported three pieces of code as not found, and each was in an earlier step's behavior: a later step refers back to an earlier one. A step now has `elsewhere`, the code with the other steps' behaviors that hold it, shown without the warning; `unsourced` keeps what no behavior of the brief's steps holds. |
 | 2026-12-08 | Techniques are counted (section 8.1b): `POST /search/techniques` and `ltdb technique-counts` give the techniques of the reports that a search's filters pick, by number of reports. Chosen: the report is the unit and every report counts the same; `activities` beside it counts a cluster once; every active mapping counts, inferred or not; a revoked ID counts under its replacement; `rollup` counts a sub-technique as its technique; no query. Weights, recency decay, trends over time, and the victim's sector stay out (section 13). No migration. |
 | 2026-12-07 | Behaviors say whose they are (`attribution-1`, sections 6.11 and 7.3a, migration 0018). A stage of its own after technique mapping asks a model, for each behavior, which of the report's names it belongs to: the actor the report says did it and the software it was done with. Chosen over a field in the extraction document, with the user, because a stage can be run over published evidence without making new behaviors, which would lose what operators verified and linked, and because the extraction prompt, just tuned, stays as it is; the cost is one more request for a report. A pair is of a behavior and a mention, so name decisions change nothing in it. Search's `actors` and `tools` filters now match by behaviors; `mentions: true` gives the old matching, and a report with no run is matched as before until `llm-tradecraft-admin attribution queue` has covered it. `behavior_tool`, which only test data wrote, is dropped. Not tried on real reports yet. |
+| 2026-12-10 | A file name is found by its bare name (section 7.1, migration 0019). Each full-text column indexes the text with the stem of every name with an extension after it, so `vssadmin delete shadows` finds `vssadmin.exe Delete Shadows`; before, a trial of the skill found that report only by `vssadmin.exe`. The query is not changed, so `vssadmin.exe` still finds only that form. Not stemmed: a name in a URL's path, an e-mail address's domain, one before `:`. |
 
 ## 13. Deferred
 

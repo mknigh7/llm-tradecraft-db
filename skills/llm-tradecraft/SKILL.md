@@ -67,8 +67,9 @@ matched as the text search reads them, not letter by letter:
   other forms: `deleted` finds `delete` and `deletes`. In technical
   details and names it is matched as written. Judge an exact hit by
   its `matched` too.
-- A name with an extension is one word: `wbadmin` does not find
-  `wbadmin.exe`. Search for both forms before calling a name absent.
+- A name with an extension is found by its bare name too: `wbadmin`
+  finds `wbadmin` and `wbadmin.exe`, but `wbadmin.exe` finds only
+  `wbadmin.exe`. Give the bare name, unless only that file is meant.
 - Common English words (`the`, `where`, `at`) are not counted in prose,
   so give the distinctive words; a query of such words alone, as for
   the `at` command, proves nothing.
