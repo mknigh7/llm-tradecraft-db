@@ -52,6 +52,8 @@ def test_the_skill_file_matches_the_commands() -> None:
         "is found by adding `--mentions`, which works only with `--actor` or\n  `--tool`",
         "A search by filters alone\n   has no `matched`",
         "`--platform` is the platform of a report's technical details",
+        "(a tool or a malware family)",
+        "`ltdb figure`\ngives both before a figure hit is set aside",
         "search by `--tool` too",
         "With `--kind`: the details of that kind that have the text.",
         "In technical\n  details and names it is matched as written",

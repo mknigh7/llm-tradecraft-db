@@ -171,6 +171,7 @@ before relying on it.
 - **Evidence across reports takes one command per report.** The commands of a technique across reports need one `evidence` call for each report `technique-reports` lists; several `--lines` ranges are several requests.
 - **`evidence --q` keeps every technical detail of a behavior that has the text**, so a common word returns many. Nothing groups a report's behaviors by tactic.
 - **Text output is a plain indented listing for most commands**, and the compact output does not describe its own keys.
+- **`--full` names a search's passages differently.** The compact `--json` gives a hit's passages as `matched`, each with one `cite`; `--full` gives the API's `snippets`, with the place in separate fields. The skill names the compact keys only.
 - **`known` reads aliases.** An entity whose own name has no alias row would not be reported as known by that name (every creation path gives it one).
 - **The skill was tried on a handful of checkable questions**, by sessions on the model that wrote it. It tells the model to go by each behavior's `actors` and `tools`, and to check them against the cited lines; that advice has not been tried by a session since behaviors were attributed.
 

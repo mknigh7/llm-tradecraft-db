@@ -48,7 +48,9 @@ in words:
 A question in plain language seldom has all its words in one passage, so
 `some` and `none` are not "no match". Judge those hits by their
 `matched`: a report whose passages do not hold the term or the idea is
-not a match.
+not a match. A figure's passage shows the start of its description, and
+the words may be only in the text read from the picture: `ltdb figure`
+gives both before a figure hit is set aside.
 
 For a literal string (a command, a file name, a registry key) add
 `--exact`: only reports with a passage that holds every word of the
@@ -71,8 +73,9 @@ analyzed report has those words together in one passage; with
 
 How the filters match:
 
-- `--actor` and `--tool` match only a name the database has made an
-  entity, by its whole name or an alias. Many names in reports are not
+- `--actor` and `--tool` (a tool or a malware family) match only a name
+  the database has made an entity, by its whole name or an alias, in
+  any case. Many names in reports are not
   entities: built-in commands such as `vssadmin`, file names, a new
   actor's name. When a search finds nothing, the answer says which filter
   value matched no report; look for that name as the query instead.
