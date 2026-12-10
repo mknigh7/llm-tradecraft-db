@@ -2578,8 +2578,8 @@ line splits it into tokens. A file name with an extension parses as one
 token, so each column indexes the text with the name's stem after the name:
 `vssadmin.exe` is indexed as `vssadmin.exe` and `vssadmin`, and a search for
 `vssadmin` finds it (migration 0019). The stem is added only where the name
-ends a token, not in a URL's path, an e-mail address's domain, or before a
-`:`; an extension is two to four letters and digits, the first a letter.
+ends a token, not in a URL's path, an e-mail address's domain, before a
+`:`, or with a dot before or after the name; an extension is two to four letters and digits, the first a letter.
 
 ### 7.1a Embeddings
 

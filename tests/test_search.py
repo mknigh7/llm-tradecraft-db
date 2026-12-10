@@ -298,15 +298,21 @@ def test_every_word_can_be_required(client: TestClient, keys, corpus, embedder) 
 def test_a_file_name_is_found_without_its_extension(
     client: TestClient, keys, corpus, committed
 ) -> None:
+    intro = " ".join(f"word{n}" for n in range(40))
     prose = corpus(
         "Prose",
-        sections=[(None, r"It ran C:\Windows\System32\vssadmin.exe Delete Shadows /all.", 20)],
+        sections=[
+            (None, intro + r" It ran C:\Windows\System32\vssadmin.exe Delete Shadows /all.", 20)
+        ],
     )
     detail = corpus("Detail", sections=[(None, "Nothing of note.", 21)])
     bare = corpus("Bare", sections=[(None, "It ran vssadmin delete shadows.", 22)])
-    corpus(
+    elsewhere = corpus(
         "Elsewhere",
-        sections=[(None, "Mail went to ops@vssadmin.com from http://vssadmin.org/run.exe?x=1", 23)],
+        sections=[
+            (None, "Mail went to ops@vssadmin.com from http://vssadmin.org/run.exe?x=1", 23),
+            (None, "It kept vssadmin.exe.bak and wrote agent.exe.config.", 24),
+        ],
     )
     with committed() as session:
         extraction = extraction_of(session, detail)
@@ -320,11 +326,14 @@ def test_a_file_name_is_found_without_its_extension(
         )
         session.commit()
 
-    def exact(query: str) -> list[int]:
+    def search(query: str) -> dict:
         body = {"query": query, "all_words": True, "filters": {}}
         response = client.post("/search", headers=keys["reader"], json=body)
         assert response.status_code == 200, response.text
-        return sorted(ids(response.json()))
+        return response.json()
+
+    def exact(query: str) -> list[int]:
+        return sorted(ids(search(query)))
 
     # The bare name finds it with its extension, in prose and in a detail.
     assert exact("vssadmin delete shadows") == sorted([prose, detail, bare])
@@ -333,6 +342,13 @@ def test_a_file_name_is_found_without_its_extension(
     # No stem is taken from an address's domain or from a URL's path.
     assert exact("vssadmin") == sorted([prose, detail, bare])
     assert exact("run") == []
+    # Nor from a name with a dot after it, whose stem is no bare name: the
+    # name stays whole, and `vssadmin.exe` is not found in its backup.
+    assert exact("agent.exe.config") == [elsewhere]
+    assert exact("vssadmin.exe") == sorted([prose, detail])
+    # The passage shown is the one with the name, not the section's start.
+    (hit,) = [hit for hit in search("vssadmin")["results"] if hit["id"] == prose]
+    assert "vssadmin.exe" in hit["snippets"][0]["text"]
 
 
 def test_every_kind_of_evidence_can_match(client: TestClient, keys, corpus, committed) -> None:
