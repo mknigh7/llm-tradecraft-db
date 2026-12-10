@@ -849,3 +849,7 @@ def test_a_list_filter_says_what_it_matches(ltdb, published, committed) -> None:
     assert status == 0 and [row["id"] for row in json.loads(out)] == [published.panda]
     status, out, _ = ltdb("procedures", "--q", "each user logon", "--json")
     assert status == 0 and [row["id"] for row in json.loads(out)] == [published.procedure]
+    # A text that neither holds finds nothing: the filters are applied.
+    for words in (("entities", "--q", "no such actor"), ("procedures", "--q", "no such step")):
+        status, out, _ = ltdb(*words, "--json")
+        assert (status, json.loads(out)) == (0, []), words
