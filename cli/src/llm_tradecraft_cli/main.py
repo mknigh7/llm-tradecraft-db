@@ -1,6 +1,7 @@
 """The `ltdb` command."""
 
 import argparse
+import dataclasses
 import getpass
 import os
 import sys
@@ -140,7 +141,55 @@ def build_request(command: Command, args: argparse.Namespace, spec: dict[str, An
     return request
 
 
-def _run(command: Command, args: argparse.Namespace, client: api.Client) -> str:
+# What a list returns when no --limit is given, and the most it returns.
+PAGE_SIZE, MAX_PAGE = 50, 200
+# How the next page of a list is asked for: by the option, and the field of
+# the last row that it takes.
+_CURSORS = {"before": "id", "after": "attack_id"}
+
+
+def _more(
+    command: Command,
+    args: argparse.Namespace,
+    request: Request,
+    answer: Any,
+    call: Callable[[Request], Any],
+) -> str | None:
+    """What to say when a list stopped at its limit with more after it.
+
+    A list's answer does not say so itself. A page as long as was asked for
+    is followed by a request for one row more: there is more only if that
+    finds one."""
+    if not isinstance(answer, list) or not answer or not isinstance(answer[-1], dict):
+        return None
+    taken = {arg.name for arg in command.args}
+    query = api.operations()[command.operation]["query"]
+    for name, field in _CURSORS.items():
+        if name in query and f"--{name}" in taken and "--limit" in taken:
+            break
+    else:
+        return None
+    last = answer[-1].get(field)
+    if last is None or len(answer) < (args.limit or PAGE_SIZE):
+        return None
+    try:
+        after = call(dataclasses.replace(request, query=request.query | {name: last, "limit": 1}))
+    except api.CliError:
+        # Not known: said as possible, so the list is not taken as whole.
+        after, there = True, "there may be more"
+    else:
+        there = "there are more"
+    if not after:
+        return None
+    raise_limit = f", or raise --limit ({MAX_PAGE} at most)" if len(answer) < MAX_PAGE else ""
+    return (
+        f"note: the list stops at {len(answer)}, the limit; {there}. "
+        f"Give --{name} {last} for the next page{raise_limit}."
+    )
+
+
+def _run(command: Command, args: argparse.Namespace, client: api.Client) -> tuple[str, str | None]:
+    """The output, and a note for the error output."""
     request = build_request(command, args, api.operations()[command.operation])
     if command.prepare is not None:
         command.prepare(args, request)
@@ -155,6 +204,11 @@ def _run(command: Command, args: argparse.Namespace, client: api.Client) -> str:
         )
 
     answer = call(request) if command.fetch is None else command.fetch(call, args, request)
+    note = _more(command, args, request, answer, call)
+    return _output(command, args, answer), note
+
+
+def _output(command: Command, args: argparse.Namespace, answer: Any) -> str:
     if isinstance(answer, bytes):
         try:
             Path(args.out).write_bytes(answer)
@@ -217,7 +271,10 @@ def main(argv: Sequence[str] | None = None, client_factory: ClientFactory | None
             print(args.special(args, client_factory))
         else:
             client = client_factory() if client_factory else make_client(api.load_config())
-            print(_run(args.definition, args, client))
+            output, note = _run(args.definition, args, client)
+            print(output)
+            if note:
+                print(note, file=sys.stderr)
     except api.CliError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
