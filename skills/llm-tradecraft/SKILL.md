@@ -21,7 +21,8 @@ If a command says no server or key is configured, ask the user to run
 ## Search, then fetch
 
 1. **Search** for reports. A hit is a report with the passages that
-   matched and where each is.
+   matched, in its `matched`: each has a `kind`, its `text`, and a `cite`
+   that says where it is.
 2. **Fetch** what is needed from a hit by the report's ID: `ltdb evidence`
    for the extracted behaviors and details, `ltdb enriched` for the whole
    text with figure descriptions, `ltdb source --lines` for a few lines.
@@ -44,8 +45,8 @@ in words:
   far that is.
 
 A question in plain language seldom has all its words in one passage, so
-`some` and `none` are not "no match". Judge those hits by their matched
-passages: a report whose passages do not hold the term or the idea is
+`some` and `none` are not "no match". Judge those hits by their
+`matched`: a report whose passages do not hold the term or the idea is
 not a match.
 
 For a literal string (a command, a file name, a registry key) add
@@ -56,7 +57,7 @@ matched as the text search reads them, not letter by letter:
 - In a report's prose (sections, behaviors, figures) a word matches its
   other forms: `deleted` finds `delete` and `deletes`. In technical
   details and names it is matched as written. Judge an exact hit by
-  its passages too.
+  its `matched` too.
 - A name with an extension is one word: `wbadmin` does not find
   `wbadmin.exe`. Search for both forms before calling a name absent.
 - Common English words (`the`, `where`, `at`) are not counted in prose,
@@ -78,10 +79,13 @@ How the filters match:
   or done with the tool. A report that only names it, as in a comparison,
   is found with `--mentions`. A report whose behaviors no model has
   attributed yet is found by the name alone: see the first task below.
-- `--technique` takes an ATT&CK ID. `ltdb techniques --q` finds the ID of
-  a name.
+- `--technique` takes an ATT&CK ID, such as T1053 or T1053.005, and
+  includes its sub-techniques. `ltdb techniques --q` finds the ID of a
+  name.
 - `--platform` and `--publisher` match every value with the given words
   in it: `--platform Linux` also finds `Linux/ESXi`.
+- `--actor`, `--tool`, `--technique`, `--platform`, and `--tag` can be
+  given more than once: a report then matches all of them.
 
 A report is a few thousand to fifty thousand tokens. Read `evidence`
 first; fetch the full text only for the reports that matter. Evidence
@@ -145,9 +149,9 @@ ltdb search --technique T1053.005 --from 2026-03-01 --json
 ```
 
 Where does a command, a file, or a registry key appear? Give its
-distinctive words as the query, with `--exact`. A matched passage of the
-kind `command_line` is a command a model took from the report: quote it
-from the cited lines or figure, not from the passage.
+distinctive words as the query, with `--exact`. A passage in `matched`
+whose `kind` is `command_line` is a command a model took from the report:
+quote it from the cited lines or figure, not from the passage.
 
 ```
 ltdb search "certutil urlcache" --exact --json
@@ -226,25 +230,19 @@ These need a key with the reader role. A positional argument in capitals is requ
 
 ### `search`
 
-Find reports by meaning, by words, and by filters. Each hit is a report with the passages that matched. A passage says where it is: `L120-L140` are lines of the report's text, `F3` is a figure. Fetch the report's text or evidence by its ID to read more. A hit lists at most 50 of the report's techniques, in order of ID; `more_techniques` says how many it leaves out. When nothing matches, the answer names each actor, tool, technique, platform, publisher, and tag given that no report matches.
+Find reports by meaning, by words, and by filters. Each hit is a report with the passages that matched, in `matched`: each has a `kind`, its `text`, and a `cite` that says where it is: `L120-L140` are lines of the report's text, `F3` is a figure. Fetch the report's text or evidence by its ID to read more. A hit lists at most 50 of the report's techniques, in order of ID; `more_techniques` says how many it leaves out. When nothing matches, the answer names each actor, tool, technique, platform, publisher, and tag given that no report matches.
 
 ```
 ltdb search [QUERY] [--actor ACTOR]... [--tool TOOL]... [--mentions] [--technique TECHNIQUE]... [--platform PLATFORM]... [--tag TAG]... [--publisher PUBLISHER] [--from FROM] [--to TO] [--cluster CLUSTER] [--verified | --no-verified] [--min-quality MIN_QUALITY] [--exact] [--limit LIMIT]
 ```
 
-- `--actor`: An actor's whole name or alias, in any case. Only a name the database has made an entity matches. A report matches when a behavior of it is attributed to the actor; see `--mentions`. Repeated: all of them.
-- `--tool`: A tool's or malware family's whole name or alias, in any case. Only a name the database has made an entity matches. A report matches when a behavior of it was done with the tool; see `--mentions`. Repeated: all of them.
-- `--mentions`: With `--actor` or `--tool`: also the reports that only name it, in a comparison or a list, with no behavior of it.
-- `--technique`: An ATT&CK ID such as T1053 or T1053.005; a technique includes its sub-techniques. Repeated: reports mapped to all of them.
-- `--platform`: A platform of the technical details, such as Windows or ESXi. Matches every platform with these words in it. Repeated: all of them.
+- `--actor`, `--tool`, `--mentions`, `--technique`, `--platform`, `--publisher`, `--exact`: as "Search, then fetch" above explains.
 - `--tag`: A tag, as `key` or `key=value`. Repeated: all of them.
-- `--publisher`: Words of the publisher's name.
 - `--from`: Published on or after this date, as 2026-03-01.
 - `--to`: Published on or before this date.
 - `--cluster`: Only reports of this cluster, by its ID.
 - `--verified`: Only reports with a behavior an operator verified (or, with `--no-verified`, without one).
 - `--min-quality`: The lowest quality score to return, from 0 to 1. 0 returns everything; left out, low-quality reports are hidden and counted.
-- `--exact`: Only reports with a passage that holds every word of the query; nothing is matched by meaning. For a command, a file name, or a registry key. In prose a word matches its other forms (`deleted` for `delete`) and common English words such as `the` or `where` are not counted; technical details and names are matched as written. A name with an extension is one word (`wbadmin` does not find `wbadmin.exe`).
 - `--limit`: How many items to return.
 
 ### `evidence`
@@ -277,7 +275,7 @@ The same text with each figure's description and OCR inserted where it appears. 
 ltdb enriched REPORT_ID [--lines LINES]
 ```
 
-- `--lines`: A line, a range, or several of them with commas between, as `120`, `120-140`, or `120-140,200`. A citation can be given as it is written: `L120-L140`.
+- `--lines`: as under `source`.
 
 ### `techniques`
 
@@ -290,7 +288,7 @@ ltdb techniques [--q Q] [--version VERSION] [--after AFTER] [--limit LIMIT]
 - `--q`: Only techniques whose ID, name, or parent's name contains this text, ignoring case.
 - `--version`: An imported ATT&CK release instead of the current one.
 - `--after`: Only techniques with an ATT&CK ID after this one.
-- `--limit`: How many items to return.
+- `--limit`: as under `search`.
 
 ### `technique`
 
@@ -300,7 +298,7 @@ Look up an ATT&CK technique: name, tactics, description, sub-techniques.
 ltdb technique ATTACK_ID [--version VERSION]
 ```
 
-- `--version`: An imported ATT&CK release instead of the current one.
+- `--version`: as under `techniques`.
 
 ### `technique-reports`
 
@@ -311,7 +309,7 @@ ltdb technique-reports ATTACK_ID [--before BEFORE] [--limit LIMIT]
 ```
 
 - `--before`: Only items with an ID below this one, to read the next page.
-- `--limit`: How many items to return.
+- `--limit`: as under `search`.
 
 ### `technique-counts`
 
@@ -321,20 +319,10 @@ Count the techniques of the reports that a search's filters pick, most reported 
 ltdb technique-counts [--actor ACTOR]... [--tool TOOL]... [--mentions] [--technique TECHNIQUE]... [--platform PLATFORM]... [--tag TAG]... [--publisher PUBLISHER] [--from FROM] [--to TO] [--cluster CLUSTER] [--verified | --no-verified] [--min-quality MIN_QUALITY] [--rollup] [--limit LIMIT]
 ```
 
-- `--actor`: An actor's whole name or alias, in any case. Only a name the database has made an entity matches. A report matches when a behavior of it is attributed to the actor; see `--mentions`. Repeated: all of them.
-- `--tool`: A tool's or malware family's whole name or alias, in any case. Only a name the database has made an entity matches. A report matches when a behavior of it was done with the tool; see `--mentions`. Repeated: all of them.
-- `--mentions`: With `--actor` or `--tool`: also the reports that only name it, in a comparison or a list, with no behavior of it.
-- `--technique`: An ATT&CK ID such as T1053 or T1053.005; a technique includes its sub-techniques. Repeated: reports mapped to all of them.
-- `--platform`: A platform of the technical details, such as Windows or ESXi. Matches every platform with these words in it. Repeated: all of them.
-- `--tag`: A tag, as `key` or `key=value`. Repeated: all of them.
-- `--publisher`: Words of the publisher's name.
-- `--from`: Published on or after this date, as 2026-03-01.
-- `--to`: Published on or before this date.
-- `--cluster`: Only reports of this cluster, by its ID.
-- `--verified`: Only reports with a behavior an operator verified (or, with `--no-verified`, without one).
 - `--min-quality`: The lowest quality score to count, from 0 to 1. 0 counts every report; left out, low-quality reports are not counted.
 - `--rollup`: Count a sub-technique as its technique: T1059.001 as T1059.
 - `--limit`: How many techniques to return: 20 when left out, at most 200.
+- `--actor`, `--tool`, `--mentions`, `--technique`, `--platform`, `--tag`, `--publisher`, `--from`, `--to`, `--cluster`, `--verified`: as under `search`.
 
 ### `entities`
 
@@ -347,8 +335,8 @@ ltdb entities [--kind {actor,tool,malware}] [--source {attack,operator,model}] [
 - `--kind`: Only this kind.
 - `--source`: Only those ATT&CK lists, those an operator made, or those made from a model's answer about a name.
 - `--q`: Only items whose name contains this text, ignoring case.
-- `--before`: Only items with an ID below this one, to read the next page.
-- `--limit`: How many items to return.
+- `--before`: as under `technique-reports`.
+- `--limit`: as under `search`.
 
 ## Other reading commands
 

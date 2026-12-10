@@ -57,6 +57,18 @@ def test_the_skill_file_matches_the_commands() -> None:
         "`ltdb counts` says how",
     ):
         assert said in stored, said
+    # A hit's passages are named as the CLI's answer names them.
+    assert "`matched`" in stored and "query_words" in stored
+    # An option is described once; after that it is named.
+    reference = stored.split("## Main commands")[1].split("## Other reading commands")[0]
+    described = [
+        line
+        for line in reference.splitlines()
+        if line.startswith("- `--") and not line.endswith(("`.", "explains."))
+    ]
+    assert len(described) == len(set(described))
+    assert '`--exact`: as "Search, then fetch" above explains.' in reference
+    assert "`--cluster`, `--verified`: as under `search`." in reference
     # No command is broken over two lines: copied, it would be cut short.
     for line in stored.splitlines():
         assert line.startswith("```") or line.count("`") % 2 == 0, line
