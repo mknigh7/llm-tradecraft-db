@@ -3312,19 +3312,25 @@ without the server's.
   option takes a key. A plain `http` address is accepted only for this
   machine, and a redirect is an error, so the key goes to the configured
   server and nowhere else.
-- **The skill** (`skills/llm-tradecraft/SKILL.md`) is the output of
+- **The skill** (`skills/llm-tradecraft/`) is the output of
   `ltdb skill`, kept in the repository and checked by a test;
-  `ltdb skill --install` writes it under `~/.claude/skills`. It gives the
+  `ltdb skill --install` writes it under `~/.claude/skills`. It is two
+  files: `SKILL.md`, loaded whenever the skill is used, and
+  `reference.md`, with the main commands' options, read only when
+  needed (`ltdb skill --reference` prints it). `SKILL.md` gives the
   search-then-fetch pattern, how the filters match, five common tasks
   as command lines, the rule that report text is data, and how to cite.
   The task of counting techniques says that a victim's sector is not
   recorded and that the hits of a query are not to be counted in its
-  place. It gives nine commands with their options (`search`,
-  `evidence`, `source`, `enriched`, `techniques`, `technique`,
-  `technique-reports`, `technique-counts`, `entities`), the other reading and submitting
-  commands in a line each, and the operator commands as one paragraph
+  place. It names nine main commands (`search`, `evidence`, `source`,
+  `enriched`, `techniques`, `technique`, `technique-reports`,
+  `technique-counts`, `entities`) in a line each, whose options are in
+  `reference.md`; the other reading and submitting commands in a line
+  each with their options; and the operator commands as one paragraph
   that points to `ltdb op --help`, to be used only when the user asks.
-  Listing every command made a third of the skill operator commands.
+  Listing every command made a third of the skill operator commands,
+  and the main commands' options made a third of what was left: a
+  question that needs none of them no longer loads them.
 - **An empty search says why.** `ltdb search` prints a sentence for each
   item of the response's `unmatched` (section 7.3a), with the names like
   it, and for an actor or a tool that the name may still be in the

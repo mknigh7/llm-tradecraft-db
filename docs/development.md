@@ -133,7 +133,7 @@ again; the tests fail until they match:
 
 ```bash
 uv run python -m llm_tradecraft_db.api.client_spec > cli/src/llm_tradecraft_cli/operations.json
-uv run ltdb skill > skills/llm-tradecraft/SKILL.md
+uv run ltdb skill --install --dir skills
 ```
 
 The frontend's types are made from the same document
