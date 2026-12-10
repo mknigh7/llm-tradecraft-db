@@ -396,19 +396,21 @@ def unmatched(session: Session, filters: Filters) -> list[Unmatched]:
     return out
 
 
-def _terms(config: str, words: str, every: bool = False) -> ColumnElement[Any]:
+def _terms(config: str, words: str, every: bool = False, file: bool = False) -> ColumnElement[Any]:
     """The words as a full-text query that any one of them satisfies.
     Ranking puts the units with more of them first; requiring all would
     leave a question in plain language with no match. With `every`, all
     of them are required: for a command, a file name, or a registry key,
-    where a unit with one word of several is not what was asked for."""
+    where a unit with one word of several is not what was asked for.
+    With `file`, a term matches a file name whose stem it is: `vssadmin`
+    matches `vssadmin.exe`."""
     # Built from the lexemes the text parses to, each quoted, so nothing in
     # the words is read as an operator and a lexeme such as a URL with `&`
     # in it stays whole.
     parsed = func.to_tsvector(literal_column(f"'{config}'::regconfig"), words)
     lexeme = func.unnest(func.tsvector_to_array(parsed)).column_valued("lexeme")
     escaped = func.replace(func.replace(lexeme, "\\", "\\\\"), "'", "''")
-    quoted = literal("'") + escaped + literal("'")
+    quoted = literal("'") + escaped + literal(".':*" if file else "'")
     joined = select(
         func.coalesce(func.string_agg(quoted, " & " if every else " | "), "")
     ).scalar_subquery()
@@ -554,7 +556,11 @@ def _snippets(session: Session, units: set[tuple[str, int]], words: str) -> dict
     headline = func.ts_headline(
         "english",
         func.left(ReportSection.text, MAX_HEADLINE_SOURCE),
-        _terms("english", words),
+        # The column indexes a file name's stem beside it, and the text given
+        # here does not have it: without the file names whose stem a word
+        # is, unstemmed, `vssadmin` would not mark `vssadmin.exe` and the
+        # passage would be the section's start.
+        _terms("english", words).op("||")(_terms("simple", words, file=True)),
         HEADLINE,
     )
     for row in session.execute(

@@ -386,8 +386,9 @@ COMMANDS: tuple[Command, ...] = (
                 "is matched by meaning. For a command, a file name, or a registry key. "
                 "In prose a word matches its other forms (`deleted` for `delete`) and "
                 "common English words such as `the` or `where` are not counted; technical "
-                "details and names are matched as written. A name with an extension is "
-                "one word (`wbadmin` does not find `wbadmin.exe`).",
+                "details and names are matched as written. The bare name of a file "
+                "finds it with its extension too (`wbadmin` finds `wbadmin.exe`), but "
+                "not the other way round.",
                 to="",
                 flag="on",
             ),

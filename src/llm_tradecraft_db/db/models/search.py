@@ -44,10 +44,25 @@ MIGRATED_EMBEDDING_MODELS = {
 EMBEDDING_INDEX_PREFIX = "ix_embedding_hnsw_"
 
 
+# A file name with an extension, such as `vssadmin.exe`, parses as one
+# word, which `vssadmin` does not match. Each column therefore indexes the
+# stems of the text's file names after the text: `file_stems`, a function
+# of migration 0019, lists them. The text itself is parsed as it is, so a
+# stem only ever adds a match. A match by a stem ranks as if the stem
+# stood after the text, apart from the words around the name.
+
+
+def tsvector_expression(expression: str, config: str) -> str:
+    return (
+        f"to_tsvector('{config}', {expression})"
+        f" || to_tsvector('{config}', public.file_stems({expression}))"
+    )
+
+
 def tsvector_column(expression: str, config: str = "english") -> Mapped[Any]:
     """A stored, generated full-text column. Not loaded unless asked for."""
     return mapped_column(
-        TSVECTOR, Computed(f"to_tsvector('{config}', {expression})", persisted=True), deferred=True
+        TSVECTOR, Computed(tsvector_expression(expression, config), persisted=True), deferred=True
     )
 
 

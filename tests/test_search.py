@@ -295,6 +295,102 @@ def test_every_word_can_be_required(client: TestClient, keys, corpus, embedder) 
     assert [hit["words"] for hit in listed["results"]] == [None] * 4
 
 
+def test_a_file_name_is_found_without_its_extension(
+    client: TestClient, keys, corpus, committed
+) -> None:
+    intro = " ".join(f"word{n}" for n in range(40))
+    prose = corpus(
+        "Prose",
+        sections=[
+            (None, intro + r" It ran C:\Windows\System32\vssadmin.exe Delete Shadows /all.", 20)
+        ],
+    )
+    detail = corpus("Detail", sections=[(None, "Nothing of note.", 21)])
+    bare = corpus("Bare", sections=[(None, "It ran vssadmin delete shadows.", 22)])
+    elsewhere = corpus(
+        "Elsewhere",
+        sections=[
+            (None, "Mail went to ops@vssadmin.com.", 23),
+            (None, "It kept vssadmin.exe.bak and wrote agent.exe.config.", 24),
+            (None, "It fetched https://cdn.example.com/get/agent.exe;jsessionid=7e3d9a", 25),
+            (None, "It searched https://www.example.com/search?q=tool.exe+download", 28),
+        ],
+    )
+    certify = corpus("Certify", sections=[(None, intro + " They ran Certify.exe find.", 26)])
+    shell = corpus(
+        "Shell",
+        sections=[
+            (
+                None,
+                "Installed: PowerShellGet and PowerShellGet modules. "
+                + intro
+                + " The actor ran PowerShell to download.",
+                27,
+            )
+        ],
+    )
+    with committed() as session:
+        extraction = extraction_of(session, detail)
+        extraction.technical_details.append(
+            TechnicalDetail(
+                kind="command_line",
+                value="cmd.exe /c vssadmin.exe Delete Shadows /all /quiet",
+                start_line=1,
+                end_line=1,
+            )
+        )
+        extraction.technical_details.append(
+            TechnicalDetail(
+                kind="command_line",
+                value="cmd.exe /c whoami.exe&&hostname",
+                start_line=2,
+                end_line=2,
+            )
+        )
+        session.commit()
+
+    def search(query: str) -> dict:
+        body = {"query": query, "all_words": True, "filters": {}}
+        response = client.post("/search", headers=keys["reader"], json=body)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    def exact(query: str) -> list[int]:
+        return sorted(ids(search(query)))
+
+    # The bare name finds it with its extension, in prose and in a detail.
+    assert exact("vssadmin delete shadows") == sorted([prose, detail, bare])
+    # The name with its extension finds only that form.
+    assert exact("vssadmin.exe delete shadows") == sorted([prose, detail])
+    # No stem is taken from an address's domain, nor from a name with a
+    # dot after it, whose stem is no bare name: `vssadmin.exe` is not
+    # found in its backup.
+    assert exact("vssadmin") == sorted([prose, detail, bare])
+    assert exact("vssadmin.exe") == sorted([prose, detail])
+    # A name joined to an operator gives its stem.
+    assert exact("whoami hostname") == [detail]
+    # The text is indexed as it is, so a stem takes no match away: a URL
+    # with a file name in it is found whole, and by the name's stem.
+    for url in (
+        "https://cdn.example.com/get/agent.exe;jsessionid=7e3d9a",
+        "https://www.example.com/search?q=tool.exe+download",
+    ):
+        assert exact(url) == [elsewhere]
+    assert exact("agent.exe.config") == [elsewhere]
+    assert exact("tool") == [elsewhere]
+
+    # The passage shown is the one with the name, not the section's start.
+    def passage(query: str, report_id: int) -> str:
+        (hit,) = [hit for hit in search(query)["results"] if hit["id"] == report_id]
+        return hit["snippets"][0]["text"]
+
+    assert "vssadmin.exe" in passage("vssadmin", prose)
+    # The name as written marks it, though the word's English stem differs.
+    assert "Certify.exe" in passage("certify", certify)
+    # A longer name that starts with the word does not take the passage.
+    assert "ran PowerShell" in passage("PowerShell", shell)
+
+
 def test_every_kind_of_evidence_can_match(client: TestClient, keys, corpus, committed) -> None:
     report_id = corpus("Evidence", sections=[(None, "Nothing of note.", 70)])
     with committed() as session:
