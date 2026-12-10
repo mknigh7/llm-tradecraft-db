@@ -637,7 +637,7 @@ COMMANDS: tuple[Command, ...] = (
                 "model's answer about a name.",
                 choices=("attack", "operator", "model"),
             ),
-            TEXT,
+            Arg("--q", "Only those whose name or an alias contains this text, ignoring case."),
             BEFORE,
             LIMIT,
         ),
@@ -663,7 +663,15 @@ COMMANDS: tuple[Command, ...] = (
         "list_procedures",
         READER,
         "List procedures: specific ways of performing a technique that behaviors are linked to.",
-        (Arg("--technique", "Only procedures of this ATT&CK ID."), TEXT, BEFORE, LIMIT),
+        (
+            Arg("--technique", "Only procedures of this ATT&CK ID."),
+            Arg(
+                "--q",
+                "Only procedures whose name or description contains this text, ignoring case.",
+            ),
+            BEFORE,
+            LIMIT,
+        ),
     ),
     Command(
         ("tags",),

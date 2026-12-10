@@ -15,7 +15,8 @@ from test_campaigns import draft, model, request_draft  # noqa: F401
 from test_enrich import run
 
 from llm_tradecraft_db.api import client_spec, openapi_spec
-from llm_tradecraft_db.db.enums import TechnicalDetailKind
+from llm_tradecraft_db.db.enums import AliasSource, TechnicalDetailKind
+from llm_tradecraft_db.db.models import Entity, EntityAlias, Procedure
 
 ROOT = Path(__file__).parent.parent
 BASE = "https://tradecraft.test"
@@ -827,3 +828,24 @@ def test_a_list_paged_by_attack_id_says_the_id_to_go_on_from(capsys) -> None:
     assert sent == ["/techniques?limit=1", "/techniques?limit=1&after=T1003"]
     out, error = run("techniques", "--limit", "1", "--after", "T1003", "--json")
     assert (json.loads(out), error) == ([{"attack_id": "T1005"}], "")
+
+
+def test_a_list_filter_says_what_it_matches(ltdb, published, committed) -> None:
+    # `--q` of entities matches an alias too, and of procedures the description.
+    with committed() as session:
+        panda = session.get(Entity, published.panda)
+        panda.aliases.append(EntityAlias(alias="BRONZE HIGHLAND", source=AliasSource.OPERATOR))
+        session.get(Procedure, published.procedure).description = "Runs at each user logon."
+        session.commit()
+    helps = {
+        command.name: arg.help
+        for command in COMMANDS
+        for arg in command.args
+        if arg.name == "--q" and command.name in ("entities", "procedures")
+    }
+    assert "alias" in helps["entities"] and "description" in helps["procedures"]
+
+    status, out, _ = ltdb("entities", "--q", "bronze", "--json")
+    assert status == 0 and [row["id"] for row in json.loads(out)] == [published.panda]
+    status, out, _ = ltdb("procedures", "--q", "each user logon", "--json")
+    assert status == 0 and [row["id"] for row in json.loads(out)] == [published.procedure]
