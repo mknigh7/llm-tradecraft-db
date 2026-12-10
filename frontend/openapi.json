@@ -16097,6 +16097,127 @@
     ]
    }
   },
+  "/reports/{report_id}/figures/{ordinal}/descriptions": {
+   "post": {
+    "description": "Have the figure model describe a figure of a `ready` report again,\nwith the model and prompt now configured.\n\nReturns the job. When it succeeds, the new description and the text\nread from the picture replace the old, and search finds the figure by\nthem; if it fails, nothing changes. The evidence is not extracted\nagain: what was drawn from the old description stays until the report\nis analyzed again. Only a figure kept as relevant has a description.",
+    "operationId": "redescribe_report_figure",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "report_id",
+      "required": true,
+      "schema": {
+       "maximum": 9223372036854775807,
+       "minimum": 1,
+       "title": "Report Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "ordinal",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Ordinal",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Unauthorized"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Forbidden"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Conflict"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Unprocessable Content"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Too Many Requests"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Service Unavailable"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Redescribe Report Figure",
+    "tags": [
+     "reports"
+    ]
+   }
+  },
   "/reports/{report_id}/figures/{ordinal}/image": {
    "get": {
     "description": "The figure as a picture made by this service, never the bytes as fetched.\n\nA WebP; a PNG for a figure captured before figures were kept as WebP.",

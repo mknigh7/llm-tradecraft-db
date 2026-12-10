@@ -66,6 +66,7 @@ before relying on it.
 - **The HTML converter drops image captions (`figcaption`).**
 - **Figure capture has blind spots.** An image reference inside an indented code block is captured as a figure (only fenced blocks and code spans count as code); a reference-style image (`![caption][label]`) is not captured. Capture was never run against live image hosts in the automated tests.
 - **Figures cannot be added by hand, and a capture that succeeded cannot be run again.**
+- **A figure's description is redone, not edited.** `ltdb op report redescribe` asks the figure model again for one figure of a `ready` report; no one can write a description by hand, and the earlier description is not kept. The evidence is not extracted again: a behavior or a detail drawn from the old description stays until `ltdb op report analyze`.
 - **Figure decisions are one request each**; there is no batch decision.
 
 ### Model stages
@@ -717,6 +718,7 @@ does instead.
   from an abandoned one; the report page shows the published evidence
   only.
 - **A history of mapping runs.** Not served; not shown.
+- **Describing a figure again from the pages.** `POST /reports/{id}/figures/{ordinal}/descriptions` has no button; an operator runs it with `ltdb op report redescribe`.
 - **Attribution from the pages.** `POST /reports/{id}/attributions` has no button; an operator runs it with `ltdb op report attribute` or the admin command. Earlier attribution runs are kept and not served.
 - **Writing actions.** No endpoint writes the action catalog; a brief's
   suggested actions stay empty.

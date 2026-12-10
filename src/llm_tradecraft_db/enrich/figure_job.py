@@ -70,6 +70,9 @@ class FigurePayload(BaseModel):
 
     # The figures the operator selected, fixed when the job was queued.
     figure_ids: list[int]
+    # A figure of a `ready` report described again at an operator's
+    # request: its new description replaces the old, and no stage follows.
+    redescribe: bool = False
 
 
 @dataclass(frozen=True)
@@ -216,13 +219,27 @@ def work(context: JobContext) -> Enriched:
         output_tokens=sum(completion.output_tokens or 0 for completion in completions),
         **client.usage_details(completions),
     )
+    if context.payload.redescribe and not described:
+        # Asked for one figure, a job that changed nothing has failed; the
+        # old description stays.
+        (reason,) = undescribed
+        raise PermanentFailure(_UNDESCRIBED[reason])
     return Enriched(described=described)
+
+
+_UNDESCRIBED = {
+    "refused": FailureCode.MODEL_REFUSED,
+    "truncated": FailureCode.MODEL_OUTPUT_TRUNCATED,
+    "invalid": FailureCode.MODEL_OUTPUT_INVALID,
+    "not_reached": FailureCode.INTERNAL,
+}
 
 
 def store(session: Session, context: JobContext, result: Enriched) -> Outcome:
     # Locked by the runner before this is called.
     report = session.get(Report, context.report_id, populate_existing=True)
-    if report.state != ReportState.ENRICHING:
+    redescribe = context.payload.redescribe
+    if report.state != (ReportState.READY if redescribe else ReportState.ENRICHING):
         raise PermanentFailure(FailureCode.INTERNAL)
     figures = {
         figure.id: figure
@@ -238,6 +255,8 @@ def store(session: Session, context: JobContext, result: Enriched) -> Outcome:
         figure.description = described.description
         figure.ocr_text = described.transcription
         figure.enrichment_job_id = context.job_id
+    if redescribe:
+        return Outcome()
     return Outcome(next_job=NextJob(JobKind.EXTRACTION))
 
 
