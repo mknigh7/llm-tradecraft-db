@@ -295,6 +295,45 @@ def test_every_word_can_be_required(client: TestClient, keys, corpus, embedder) 
     assert [hit["words"] for hit in listed["results"]] == [None] * 4
 
 
+def test_a_common_word_ranks_no_detail_or_name(client: TestClient, keys, corpus, committed) -> None:
+    noise = corpus("Noise", sections=[(None, "Invoices and payment terms.", 1)])
+    named = corpus("Named", sections=[(None, "Invoices and payment terms.", 1)])
+    worded = corpus("Worded", sections=[(None, "Invoices and payment terms.", 1)])
+    with committed() as session:
+        for report, kind, value in (
+            (noise, "detail", "Sorry, the camera is not supported."),
+            (named, "name", "The Com"),
+            (worded, "detail", "the implant is hidden"),
+        ):
+            extraction = extraction_of(session, report)
+            if kind == "detail":
+                extraction.technical_details.append(
+                    TechnicalDetail(kind="other", value=value, start_line=1, end_line=1)
+                )
+            else:
+                extraction.mentions.append(
+                    EntityMention(surface_text=value, entity_kind="actor", start_line=1, end_line=1)
+                )
+        session.commit()
+
+    # Before, `the` and `is` matched the detail and the name unstemmed:
+    # both reports held some of the query, and the detail list ranked them.
+    found = find(client, keys, "how the implant is hidden")
+    assert ids(found)[0] == worded
+    assert {hit["id"]: hit["words"] for hit in found["results"]} == {
+        worded: "some",
+        noise: "none",
+        named: "none",
+    }
+    (snippet,) = [s for s in found["results"][0]["snippets"] if s["kind"] == "technical_detail"]
+    assert snippet["text"] == "the implant is hidden"
+    # Every word required, a detail is still matched as written.
+    body = {"query": "the camera", "all_words": True, "filters": {}}
+    response = client.post("/search", headers=keys["reader"], json=body)
+    assert response.status_code == 200, response.text
+    assert ids(response.json()) == [noise]
+
+
 def test_a_file_name_is_found_without_its_extension(
     client: TestClient, keys, corpus, committed
 ) -> None:

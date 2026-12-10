@@ -2816,9 +2816,11 @@ reports, of which one report takes at most three:
   a unit holds at least one; `none` when no unit holds any and the
   report is in the result only as the nearest by meaning. It is read
   for the returned reports from all their units, not from the ranked
-  lists, which hold only the best. `some` is weak: one common word is
-  enough, and a technical detail or a name counts `the` as a word. On
-  eighty reports `what is the weather in Paris` had 29 reports with
+  lists, which hold only the best. `some` is weak: one word such as
+  `task` is enough. A word that English text search drops (`the`, `is`)
+  is no term of a ranked search, in a technical detail or a name as in
+  prose; with `all_words` it is still required of a detail or a name,
+  matched as written. On eighty reports `what is the weather in Paris` had 29 reports with
   `some` and none with `all`, and `persistence through scheduled tasks`
   had 23 with `all`. No distance is given and no hit is left out for
   it: a threshold on distance waits for measurements on a larger corpus
@@ -4465,6 +4467,7 @@ log (section 12) and the deferred list (section 13).
 | 2026-12-08 | Techniques are counted (section 8.1b): `POST /search/techniques` and `ltdb technique-counts` give the techniques of the reports that a search's filters pick, by number of reports. Chosen: the report is the unit and every report counts the same; `activities` beside it counts a cluster once; every active mapping counts, inferred or not; a revoked ID counts under its replacement; `rollup` counts a sub-technique as its technique; no query. Weights, recency decay, trends over time, and the victim's sector stay out (section 13). No migration. |
 | 2026-12-07 | Behaviors say whose they are (`attribution-1`, sections 6.11 and 7.3a, migration 0018). A stage of its own after technique mapping asks a model, for each behavior, which of the report's names it belongs to: the actor the report says did it and the software it was done with. Chosen over a field in the extraction document, with the user, because a stage can be run over published evidence without making new behaviors, which would lose what operators verified and linked, and because the extraction prompt, just tuned, stays as it is; the cost is one more request for a report. A pair is of a behavior and a mention, so name decisions change nothing in it. Search's `actors` and `tools` filters now match by behaviors; `mentions: true` gives the old matching, and a report with no run is matched as before until `llm-tradecraft-admin attribution queue` has covered it. `behavior_tool`, which only test data wrote, is dropped. Not tried on real reports yet. |
 | 2026-12-10 | A file name is found by its bare name (section 7.1, migration 0019). Each full-text column also indexes, after the text, the stems of its file names, listed by a function `file_stems`, so `vssadmin delete shadows` finds `vssadmin.exe Delete Shadows`; before, a trial of the skill found that report only by `vssadmin.exe`. Chosen over writing the stem into the text beside the name, which a review showed to split URLs and names such as `agent.exe.config` and lose their matches. The query is not changed, so `vssadmin.exe` still finds only that form. |
+| 2026-12-10 | A common English word is no term of a ranked search in technical details and names (section 7.3a). Their text search configuration is `simple`, which keeps `the` and `is`, so a detail such as an error message ranked high for a question in plain language and made its report hold `some` of it; in a trial of the skill, a detail that shared only `the`, `is` and `and` with `how the task is created and hidden` came second of its list. A query's words are now dropped from every list when English text search drops them. `all_words` is unchanged, so a command such as `at 23:00` is still matched as written. No migration. |
 
 ## 13. Deferred
 
