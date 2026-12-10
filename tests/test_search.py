@@ -334,6 +334,28 @@ def test_a_common_word_ranks_no_detail_or_name(client: TestClient, keys, corpus,
     assert ids(response.json()) == [noise]
 
 
+def test_a_common_word_in_capitals_is_an_acronym(
+    client: TestClient, keys, corpus, committed, embedder
+) -> None:
+    usb = corpus("USB", sections=[(None, "Invoices and payment terms.", 1)])
+    can = corpus("CAN", sections=[(None, "Invoices and payment terms.", 1)])
+    with committed() as session:
+        for report, value in ((usb, "USB bus"), (can, "CAN bus")):
+            extraction = extraction_of(session, report)
+            extraction.technical_details.append(
+                TechnicalDetail(kind="other", value=value, start_line=1, end_line=1)
+            )
+        session.commit()
+    # By words alone, `CAN` tells the two apart, though `can` is a common word.
+    embedder.down = True
+    found = find(client, keys, "CAN bus", limit=1)
+    assert (ids(found), found["results"][0]["words"]) == ([can], "all")
+    # In lower case it is the English word and ranks nothing, though `all`
+    # still says, as `--exact` would, that one detail holds both words.
+    found = find(client, keys, "can bus")
+    assert {hit["id"]: hit["words"] for hit in found["results"]} == {usb: "some", can: "all"}
+
+
 def test_a_word_in_prose_is_kept_though_its_stem_is_a_common_word(
     client: TestClient, keys, corpus
 ) -> None:

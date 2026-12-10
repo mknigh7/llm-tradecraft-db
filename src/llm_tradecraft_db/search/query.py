@@ -396,6 +396,10 @@ def unmatched(session: Session, filters: Filters) -> list[Unmatched]:
     return out
 
 
+# A word in capitals, of two characters or more.
+_ACRONYM = re.compile(r"\b[A-Z][A-Z0-9]+\b")
+
+
 def _terms(config: str, words: str, every: bool = False, file: bool = False) -> ColumnElement[Any]:
     """The words as a full-text query that any one of them satisfies.
     Ranking puts the units with more of them first; requiring all would
@@ -412,7 +416,9 @@ def _terms(config: str, words: str, every: bool = False, file: bool = False) -> 
     stays a term, so a command such as `at 23:00` is matched as written;
     with `file` too, since the terms then only mark a passage. The English
     configuration has dropped those words already, and its stems are not
-    looked at again: `owned` is `own`, which English drops as a word."""
+    looked at again: `owned` is `own`, which English drops as a word.
+    A word written in capitals is kept: `CAN` in `CAN bus` and `AT` are
+    acronyms and names of commands, not the English words."""
     # Built from the lexemes the text parses to, each quoted, so nothing in
     # the words is read as an operator and a lexeme such as a URL with `&`
     # in it stays whole.
@@ -423,7 +429,11 @@ def _terms(config: str, words: str, every: bool = False, file: bool = False) -> 
     joined = select(func.coalesce(func.string_agg(quoted, " & " if every else " | "), ""))
     if config == "simple" and not (every or file):
         english = func.to_tsvector(literal_column("'english'::regconfig"), lexeme)
-        joined = joined.where(english != literal_column("''::tsvector"))
+        kept = english != literal_column("''::tsvector")
+        acronyms = sorted({word.lower() for word in _ACRONYM.findall(words)})
+        if acronyms:
+            kept = kept | lexeme.in_(acronyms)
+        joined = joined.where(kept)
     return cast(joined.scalar_subquery(), TSQUERY)
 
 
