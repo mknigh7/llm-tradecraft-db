@@ -396,8 +396,8 @@ def unmatched(session: Session, filters: Filters) -> list[Unmatched]:
     return out
 
 
-# A word in capitals, of two characters or more.
-_ACRONYM = re.compile(r"\b[A-Z][A-Z0-9]+\b")
+# A word in capitals, of two characters or more: an acronym or a command.
+CAPITALS = "^[A-Z][A-Z0-9]+$"
 
 
 def _terms(config: str, words: str, every: bool = False, file: bool = False) -> ColumnElement[Any]:
@@ -429,11 +429,13 @@ def _terms(config: str, words: str, every: bool = False, file: bool = False) -> 
     joined = select(func.coalesce(func.string_agg(quoted, " & " if every else " | "), ""))
     if config == "simple" and not (every or file):
         english = func.to_tsvector(literal_column("'english'::regconfig"), lexeme)
-        kept = english != literal_column("''::tsvector")
-        acronyms = sorted({word.lower() for word in _ACRONYM.findall(words)})
-        if acronyms:
-            kept = kept | lexeme.in_(acronyms)
-        joined = joined.where(kept)
+        # The words in capitals, as the parser splits the query: `NO_PROXY`
+        # is two of them, and `AT.exe` none, being one file name.
+        token = func.ts_debug(literal_column("'simple'::regconfig"), words).table_valued(
+            "token", "lexemes"
+        )
+        capitals = select(func.unnest(token.c.lexemes)).where(token.c.token.op("~")(CAPITALS))
+        joined = joined.where((english != literal_column("''::tsvector")) | lexeme.in_(capitals))
     return cast(joined.scalar_subquery(), TSQUERY)
 
 

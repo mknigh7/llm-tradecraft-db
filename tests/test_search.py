@@ -339,8 +339,17 @@ def test_a_common_word_in_capitals_is_an_acronym(
 ) -> None:
     usb = corpus("USB", sections=[(None, "Invoices and payment terms.", 1)])
     can = corpus("CAN", sections=[(None, "Invoices and payment terms.", 1)])
+    https = corpus("HTTPS", sections=[(None, "Invoices and payment terms.", 1)])
+    no = corpus("NO", sections=[(None, "Invoices and payment terms.", 1)])
+    line = corpus("Line", sections=[(None, "Invoices and payment terms.", 1)])
     with committed() as session:
-        for report, value in ((usb, "USB bus"), (can, "CAN bus")):
+        for report, value in (
+            (usb, "USB bus"),
+            (can, "CAN bus"),
+            (https, "HTTPS_PROXY was set"),
+            (no, "NO_PROXY was set"),
+            (line, "failed at line 42"),
+        ):
             extraction = extraction_of(session, report)
             extraction.technical_details.append(
                 TechnicalDetail(kind="other", value=value, start_line=1, end_line=1)
@@ -353,7 +362,15 @@ def test_a_common_word_in_capitals_is_an_acronym(
     # In lower case it is the English word and ranks nothing, though `all`
     # still says, as `--exact` would, that one detail holds both words.
     found = find(client, keys, "can bus")
-    assert {hit["id"]: hit["words"] for hit in found["results"]} == {usb: "some", can: "all"}
+    assert {hit["id"]: hit["words"] for hit in found["results"]}[usb] == "some"
+    assert {hit["id"]: hit["words"] for hit in found["results"]}[can] == "all"
+    # The words are those the text search parses: `NO_PROXY` is two words
+    # in capitals, and `AT.exe` is one file name, which keeps no `at`.
+    found = find(client, keys, "NO_PROXY", limit=1)
+    assert (ids(found), found["results"][0]["words"]) == ([no], "all")
+    found = find(client, keys, "AT.exe at startup")
+    # Found by meaning or not at all, never by `at`.
+    assert {hit["id"]: hit["words"] for hit in found["results"]}.get(line, "none") == "none"
 
 
 def test_a_word_in_prose_is_kept_though_its_stem_is_a_common_word(
