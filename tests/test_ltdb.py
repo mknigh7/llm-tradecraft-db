@@ -74,7 +74,10 @@ def test_the_skill_file_matches_the_commands() -> None:
     # A hit's passages are named as the CLI's answer names them.
     assert "`matched`" in stored and "query_words" in stored
     # An option is described once; after that it is named.
-    assert "With `--kind`: the details of that kind that have the text." in reference
+    assert (
+        "With `--kind`: the details of that kind that have the text, in themselves or in "
+        "their behavior." in reference
+    )
     described = [
         line
         for line in reference.splitlines()

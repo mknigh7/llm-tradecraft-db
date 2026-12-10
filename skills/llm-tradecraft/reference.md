@@ -28,7 +28,7 @@ ltdb evidence REPORT_ID [--kind {command_line,script,file_path,registry_key,lolb
 ```
 
 - `--kind`: Only the technical details of this kind, without behaviors or names. Repeated: any of them.
-- `--q`: Only the items with this text in them, ignoring case: a behavior by its statement, techniques, procedures, actors, or tools, a technical detail by its value, its platform, or its behavior, a name by its text or its entity. Repeated: any of them. With `--kind`: the details of that kind that have the text.
+- `--q`: Only the items with this text in them, ignoring case: a behavior by its statement, techniques, procedures, actors, or tools, a technical detail by its value, its platform, or its behavior, a name by its text or its entity. Repeated: any of them. With `--kind`: the details of that kind that have the text, in themselves or in their behavior.
 - `--extraction`: An older extraction's ID instead of the current one.
 
 ### `source`

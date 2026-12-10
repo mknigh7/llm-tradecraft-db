@@ -492,7 +492,8 @@ COMMANDS: tuple[Command, ...] = (
                 "statement, techniques, procedures, actors, or tools, a technical detail by "
                 "its value, its "
                 "platform, or its behavior, a name by its text or its entity. Repeated: any "
-                "of them. With `--kind`: the details of that kind that have the text.",
+                "of them. With `--kind`: the details of that kind that have the text, in "
+                "themselves or in their behavior.",
                 to="",
                 many=True,
             ),
