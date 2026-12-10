@@ -49,7 +49,9 @@ def test_the_skill_file_matches_the_commands() -> None:
     for said in (
         "`wbadmin` does not find\n  `wbadmin.exe`",
         "A behavior says whose it is",
-        "is found with `--mentions`",
+        "is found by adding `--mentions`, which works only with `--actor` or\n  `--tool`",
+        "A search by filters alone\n   has no `matched`",
+        "`--platform` is the platform of a report's technical details",
         "search by `--tool` too",
         "With `--kind`: the details of that kind that have the text.",
         "In technical\n  details and names it is matched as written",

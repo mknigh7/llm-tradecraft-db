@@ -20,9 +20,10 @@ If a command says no server or key is configured, ask the user to run
 
 ## Search, then fetch
 
-1. **Search** for reports. A hit is a report with the passages that
-   matched, in its `matched`: each has a `kind`, its `text`, and a `cite`
-   that says where it is.
+1. **Search** for reports. A hit is a report; with a query, also the
+   passages that matched, in its `matched`: each has a `kind`, its
+   `text`, and a `cite` that says where it is. A search by filters alone
+   has no `matched`.
 2. **Fetch** what is needed from a hit by the report's ID: `ltdb evidence`
    for the extracted behaviors and details, `ltdb enriched` for the whole
    text with figure descriptions, `ltdb source --lines` for a few lines.
@@ -77,13 +78,16 @@ How the filters match:
   value matched no report; look for that name as the query instead.
 - `--actor` and `--tool` find the reports with a behavior of the actor,
   or done with the tool. A report that only names it, as in a comparison,
-  is found with `--mentions`. A report whose behaviors no model has
+  is found by adding `--mentions`, which works only with `--actor` or
+  `--tool`. A report whose behaviors no model has
   attributed yet is found by the name alone: see the first task below.
 - `--technique` takes an ATT&CK ID, such as T1053 or T1053.005, and
   includes its sub-techniques. `ltdb techniques --q` finds the ID of a
   name.
-- `--platform` and `--publisher` match every value with the given words
-  in it: `--platform Linux` also finds `Linux/ESXi`.
+- `--platform` is the platform of a report's technical details, not of
+  its prose: a report that discusses Linux but has no technical detail
+  for it is not found. `--platform` and `--publisher` match every value
+  with the given words in it: `--platform Linux` also finds `Linux/ESXi`.
 - `--actor`, `--tool`, `--technique`, `--platform`, and `--tag` can be
   given more than once: a report then matches all of them.
 
@@ -230,7 +234,7 @@ These need a key with the reader role. A positional argument in capitals is requ
 
 ### `search`
 
-Find reports by meaning, by words, and by filters. Each hit is a report with the passages that matched, in `matched`: each has a `kind`, its `text`, and a `cite` that says where it is: `L120-L140` are lines of the report's text, `F3` is a figure. Fetch the report's text or evidence by its ID to read more. A hit lists at most 50 of the report's techniques, in order of ID; `more_techniques` says how many it leaves out. When nothing matches, the answer names each actor, tool, technique, platform, publisher, and tag given that no report matches.
+Find reports by meaning, by words, and by filters. Each hit is a report with the passages that matched (`matched` in `--json`, with a query only): each has a kind, its text, and where it is: `L120-L140` are lines of the report's text, `F3` is a figure. Fetch the report's text or evidence by its ID to read more. A hit lists at most 50 of the report's techniques, in order of ID; `more_techniques` says how many it leaves out. When nothing matches, the answer names each actor, tool, technique, platform, publisher, and tag given that no report matches.
 
 ```
 ltdb search [QUERY] [--actor ACTOR]... [--tool TOOL]... [--mentions] [--technique TECHNIQUE]... [--platform PLATFORM]... [--tag TAG]... [--publisher PUBLISHER] [--from FROM] [--to TO] [--cluster CLUSTER] [--verified | --no-verified] [--min-quality MIN_QUALITY] [--exact] [--limit LIMIT]
