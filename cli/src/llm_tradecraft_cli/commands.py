@@ -394,8 +394,9 @@ COMMANDS: tuple[Command, ...] = (
             LIMIT,
         ),
         details=(
-            "Each hit is a report with the passages that matched. A passage says where it "
-            "is: `L120-L140` are lines of the report's text, `F3` is a figure. Fetch the "
+            "Each hit is a report with the passages that matched (`matched` in "
+            "`--json`, with a query only): each has a kind, its text, and where it is: "
+            "`L120-L140` are lines of the report's text, `F3` is a figure. Fetch the "
             "report's text or evidence by its ID to read more. A hit lists at most 50 of "
             "the report's techniques, in order of ID; `more_techniques` says how many it "
             "leaves out. When nothing matches, the answer names each actor, tool, "

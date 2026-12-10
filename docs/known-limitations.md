@@ -96,6 +96,8 @@ before relying on it.
 - **Titles are not searched by `POST /search`.** The report list has a title-or-publisher filter (`q` on `GET /reports`) instead.
 - **Exact matching follows how the text was parsed.** `--exact` requires all words in one unit (a section, a behavior, a technical detail, a figure, a name), not adjacent. A name with an extension is one term: `schtasks` does not find `schtasks.exe`, so search both. Common English words in the query are not required, and a query of such words alone finds nothing without saying why.
 - **A hit lists every technique of its report**, which can be a third of the hit's size.
+- **A passage is shown to its first 500 characters.** A long script or section can match on a word past that point, so the hit's `matched` does not show it; read the cited lines before setting the hit aside.
+- **A report with no publication date is dated by its ingestion.** `--from` and `--to` (in `search` and `technique-counts`) then pick it by the day it was added, so an old report imported this month counts as this month's.
 - **Reports published before a model was registered are found by words only** until a backfill has covered them (`POST /embeddings/backfills` or `admin embeddings backfill`). The backfill never removes vectors of a model no longer used; `embeddings drop` does.
 
 - **Technique counts are of reports, unweighted.** `POST /search/techniques` (`ltdb technique-counts`) counts each report once per technique. Several publishers' reports of one intrusion count as several unless an operator clustered them (`activities`), and a publisher that writes often weighs more. Nothing is weighted by quality, confidence or age, an `inferred` mapping counts as a `supported` one, and there is no trend over time: two periods are two requests.
@@ -171,6 +173,7 @@ before relying on it.
 - **Evidence across reports takes one command per report.** The commands of a technique across reports need one `evidence` call for each report `technique-reports` lists; several `--lines` ranges are several requests.
 - **`evidence --q` keeps every technical detail of a behavior that has the text**, so a common word returns many. Nothing groups a report's behaviors by tactic.
 - **Text output is a plain indented listing for most commands**, and the compact output does not describe its own keys.
+- **`--full` names a search's passages differently.** The compact `--json` gives a hit's passages as `matched`, each with one `cite`; `--full` gives the API's `snippets`, with the place in separate fields. The skill names the compact keys only.
 - **`known` reads aliases.** An entity whose own name has no alias row would not be reported as known by that name (every creation path gives it one).
 - **The skill was tried on a handful of checkable questions**, by sessions on the model that wrote it. It tells the model to go by each behavior's `actors` and `tools`, and to check them against the cited lines; that advice has not been tried by a session since behaviors were attributed.
 

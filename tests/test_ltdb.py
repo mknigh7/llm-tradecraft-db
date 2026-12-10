@@ -49,7 +49,11 @@ def test_the_skill_file_matches_the_commands() -> None:
     for said in (
         "`wbadmin` does not find\n  `wbadmin.exe`",
         "A behavior says whose it is",
-        "is found with `--mentions`",
+        "is found by adding `--mentions`, which works only with `--actor` or\n  `--tool`",
+        "A search by filters alone\n   has no `matched`",
+        "`--platform` is the platform of a report's technical details",
+        "(a tool or a malware family)",
+        "`ltdb figure`\ngives both before a figure hit is set aside",
         "search by `--tool` too",
         "With `--kind`: the details of that kind that have the text.",
         "In technical\n  details and names it is matched as written",
@@ -57,6 +61,18 @@ def test_the_skill_file_matches_the_commands() -> None:
         "`ltdb counts` says how",
     ):
         assert said in stored, said
+    # A hit's passages are named as the CLI's answer names them.
+    assert "`matched`" in stored and "query_words" in stored
+    # An option is described once; after that it is named.
+    reference = stored.split("## Main commands")[1].split("## Other reading commands")[0]
+    described = [
+        line
+        for line in reference.splitlines()
+        if line.startswith("- `--") and not line.endswith(("`.", "explains."))
+    ]
+    assert len(described) == len(set(described))
+    assert '`--exact`: as "Search, then fetch" above explains.' in reference
+    assert "`--cluster`, `--verified`: as under `search`." in reference
     # No command is broken over two lines: copied, it would be cut short.
     for line in stored.splitlines():
         assert line.startswith("```") or line.count("`") % 2 == 0, line

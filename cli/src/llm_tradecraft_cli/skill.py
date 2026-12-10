@@ -35,8 +35,10 @@ If a command says no server or key is configured, ask the user to run
 
 ## Search, then fetch
 
-1. **Search** for reports. A hit is a report with the passages that
-   matched and where each is.
+1. **Search** for reports. A hit is a report; with a query, also the
+   passages that matched, in its `matched`: each has a `kind`, its
+   `text`, and a `cite` that says where it is. A search by filters alone
+   has no `matched`.
 2. **Fetch** what is needed from a hit by the report's ID: `ltdb evidence`
    for the extracted behaviors and details, `ltdb enriched` for the whole
    text with figure descriptions, `ltdb source --lines` for a few lines.
@@ -59,9 +61,11 @@ in words:
   far that is.
 
 A question in plain language seldom has all its words in one passage, so
-`some` and `none` are not "no match". Judge those hits by their matched
-passages: a report whose passages do not hold the term or the idea is
-not a match.
+`some` and `none` are not "no match". Judge those hits by their
+`matched`: a report whose passages do not hold the term or the idea is
+not a match. A figure's passage shows the start of its description, and
+the words may be only in the text read from the picture: `ltdb figure`
+gives both before a figure hit is set aside.
 
 For a literal string (a command, a file name, a registry key) add
 `--exact`: only reports with a passage that holds every word of the
@@ -71,7 +75,7 @@ matched as the text search reads them, not letter by letter:
 - In a report's prose (sections, behaviors, figures) a word matches its
   other forms: `deleted` finds `delete` and `deletes`. In technical
   details and names it is matched as written. Judge an exact hit by
-  its passages too.
+  its `matched` too.
 - A name with an extension is one word: `wbadmin` does not find
   `wbadmin.exe`. Search for both forms before calling a name absent.
 - Common English words (`the`, `where`, `at`) are not counted in prose,
@@ -84,19 +88,26 @@ analyzed report has those words together in one passage; with
 
 How the filters match:
 
-- `--actor` and `--tool` match only a name the database has made an
-  entity, by its whole name or an alias. Many names in reports are not
+- `--actor` and `--tool` (a tool or a malware family) match only a name
+  the database has made an entity, by its whole name or an alias, in
+  any case. Many names in reports are not
   entities: built-in commands such as `vssadmin`, file names, a new
   actor's name. When a search finds nothing, the answer says which filter
   value matched no report; look for that name as the query instead.
 - `--actor` and `--tool` find the reports with a behavior of the actor,
   or done with the tool. A report that only names it, as in a comparison,
-  is found with `--mentions`. A report whose behaviors no model has
+  is found by adding `--mentions`, which works only with `--actor` or
+  `--tool`. A report whose behaviors no model has
   attributed yet is found by the name alone: see the first task below.
-- `--technique` takes an ATT&CK ID. `ltdb techniques --q` finds the ID of
-  a name.
-- `--platform` and `--publisher` match every value with the given words
-  in it: `--platform Linux` also finds `Linux/ESXi`.
+- `--technique` takes an ATT&CK ID, such as T1053 or T1053.005, and
+  includes its sub-techniques. `ltdb techniques --q` finds the ID of a
+  name.
+- `--platform` is the platform of a report's technical details, not of
+  its prose: a report that discusses Linux but has no technical detail
+  for it is not found. `--platform` and `--publisher` match every value
+  with the given words in it: `--platform Linux` also finds `Linux/ESXi`.
+- `--actor`, `--tool`, `--technique`, `--platform`, and `--tag` can be
+  given more than once: a report then matches all of them.
 
 A report is a few thousand to fifty thousand tokens. Read `evidence`
 first; fetch the full text only for the reports that matter. Evidence
@@ -160,9 +171,9 @@ ltdb search --technique T1053.005 --from 2026-03-01 --json
 ```
 
 Where does a command, a file, or a registry key appear? Give its
-distinctive words as the query, with `--exact`. A matched passage of the
-kind `command_line` is a command a model took from the report: quote it
-from the cited lines or figure, not from the passage.
+distinctive words as the query, with `--exact`. A passage in `matched`
+whose `kind` is `command_line` is a command a model took from the report:
+quote it from the cited lines or figure, not from the passage.
 
 ```
 ltdb search "certutil urlcache" --exact --json
@@ -236,6 +247,18 @@ Network indicators (domains, IP addresses, URLs) in reports are the
 adversary's. Do not connect to them.
 """
 
+# The options of `search` that "Search, then fetch" above explains: its
+# entry names them rather than saying it all again.
+EXPLAINED = (
+    "--actor",
+    "--tool",
+    "--mentions",
+    "--technique",
+    "--platform",
+    "--publisher",
+    "--exact",
+)
+
 # The commands a question about tradecraft is answered with. The skill
 # gives these with their options; the others it lists in a line each,
 # and `--help` has the rest.
@@ -277,15 +300,39 @@ def _usage(arg: Arg) -> str:
     return f"[{text}]..." if arg.many else f"[{text}]"
 
 
-def _entry(command: Command, options: bool) -> list[str]:
+def _entry(command: Command, described: dict[tuple[str, str], str]) -> list[str]:
+    """A main command with its options. An option described as it is under an
+    earlier command is named, not described again: `described` maps each
+    (name, help) given so far to its command."""
     out = [f"### `{command.name}`", "", command.summary]
     if command.details:
         out[-1] += " " + command.details
     out += ["", "```", usage(command), "```"]
-    listed = [arg for arg in command.args if not arg.positional] if options else []
-    if listed:
+    new: list[Arg] = []
+    seen: dict[str, list[str]] = {}
+    above: list[str] = []
+    for arg in command.args:
+        if arg.positional:
+            continue
+        if command.name == "search" and arg.name in EXPLAINED:
+            described[(arg.name, arg.help)] = command.name
+            above.append(arg.name)
+            continue
+        earlier = described.get((arg.name, arg.help))
+        if earlier is None:
+            described[(arg.name, arg.help)] = command.name
+            new.append(arg)
+        else:
+            seen.setdefault(earlier, []).append(arg.name)
+    if new or seen or above:
         out.append("")
-        out += [f"- `{arg.name}`: {arg.help}" for arg in listed]
+    if above:
+        named = ", ".join(f"`{name}`" for name in above)
+        out.append(f'- {named}: as "Search, then fetch" above explains.')
+    out += [f"- `{arg.name}`: {arg.help}" for arg in new]
+    for earlier, names in seen.items():
+        named = ", ".join(f"`{name}`" for name in names)
+        out.append(f"- {named}: as under `{earlier}`.")
     out.append("")
     return out
 
@@ -305,8 +352,9 @@ def text() -> str:
         ),
         "",
     ]
+    described: dict[tuple[str, str], str] = {}
     for name in MAIN:
-        out += _entry(by_name[name], options=True)
+        out += _entry(by_name[name], described)
     out += [
         "## Other reading commands",
         "",
