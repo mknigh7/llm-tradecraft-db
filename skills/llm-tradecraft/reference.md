@@ -108,6 +108,6 @@ ltdb entities [--kind {actor,tool,malware}] [--source {attack,operator,model}] [
 
 - `--kind`: Only this kind.
 - `--source`: Only those ATT&CK lists, those an operator made, or those made from a model's answer about a name.
-- `--q`: Only items whose name contains this text, ignoring case.
+- `--q`: Only those whose name or an alias contains this text, ignoring case.
 - `--before`: as under `technique-reports`.
 - `--limit`: as under `search`.
