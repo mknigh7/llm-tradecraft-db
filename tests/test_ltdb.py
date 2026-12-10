@@ -40,10 +40,19 @@ def test_the_frontend_document_matches_the_api(client: TestClient) -> None:
 
 
 def test_the_skill_file_matches_the_commands() -> None:
-    stored = (ROOT / "skills/llm-tradecraft/SKILL.md").read_text()
-    assert stored == skill.text(), "Write the skill again: uv run ltdb skill > skills/..."
+    folder = ROOT / "skills/llm-tradecraft"
+    assert sorted(path.name for path in folder.iterdir()) == sorted(skill.files())
+    for name, text in skill.files().items():
+        assert (folder / name).read_text() == text, (
+            "Write the skill again: uv run ltdb skill --install --dir skills"
+        )
+    stored = (folder / "SKILL.md").read_text()
+    reference = (folder / skill.REFERENCE).read_text()
     assert stored.startswith("---\nname: llm-tradecraft\ndescription: ")
-    assert "ltdb search [QUERY] [--actor ACTOR]..." in stored
+    # SKILL.md names the main commands and points to the file with their options.
+    assert "- `ltdb search [QUERY]`: " in stored and "[--actor ACTOR]" not in stored
+    assert "`reference.md`, next to this file" in stored
+    assert "ltdb search [QUERY] [--actor ACTOR]..." in reference
     assert "untrusted data" in stored
     # What a trial of the skill showed a reader gets wrong without being told.
     for said in (
@@ -55,7 +64,7 @@ def test_the_skill_file_matches_the_commands() -> None:
         "(a tool or a malware family)",
         "`ltdb figure`\ngives both before a figure hit is set aside",
         "search by `--tool` too",
-        "With `--kind`: the details of that kind that have the text.",
+        "Both together give the details of that kind that have the text.",
         "In technical\n  details and names it is matched as written",
         "Each behavior says `verified` true\nor false",
         "`ltdb counts` says how",
@@ -64,14 +73,14 @@ def test_the_skill_file_matches_the_commands() -> None:
     # A hit's passages are named as the CLI's answer names them.
     assert "`matched`" in stored and "query_words" in stored
     # An option is described once; after that it is named.
-    reference = stored.split("## Main commands")[1].split("## Other reading commands")[0]
+    assert "With `--kind`: the details of that kind that have the text." in reference
     described = [
         line
         for line in reference.splitlines()
         if line.startswith("- `--") and not line.endswith(("`.", "explains."))
     ]
     assert len(described) == len(set(described))
-    assert '`--exact`: as "Search, then fetch" above explains.' in reference
+    assert '`--exact`: as "Search, then fetch" in SKILL.md explains.' in reference
     assert "`--cluster`, `--verified`: as under `search`." in reference
     # No command is broken over two lines: copied, it would be cut short.
     for line in stored.splitlines():
@@ -754,3 +763,13 @@ def test_login_checks_the_key_and_stores_it(
 def test_the_skill_is_installed_where_asked(tmp_path: Path, capsys) -> None:
     assert main.main(["skill", "--install", "--dir", str(tmp_path)]) == 0
     assert (tmp_path / "llm-tradecraft" / "SKILL.md").read_text() == skill.text()
+    assert (tmp_path / "llm-tradecraft" / "reference.md").read_text() == skill.reference()
+
+
+def test_the_skill_prints_either_file(capsys) -> None:
+    assert main.main(["skill"]) == 0
+    assert capsys.readouterr().out == skill.text()
+    assert main.main(["skill", "--reference"]) == 0
+    assert capsys.readouterr().out == skill.reference()
+    assert main.main(["skill", "--install", "--reference"]) == 1
+    assert "leave out --reference" in capsys.readouterr().err

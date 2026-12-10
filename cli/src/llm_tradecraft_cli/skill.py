@@ -4,11 +4,16 @@ The prose is here; every command line and option in it comes from
 `commands.COMMANDS`, as the `--help` text does, so the two cannot disagree.
 The operator commands are left to `ltdb op --help`: a reader of the skill
 uses them only when asked to.
+
+The skill is two files. SKILL.md, loaded whenever the skill is used, has
+the guidance and a line for each command; reference.md, read only when
+needed, has the main commands with their options.
 """
 
 from llm_tradecraft_cli.commands import COMMANDS, READER, SUBMITTER, Arg, Command
 
 NAME = "llm-tradecraft"
+REFERENCE = "reference.md"
 
 FRONT = f"""\
 ---
@@ -182,6 +187,7 @@ ltdb search "certutil urlcache" --exact --json
 Which commands does a report give, or what does it say of one thing? Ask
 the evidence for that part: the technical details of a kind, or the
 items with a text in them, such as a technique's ID or a tool's name.
+Both together give the details of that kind that have the text.
 
 ```
 ltdb evidence REPORT_ID --kind command_line --kind script --json
@@ -328,7 +334,7 @@ def _entry(command: Command, described: dict[tuple[str, str], str]) -> list[str]
         out.append("")
     if above:
         named = ", ".join(f"`{name}`" for name in above)
-        out.append(f'- {named}: as "Search, then fetch" above explains.')
+        out.append(f'- {named}: as "Search, then fetch" in SKILL.md explains.')
     out += [f"- `{arg.name}`: {arg.help}" for arg in new]
     for earlier, names in seen.items():
         named = ", ".join(f"`{name}`" for name in names)
@@ -341,26 +347,31 @@ def _line(command: Command) -> str:
     return f"- `{usage(command)}`: {command.summary}"
 
 
+def _short(command: Command) -> str:
+    """A main command with its positional arguments only: reference.md has
+    its options."""
+    parts = ["ltdb", *command.path]
+    parts += [_usage(arg) for arg in command.args if arg.positional]
+    return f"- `{' '.join(parts)}`: {command.summary}"
+
+
 def text() -> str:
     """The content of SKILL.md."""
     by_name = {command.name: command for command in COMMANDS}
-    out = [FRONT, INTRO, "## Main commands", ""]
+    out = [FRONT, INTRO, "## Commands", ""]
     out += [
         (
             "These need a key with the reader role. A positional argument in capitals is "
-            "required; one in brackets can be left out."
+            f"required; one in brackets can be left out. `{REFERENCE}`, next to this file, "
+            "gives the options of the main commands below; `ltdb COMMAND --help` describes "
+            "any command. Read them before using an option not shown above."
         ),
         "",
-    ]
-    described: dict[tuple[str, str], str] = {}
-    for name in MAIN:
-        out += _entry(by_name[name], described)
-    out += [
-        "## Other reading commands",
-        "",
-        "`ltdb COMMAND --help` describes the options of each.",
+        "Main commands:",
         "",
     ]
+    out += [_short(by_name[name]) for name in MAIN]
+    out += ["", "Other reading commands:", ""]
     out += [
         _line(command)
         for command in COMMANDS
@@ -391,3 +402,27 @@ def text() -> str:
         ),
     ]
     return "\n".join(out).rstrip("\n") + "\n"
+
+
+def reference() -> str:
+    """The content of reference.md: the main commands with their options."""
+    by_name = {command.name: command for command in COMMANDS}
+    out = [
+        "# `ltdb` main commands",
+        "",
+        (
+            "The options of the commands a question about tradecraft is answered with. "
+            "SKILL.md has how to use them. A positional argument in capitals is required; "
+            "one in brackets can be left out."
+        ),
+        "",
+    ]
+    described: dict[tuple[str, str], str] = {}
+    for name in MAIN:
+        out += _entry(by_name[name], described)
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
+def files() -> dict[str, str]:
+    """Each file of the skill by its name, as it is installed."""
+    return {"SKILL.md": text(), REFERENCE: reference()}

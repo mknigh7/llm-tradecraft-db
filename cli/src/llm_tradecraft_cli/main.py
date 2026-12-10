@@ -105,7 +105,12 @@ def build_parser() -> argparse.ArgumentParser:
     install.add_argument(
         "--install",
         action="store_true",
-        help="write it to ~/.claude/skills/llm-tradecraft/SKILL.md",
+        help="write its files to ~/.claude/skills/llm-tradecraft/",
+    )
+    install.add_argument(
+        "--reference",
+        action="store_true",
+        help="print its reference.md, the main commands' options, instead of SKILL.md",
     )
     install.add_argument("--dir", help="with --install: the skills directory to write under")
     install.set_defaults(special=_skill)
@@ -187,17 +192,22 @@ def _login(args: argparse.Namespace, client_factory: ClientFactory | None) -> st
 
 
 def _skill(args: argparse.Namespace, client_factory: ClientFactory | None) -> str:
-    text = skill.text()
     if not args.install:
-        return text.rstrip("\n")
+        return (skill.reference() if args.reference else skill.text()).rstrip("\n")
+    if args.reference:
+        raise api.CliError("--install writes every file of the skill: leave out --reference.")
     base = Path(args.dir) if args.dir else Path.home() / ".claude" / "skills"
-    target = base / skill.NAME / "SKILL.md"
-    try:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8")
-    except OSError as error:
-        raise api.CliError(f"{target} could not be written: {error.strerror}") from None
-    return f"Wrote {target}."
+    folder = base / skill.NAME
+    written = []
+    for name, text in skill.files().items():
+        target = folder / name
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+        except OSError as error:
+            raise api.CliError(f"{target} could not be written: {error.strerror}") from None
+        written.append(str(target))
+    return "Wrote " + " and ".join(written) + "."
 
 
 def main(argv: Sequence[str] | None = None, client_factory: ClientFactory | None = None) -> int:
