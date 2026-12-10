@@ -50,10 +50,11 @@ EMBEDDING_INDEX_PREFIX = "ix_embedding_hnsw_"
 # forms. Not a name in a URL's path, a domain of an e-mail address, or one
 # followed by a port or a stream: there the stem would split the token. Nor
 # a name with a dot before or after it (`agent.exe.config`, `a.b.ps1`):
-# its stem is not the bare name, and would split the token too.
+# its stem is not the bare name, and would split the token too; nor one
+# with `;` and more after it, as in a URL's parameters.
 NAME_WITH_EXTENSION = (
     r"(?<![@.])\m([[:alnum:]_-]+)\.[[:alpha:]][[:alnum:]]{1,3}\M"
-    r"(?![[:alnum:]_/\\?#&=%@:-]|\.[[:alnum:]])"
+    r"(?![[:alnum:]_/\\?#&=%@:-]|[.;][[:alnum:]])"
 )
 
 

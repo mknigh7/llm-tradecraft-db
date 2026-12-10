@@ -312,6 +312,20 @@ def test_a_file_name_is_found_without_its_extension(
         sections=[
             (None, "Mail went to ops@vssadmin.com from http://vssadmin.org/run.exe?x=1", 23),
             (None, "It kept vssadmin.exe.bak and wrote agent.exe.config.", 24),
+            (None, "It fetched https://cdn.example.com/get/agent.exe;jsessionid=7e3d9a", 25),
+        ],
+    )
+    certify = corpus("Certify", sections=[(None, intro + " They ran Certify.exe find.", 26)])
+    shell = corpus(
+        "Shell",
+        sections=[
+            (
+                None,
+                "Installed: PowerShellGet and PowerShellGet modules. "
+                + intro
+                + " The actor ran PowerShell to download.",
+                27,
+            )
         ],
     )
     with committed() as session:
@@ -345,10 +359,19 @@ def test_a_file_name_is_found_without_its_extension(
     # Nor from a name with a dot after it, whose stem is no bare name: the
     # name stays whole, and `vssadmin.exe` is not found in its backup.
     assert exact("agent.exe.config") == [elsewhere]
+    assert exact("https://cdn.example.com/get/agent.exe;jsessionid=7e3d9a") == [elsewhere]
     assert exact("vssadmin.exe") == sorted([prose, detail])
+
     # The passage shown is the one with the name, not the section's start.
-    (hit,) = [hit for hit in search("vssadmin")["results"] if hit["id"] == prose]
-    assert "vssadmin.exe" in hit["snippets"][0]["text"]
+    def passage(query: str, report_id: int) -> str:
+        (hit,) = [hit for hit in search(query)["results"] if hit["id"] == report_id]
+        return hit["snippets"][0]["text"]
+
+    assert "vssadmin.exe" in passage("vssadmin", prose)
+    # The name as written marks it, though the word's English stem differs.
+    assert "Certify.exe" in passage("certify", certify)
+    # A longer name that starts with the word does not take the passage.
+    assert "ran PowerShell" in passage("PowerShell", shell)
 
 
 def test_every_kind_of_evidence_can_match(client: TestClient, keys, corpus, committed) -> None:

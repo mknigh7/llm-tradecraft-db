@@ -15,7 +15,7 @@ depends_on = None
 # As in `db/models/search.py` when this revision was made.
 NAME_WITH_EXTENSION = (
     r"(?<![@.])\m([[:alnum:]_-]+)\.[[:alpha:]][[:alnum:]]{1,3}\M"
-    r"(?![[:alnum:]_/\\?#&=%@:-]|\.[[:alnum:]])"
+    r"(?![[:alnum:]_/\\?#&=%@:-]|[.;][[:alnum:]])"
 )
 
 COLUMNS = {
