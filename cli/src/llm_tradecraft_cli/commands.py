@@ -609,7 +609,8 @@ COMMANDS: tuple[Command, ...] = (
         details=(
             "The filters are those of `search` and pick the same reports; without any, every "
             "searched report is counted. `--from` and `--to` are the dates the reports were "
-            "published, so `--from` a month ago counts what was reported in the last month. "
+            "published (or added, for a report with no publication date), so `--from` a month "
+            "ago counts what was reported in the last month. "
             "`reports` on a technique is how many of the counted reports have a behavior "
             "mapped to it; a report counts once, whatever its length. `activities` counts "
             "the reports of one cluster once: few reports are clustered, so several "
