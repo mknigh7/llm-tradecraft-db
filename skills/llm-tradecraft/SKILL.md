@@ -120,7 +120,8 @@ An entity's `reports` counts every report linked to it, in any state,
 including reports that only name it: linked by the report's current
 analysis, or by an operator. `search --actor` leaves out the reports that
 are not `ready` and, once a report's behaviors are attributed, those that
-only name the actor, so it can list fewer; add `--mentions` to see them.
+only name the actor (unless an operator linked the report to it), so it
+can list fewer; add `--mentions` to see them.
 
 ```
 ltdb entities --q lazarus --json
@@ -142,7 +143,7 @@ How is a technique carried out? Find its ID. Then either rank the
 reports mapped to it by a question, or list the behaviors mapped to it,
 report by report, each with its citations. The list holds the fifty
 newest reports; `--before` with the last report's ID gives older ones,
-and `--limit` makes it shorter. Every report the filter returns is
+and `--limit` sets how many, up to 200. Every report the filter returns is
 already mapped to the technique, so the question should name what sets
 one apart (a disguise, a trigger, a tool), not the technique's own
 words.

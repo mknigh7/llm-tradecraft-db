@@ -140,7 +140,8 @@ An entity's `reports` counts every report linked to it, in any state,
 including reports that only name it: linked by the report's current
 analysis, or by an operator. `search --actor` leaves out the reports that
 are not `ready` and, once a report's behaviors are attributed, those that
-only name the actor, so it can list fewer; add `--mentions` to see them.
+only name the actor (unless an operator linked the report to it), so it
+can list fewer; add `--mentions` to see them.
 
 ```
 ltdb entities --q lazarus --json
@@ -162,7 +163,7 @@ How is a technique carried out? Find its ID. Then either rank the
 reports mapped to it by a question, or list the behaviors mapped to it,
 report by report, each with its citations. The list holds the fifty
 newest reports; `--before` with the last report's ID gives older ones,
-and `--limit` makes it shorter. Every report the filter returns is
+and `--limit` sets how many, up to 200. Every report the filter returns is
 already mapped to the technique, so the question should name what sets
 one apart (a disguise, a trigger, a tool), not the technique's own
 words.
@@ -295,7 +296,7 @@ this order:
 2. **The step's `unsourced`.** Code in the step's procedure that no
    behavior of the brief's steps holds.
 3. **The step's `elsewhere`.** Code that none of the step's own behaviors
-   holds but a behavior cited by another step does (`behavior_ids`). It
+   holds but a behavior of another step does (`behavior_ids`). It
    may have come from that behavior; it is not compared with the other
    step's procedure.
 

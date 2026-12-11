@@ -33,7 +33,7 @@ this order:
 2. **The step's `unsourced`.** Code in the step's procedure that no
    behavior of the brief's steps holds.
 3. **The step's `elsewhere`.** Code that none of the step's own behaviors
-   holds but a behavior cited by another step does (`behavior_ids`). It
+   holds but a behavior of another step does (`behavior_ids`). It
    may have come from that behavior; it is not compared with the other
    step's procedure.
 
@@ -57,8 +57,8 @@ ltdb search [QUERY] [--actor ACTOR]... [--tool TOOL]... [--mentions] [--techniqu
 
 - `--actor`, `--tool`, `--mentions`, `--technique`, `--platform`, `--publisher`, `--exact`: as "Search, then fetch" in SKILL.md explains.
 - `--tag`: A tag, as `key` or `key=value`. Repeated: all of them.
-- `--from`: Published on or after this date, as 2026-03-01.
-- `--to`: Published on or before this date.
+- `--from`: Published on or after this date, as 2026-03-01; a report with no publication date is dated by when it was added.
+- `--to`: Published on or before this date, dated as with `--from`.
 - `--cluster`: Only reports of this cluster, by its ID.
 - `--verified`: Only reports with a behavior an operator verified (or, with `--no-verified`, without one).
 - `--min-quality`: The lowest quality score to return, from 0 to 1. 0 returns everything; left out, low-quality reports are hidden and counted.
