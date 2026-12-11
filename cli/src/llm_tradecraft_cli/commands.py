@@ -351,8 +351,12 @@ FILTERS = (
     ),
     Arg("--tag", "A tag, as `key` or `key=value`. Repeated: all of them.", to="", many=True),
     Arg("--publisher", "Words of the publisher's name.", to=""),
-    Arg("--from", "Published on or after this date, as 2026-03-01.", to=""),
-    Arg("--to", "Published on or before this date.", to=""),
+    Arg(
+        "--from",
+        "Published on or after this date, as 2026-03-01; a report with no publication date is dated by when it was added.",
+        to="",
+    ),
+    Arg("--to", "Published on or before this date, dated as with `--from`.", to=""),
     Arg("--cluster", "Only reports of this cluster, by its ID.", to="", kind=int),
     Arg(
         "--verified",
@@ -609,7 +613,8 @@ COMMANDS: tuple[Command, ...] = (
         details=(
             "The filters are those of `search` and pick the same reports; without any, every "
             "searched report is counted. `--from` and `--to` are the dates the reports were "
-            "published, so `--from` a month ago counts what was reported in the last month. "
+            "published (or added, for a report with no publication date), so `--from` a month "
+            "ago counts what was reported in the last month. "
             "`reports` on a technique is how many of the counted reports have a behavior "
             "mapped to it; a report counts once, whatever its length. `activities` counts "
             "the reports of one cluster once: few reports are clustered, so several "
