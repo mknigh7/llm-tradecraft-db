@@ -74,7 +74,7 @@ def test_the_skill_file_matches_the_commands() -> None:
         "Both together give the details of that kind that\nhold the text, in themselves or in the behavior they belong to.",
         "An entity's `reports` counts every report linked to it, in any state",
         "`--rollup` counts each sub-technique under its parent",
-        "not the technique's own\nwords",
+        "not the technique's own words",
         "In technical\n  details and names it is matched as written",
         "Each behavior says `verified` true\nor false",
         "`ltdb counts` says how",

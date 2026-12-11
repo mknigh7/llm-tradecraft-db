@@ -143,10 +143,10 @@ How is a technique carried out? Find its ID. Then either rank the
 reports mapped to it by a question, or list the behaviors mapped to it,
 report by report, each with its citations. The list holds the fifty
 newest reports; `--before` with the last report's ID gives older ones,
-and `--limit` sets how many, up to 200. Every report the filter returns is
-already mapped to the technique, so the question should name what sets
-one apart (a disguise, a trigger, a tool), not the technique's own
-words.
+and `--limit` sets how many, up to 200. Every report the filter returns
+is already mapped to the technique or an ID it replaced, so the
+question should name what sets one apart (a disguise, a trigger, a
+tool), not the technique's own words.
 
 ```
 ltdb techniques --q "scheduled task" --json
