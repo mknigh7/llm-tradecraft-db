@@ -6,8 +6,8 @@ Guidance that SKILL.md points to for some questions, then the options of the com
 
 Evidence with `"attributed": false` is older: no behavior in it says
 whose it is, and the report was found because it names the actor, perhaps
-only once. Then the evidence's `names`, fetched without `--kind` or
-`--q` (which leave names out), says where the report names the actor,
+only once. Then the evidence's `names`, fetched without `--kind` (which
+leaves names out), says where the report names the actor,
 under whatever spelling, and those lines say whether the report is
 about it. A report with no such name was linked to the actor by an
 operator.
