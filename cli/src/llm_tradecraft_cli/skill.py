@@ -137,9 +137,10 @@ then search by `--tool` too. If the name is not listed or has no reports,
 give it as the query with `--exact`.
 
 An entity's `reports` counts every report linked to it, in any state,
-including reports that only name it. `search --actor` finds only the
-`ready` reports with a behavior of the actor, so it can list fewer; add
-`--mentions` to see the reports that only name it.
+including reports that only name it: linked by the report's current
+analysis, or by an operator. `search --actor` leaves out the reports that
+are not `ready` and, once a report's behaviors are attributed, those that
+only name the actor, so it can list fewer; add `--mentions` to see them.
 
 ```
 ltdb entities --q lazarus --json
@@ -173,8 +174,8 @@ ltdb technique-reports T1053.005 --json
 ```
 
 Which techniques are reported most? Count them over the reports that
-filters pick: a period of publication dates, an actor, a platform, a
-tag. `--rollup` counts each sub-technique under its parent. The numbers
+filters pick: a period (by publication date, or by the date a report
+was added when it has none), an actor, a platform, a tag. `--rollup` counts each sub-technique under its parent. The numbers
 are of reports, not of intrusions, and only of the reports the database
 holds: say how many were counted, and that a model made the mappings.
 The database does not record a victim's sector or country: such a
@@ -289,12 +290,14 @@ this order:
 
 1. **A behavior that no cite of its step names.** A step's `cites` say
    what it quoted from each behavior when it was drafted: report lines,
-   or a part of the behavior. A behavior with no cite was not quoted.
+   or a part of the behavior. A behavior with no cite may not have been
+   quoted at all: a very short quote leaves no cite.
 2. **The step's `unsourced`.** Code in the step's procedure that no
    behavior of the brief's steps holds.
 3. **The step's `elsewhere`.** Code that none of the step's own behaviors
-   holds but another step's does (`behavior_ids`): carried over from that
-   step.
+   holds but a behavior cited by another step does (`behavior_ids`). It
+   may have come from that behavior; it is not compared with the other
+   step's procedure.
 
 Two flags say how far a step was checked:
 

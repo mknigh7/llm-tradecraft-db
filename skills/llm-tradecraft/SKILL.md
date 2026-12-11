@@ -117,9 +117,10 @@ then search by `--tool` too. If the name is not listed or has no reports,
 give it as the query with `--exact`.
 
 An entity's `reports` counts every report linked to it, in any state,
-including reports that only name it. `search --actor` finds only the
-`ready` reports with a behavior of the actor, so it can list fewer; add
-`--mentions` to see the reports that only name it.
+including reports that only name it: linked by the report's current
+analysis, or by an operator. `search --actor` leaves out the reports that
+are not `ready` and, once a report's behaviors are attributed, those that
+only name the actor, so it can list fewer; add `--mentions` to see them.
 
 ```
 ltdb entities --q lazarus --json
@@ -153,8 +154,8 @@ ltdb technique-reports T1053.005 --json
 ```
 
 Which techniques are reported most? Count them over the reports that
-filters pick: a period of publication dates, an actor, a platform, a
-tag. `--rollup` counts each sub-technique under its parent. The numbers
+filters pick: a period (by publication date, or by the date a report
+was added when it has none), an actor, a platform, a tag. `--rollup` counts each sub-technique under its parent. The numbers
 are of reports, not of intrusions, and only of the reports the database
 holds: say how many were counted, and that a model made the mappings.
 The database does not record a victim's sector or country: such a

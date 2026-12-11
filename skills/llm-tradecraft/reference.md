@@ -28,12 +28,14 @@ this order:
 
 1. **A behavior that no cite of its step names.** A step's `cites` say
    what it quoted from each behavior when it was drafted: report lines,
-   or a part of the behavior. A behavior with no cite was not quoted.
+   or a part of the behavior. A behavior with no cite may not have been
+   quoted at all: a very short quote leaves no cite.
 2. **The step's `unsourced`.** Code in the step's procedure that no
    behavior of the brief's steps holds.
 3. **The step's `elsewhere`.** Code that none of the step's own behaviors
-   holds but another step's does (`behavior_ids`): carried over from that
-   step.
+   holds but a behavior cited by another step does (`behavior_ids`). It
+   may have come from that behavior; it is not compared with the other
+   step's procedure.
 
 Two flags say how far a step was checked:
 
