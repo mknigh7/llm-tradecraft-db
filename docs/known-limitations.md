@@ -176,7 +176,6 @@ before relying on it.
 - **A list's answer does not say it was cut off.** The API's list endpoints return a bare array. When a page is as long as its limit, the client asks for one row more and, if there is one, writes a note to the error output with the `--before` or `--after` of the next page; the output itself stays the array. `op keys` (100 by default, its own shape) and `op feed-items` (paged by offset) give no note.
 - **Text output is a plain indented listing for most commands**, and the compact output does not describe its own keys.
 - **`--full` names a search's passages differently.** The compact `--json` gives a hit's passages as `matched`, each with one `cite`; `--full` gives the API's `snippets`, with the place in separate fields. The skill names the compact keys only.
-- **SKILL.md does not say what `--rollup` does.** Its count by actor uses it, and only `reference.md` says that it counts a sub-technique as its parent; a reader who does not open that file can take a parent's row for reports mapped to the parent itself.
 - **`known` reads aliases.** An entity whose own name has no alias row would not be reported as known by that name (every creation path gives it one).
 - **The skill was tried on a handful of checkable questions**, by sessions on the model that wrote it. It tells the model to go by each behavior's `actors` and `tools`, and to check them against the cited lines; that advice has not been tried by a session since behaviors were attributed.
 

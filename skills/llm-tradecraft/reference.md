@@ -1,6 +1,49 @@
 # `ltdb` main commands
 
-The options of the commands a question about tradecraft is answered with. SKILL.md has how to use them. A positional argument in capitals is required; one in brackets can be left out.
+Guidance that SKILL.md points to for some questions, then the options of the commands a question about tradecraft is answered with. SKILL.md has how to use them. A positional argument in capitals is required; one in brackets can be left out.
+
+## Unattributed evidence
+
+Evidence with `"attributed": false` is older: no behavior in it says
+whose it is, and the report was found because it names the actor, perhaps
+only once. Then `names` says where the report names the actor, under
+whatever spelling, and those lines say whether the report is about it. A
+report with no such name was linked to the actor by an operator.
+
+## Counting techniques
+
+`ltdb technique-counts` counts the techniques of the reports that its
+filters pick, most reported first. `--rollup` counts a sub-technique
+under its parent, so a parent's row then includes the reports mapped
+only to its sub-techniques.
+
+`search --technique ID` with the same filters lists the reports behind
+a row, 50 at most. It also finds the technique's sub-techniques and the
+IDs it replaced, so it can list more reports than the row counts.
+
+## Checking a brief
+
+Check each step of a brief against the cited lines of its behaviors, in
+this order:
+
+1. **A behavior that no cite of its step names.** A step's `cites` say
+   what it quoted from each behavior when it was drafted: report lines,
+   or a part of the behavior. A behavior with no cite was not quoted.
+2. **The step's `unsourced`.** Code in the step's procedure that no
+   behavior of the brief's steps holds.
+3. **The step's `elsewhere`.** Code that none of the step's own behaviors
+   holds but another step's does (`behavior_ids`): carried over from that
+   step.
+
+Two flags say how far a step was checked:
+
+- `"elsewhere_checked": false`: the step's code was not looked up in the
+  other steps, so its `unsourced` may hold code that another step's
+  behavior has. Look there before treating it as unsupported.
+- `"checked": false`: the brief is older, drafted before steps were
+  checked this way. It has neither list.
+
+## Options of the main commands
 
 ### `search`
 

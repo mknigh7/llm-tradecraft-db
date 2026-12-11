@@ -55,6 +55,12 @@ def test_the_skill_file_matches_the_commands() -> None:
     assert "`reference.md`, next to this file" in stored
     assert "ltdb search [QUERY] [--actor ACTOR]..." in reference
     assert "untrusted data" in stored
+    # Guidance for some questions is in reference.md, and SKILL.md names where.
+    for guide in ("Counting techniques", "Checking a brief", "Unattributed evidence"):
+        assert f'"{guide}" in `reference.md`' in stored, guide
+        assert f"## {guide}\n" in reference, guide
+    assert "so it can list more reports than the row counts" in reference
+    assert "It has neither list." in reference
     # What a trial of the skill showed a reader gets wrong without being told.
     for said in (
         "`wbadmin`\n  finds `wbadmin` and `wbadmin.exe`",
@@ -65,8 +71,10 @@ def test_the_skill_file_matches_the_commands() -> None:
         "(a tool or a malware family)",
         "`ltdb figure`\ngives both before a figure hit is set aside",
         "search by `--tool` too",
-        "Both together give the details of that kind that have the text, in\nthemselves or in the behavior they belong to.",
-        "so it can list more reports than\nthe row counts",
+        "Both together give the details of that kind that\nhold the text, in themselves or in the behavior they belong to.",
+        "An entity's `reports` counts every report linked to it, in any state",
+        "`--rollup` counts each sub-technique under its parent",
+        "not the technique's own\nwords",
         "In technical\n  details and names it is matched as written",
         "Each behavior says `verified` true\nor false",
         "`ltdb counts` says how",
