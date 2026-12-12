@@ -2783,8 +2783,9 @@ first by the date the range filter uses, with no snippets and no score.
 
 **With a query.** White space is collapsed and the query is embedded with
 `MODEL_EMBEDDING` as a `search_query`, before any database work. Then
-seven ranked lists are read, each of at most 50 units of the allowed
-reports, of which one report takes at most three:
+the service applies the quality threshold before ranking units in
+seven lists. It counts matching reports below the threshold separately,
+once per report, even if several lists match.
 
 | List | Units | Matching |
 | --- | --- | --- |
@@ -2808,17 +2809,14 @@ reports, of which one report takes at most three:
   query ranks the allowed reports; it does not exclude any until the limit
   does. The score compares hits of one search and means nothing across
   searches.
-- **A report takes at most three of a list's fifty places**, as many
-  units as its score counts. Before this a long report could fill a
-  list by itself: of fifty places in the lists of eight queries on
-  eighty reports, one report took up to nine, and the reports below it
-  were not in the list at all. Each list is read 500 units deep, best
-  first, until fifty places are taken. A report's fourth unit and those
-  after it take no place and stay in the list at the rank of the place
-  after them, so they push no other report down and are still fused: a
-  unit that is fourth of its report by words and fourth by meaning can
-  be the report's best. A report with several hundred units better than
-  any other's can still shorten a list.
+- **The limit counts reports.** Each list is read until it has 51
+  distinct reports or runs out. The extra report lets the service set
+  `has_more` even when the caller asks for 50. If a batch of 500 units
+  fills up first, the next batch skips reports already represented.
+  Only the first three units of a report advance the rank. Later units
+  of that report share the next rank and can still contribute to fusion.
+  A unit that is fourth by words and fourth by meaning can be the
+  report's best.
 - **A hit says how much of the query it holds in words** (`words`),
   since the score does not: `all` when one unit of the report holds
   every term of the query, which is what `all_words` asks; `some` when

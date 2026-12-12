@@ -55,7 +55,7 @@ from llm_tradecraft_db.db.models import (
     Technique,
 )
 
-# Units taken from each ranked list, and the constant of reciprocal rank
+# Reports returned at most, and the constant of reciprocal rank
 # fusion: a unit at rank r in a list adds 1 / (RRF_K + r) to its score.
 LIST_SIZE = 50
 RRF_K = 60
@@ -63,8 +63,7 @@ RRF_K = 60
 # No more units of one report than that take a place in a list, so that a
 # long report cannot fill a list and keep other reports out of it.
 SNIPPETS = 3
-# Units read, best first, to fill one list. Those past a report's first
-# `SNIPPETS` take no place, so more than `LIST_SIZE` are read.
+# Units read at a time, best first, to fill one list.
 UNITS_READ = 500
 MAX_SNIPPET_CHARACTERS = 500
 # The most of a section a snippet is cut from.
@@ -459,51 +458,54 @@ def _units(e: Any) -> dict[str, tuple[Any, str, ColumnElement[bool]]]:
     }
 
 
-def _ranked_lists(
-    session: Session,
-    allowed: Select[Any],
-    words: str,
-    vector: QueryVector | None,
-    every: bool = False,
-) -> list[list[tuple[str, int, int]]]:
-    """Each list is (unit kind, unit ID, report ID, rank), best first."""
-    e = allowed.subquery("eligible")
+def _matches(
+    e: Any, words: str, vector: QueryVector | None, every: bool
+) -> Iterable[tuple[str, Select[Any]]]:
+    """The matching units of an eligible report, for both ranking and counting."""
     in_report = _units(e)
-    lists = []
     for kind, (model, config, joined) in in_report.items():
         terms = _terms(config, words, every)
-        rows = session.execute(
-            select(model.id, e.c.report_id)
-            .join(e, joined)
-            .where(model.search_vector.op("@@")(terms))
+        units = (
+            select(model.id)
+            .where(joined, model.search_vector.op("@@")(terms))
             .order_by(func.ts_rank_cd(model.search_vector, terms).desc(), model.id)
-            .limit(UNITS_READ)
         )
-        lists.append(_placed(kind, rows))
+        yield kind, units
     if vector is not None:
-        # Keep reading the index until enough rows pass the filters; without
-        # this a narrow filter leaves a nearest-neighbor query nearly empty.
-        session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order"))
         for kind, model, column in (
             ("section", ReportSection, Embedding.report_section_id),
             ("behavior", Behavior, Embedding.behavior_id),
         ):
-            rows = session.execute(
-                select(model.id, e.c.report_id)
+            units = (
+                select(model.id)
                 .join(Embedding, column == model.id)
-                .join(e, in_report[kind][2])
-                .where(Embedding.model_id == vector.model_id)
+                .where(in_report[kind][2], Embedding.model_id == vector.model_id)
                 .order_by(Embedding.embedding.cosine_distance(vector.vector))
-                .limit(UNITS_READ)
             )
-            lists.append(_placed(kind, rows))
-    return lists
+            yield kind, units
+
+
+def _ranked_rows(session: Session, units: Select[Any], report_id: Any) -> Iterable[tuple[int, int]]:
+    """Read another batch only if the first was full but too few reports
+    were represented. Skip reports already ranked, even when a single
+    report has hundreds more matching passages."""
+    seen: set[int] = set()
+    while True:
+        query = units.add_columns(report_id).limit(UNITS_READ)
+        if seen:
+            query = query.where(report_id.not_in(seen))
+        rows = session.execute(query).all()
+        yield from rows
+        if len(rows) < UNITS_READ:
+            return
+        seen.update(row[1] for row in rows)
 
 
 def _placed(kind: str, rows: Iterable[tuple[int, int]]) -> list[tuple[str, int, int, int]]:
     """Ranks the (unit ID, report ID) rows of one list, best first. Only a
-    report's first `SNIPPETS` units take a place, and the list ends when
-    `LIST_SIZE` places are taken. A further unit of the report stays in
+    report's first `SNIPPETS` units take a place. Read one more distinct
+    report than the API can return to detect truncation even at the
+    maximum limit. A further unit of the report stays in
     the list at the rank of the place after it, taking none: it pushes no
     other report down, and a unit that is fourth of its report in two
     lists can still be the report's best once the lists are fused."""
@@ -511,12 +513,12 @@ def _placed(kind: str, rows: Iterable[tuple[int, int]]) -> list[tuple[str, int, 
     places = 0
     ranked = []
     for unit_id, report_id in rows:
-        if places == LIST_SIZE:
-            break
         if taken.get(report_id, 0) < SNIPPETS:
             taken[report_id] = taken.get(report_id, 0) + 1
             places += 1
             ranked.append((kind, unit_id, report_id, places))
+            if len(taken) > LIST_SIZE:
+                break
         else:
             ranked.append((kind, unit_id, report_id, places + 1))
     return ranked
@@ -756,8 +758,8 @@ def search(
     first, and no snippets. With `all_words`, only reports with a unit
     that holds every word; the caller gives no vector then."""
     allowed = eligible(session, filters)
+    e = allowed.subquery("eligible")
     if not words:
-        e = allowed.subquery("eligible")
         below = session.scalar(select(func.count()).select_from(e).where(e.c.quality < min_quality))
         rows = session.execute(
             select(Report, e.c.quality)
@@ -775,15 +777,32 @@ def search(
             unmatched=[] if rows or below else unmatched(session, filters),
         )
 
-    by_report = fuse(_ranked_lists(session, allowed, words, vector, every=all_words))
+    matches = list(_matches(e, words, vector, all_words))
+    # Count matching reports independently of the ranked lists. A hidden
+    # report can match several lists but must never occupy a place in one.
+    below = 0
+    if min_quality > 0:
+        matched = or_(*(units.order_by(None).exists() for _, units in matches))
+        below = session.scalar(
+            select(func.count()).select_from(e).where(e.c.quality < min_quality, matched)
+        )
+    if vector is not None:
+        # Keep reading the index until enough rows pass the filters.
+        session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order"))
+    lists = []
+    for kind, units in matches:
+        rows = _ranked_rows(session, units.where(e.c.quality >= min_quality), e.c.report_id)
+        lists.append(_placed(kind, rows))
+    by_report = fuse(lists)
     totals = {
         report_id: sum(score for score, _, _ in units[:SNIPPETS])
         for report_id, units in by_report.items()
     }
-    rows = session.execute(select(Report, QUALITY).where(Report.id.in_(totals))).all()
+    rows = session.execute(
+        select(Report, QUALITY).where(Report.id.in_(totals), QUALITY >= min_quality)
+    ).all()
     rows.sort(key=lambda row: (-totals[row[0].id], -row[0].id))
-    kept = [(report, quality) for report, quality in rows if quality >= min_quality]
-    top = kept[:limit]
+    top = rows[:limit]
     wanted = {
         (kind, unit_id) for report, _ in top for _, kind, unit_id in by_report[report.id][:SNIPPETS]
     }
@@ -811,9 +830,9 @@ def search(
     describe(session, hits)
     return Found(
         hits,
-        len(rows) - len(kept),
-        has_more=len(kept) > limit,
-        unmatched=[] if rows else unmatched(session, filters),
+        below,
+        has_more=len(rows) > limit,
+        unmatched=[] if rows or below else unmatched(session, filters),
     )
 
 
