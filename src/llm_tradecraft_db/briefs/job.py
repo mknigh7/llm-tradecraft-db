@@ -992,16 +992,13 @@ def store(session: Session, context: JobContext, result: Drafted) -> Outcome:
     referred = {
         behavior_id: None for step in result.content.steps for behavior_id in step.behavior_ids
     }
+    # Publishing a new extraction leaves the old campaign links in place.
+    # Recheck eligibility under the report locks, as when offering the behaviors.
     still_linked = dict(
         session.execute(
-            select(Behavior.id, Behavior.report_id).where(
-                Behavior.id.in_(
-                    select(CampaignBehavior.behavior_id).where(
-                        CampaignBehavior.campaign_id == campaign.id,
-                        CampaignBehavior.behavior_id.in_(referred),
-                    )
-                )
-            )
+            linked_behaviors(campaign.id, inputs.report_ids)
+            .where(Behavior.id.in_(referred))
+            .with_only_columns(Behavior.id, Behavior.report_id)
         ).all()
     )
     # Asked again now that the reports are locked: the query that locked

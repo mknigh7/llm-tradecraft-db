@@ -3217,7 +3217,8 @@ Reads are open to `reader`; writes need `operator` and are audited.
   addresses pass.
 - **Storing.** Under a lock on the campaign, the job checks that every
   source report is still linked and every behavior referred to is still
-  linked to the campaign, then writes the brief with the next version
+  linked to the campaign and belongs to its report's active extraction.
+  It then writes the brief with the next version
   number, one `brief_source` row per source report, and one
   `brief_behavior` row per behavior referred to. Links that changed
   meanwhile fail the job as `brief_links_changed`.
