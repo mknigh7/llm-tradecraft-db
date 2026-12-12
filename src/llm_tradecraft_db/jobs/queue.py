@@ -21,8 +21,8 @@ from sqlalchemy.orm import Session
 
 from llm_tradecraft_db import audit
 from llm_tradecraft_db.config import Settings
-from llm_tradecraft_db.db.enums import JobKind, JobState, ReportState
-from llm_tradecraft_db.db.models import Job, Report
+from llm_tradecraft_db.db.enums import FeedItemState, JobKind, JobState, ReportState
+from llm_tradecraft_db.db.models import FeedItem, Job, Report
 from llm_tradecraft_db.db.models.intake import ACTIVE_JOB_STATES, REPORTLESS_JOB_KINDS
 from llm_tradecraft_db.jobs.failures import FailureCode, error_text
 
@@ -239,12 +239,21 @@ def succeed(session: Session, job: Job, outcome: Outcome, metadata: dict[str, An
     )
 
 
-def _block_report(session: Session, job: Job) -> None:
-    """A job that ended without succeeding leaves its report waiting on a retry.
+def _block_dependents(session: Session, job: Job, code: FailureCode) -> None:
+    """A terminal failure or cancellation leaves its item or report waiting on a retry.
 
     Not a `ready` report: jobs on one are re-extraction and remapping, and
     it keeps serving the evidence it had.
     """
+    if job.kind == JobKind.FEED_TRIAGE:
+        # Operators can ask for triage even when the scheduler is stopped.
+        # Only the item still waiting on this job follows it into failure.
+        session.execute(
+            update(FeedItem)
+            .where(FeedItem.triage_job_id == job.id, FeedItem.state == FeedItemState.TRIAGING)
+            .values(state=FeedItemState.FAILED, error=error_text(code))
+        )
+        return
     if job.report_id is None:
         return
     report = session.get(Report, job.report_id, populate_existing=True)
@@ -260,7 +269,7 @@ def fail(
     job.finished_at = func.now()
     job.error = error_text(code)
     job.run_metadata = metadata or {}
-    _block_report(session, job)
+    _block_dependents(session, job, code)
 
 
 def retry_or_fail(
@@ -376,7 +385,7 @@ def cancel(session: Session, job_id: int, *, actor: str) -> Job | None:
     previous = job.state
     job.state = JobState.CANCELLED
     job.finished_at = func.now()
-    _block_report(session, job)
+    _block_dependents(session, job, FailureCode.CANCELLED)
     audit.record(
         session,
         actor=actor,

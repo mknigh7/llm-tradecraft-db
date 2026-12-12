@@ -958,6 +958,26 @@ def test_reports_are_listed_by_how_they_were_confirmed(
     assert client.get("/reports?review_mode=nobody", headers=keys["reader"]).status_code == 422
 
 
+def test_manual_triage_can_recover_without_the_scheduler(
+    committed: Committed, make_client, keys, feed_settings, web
+) -> None:
+    feed_settings(feeds_enabled=False)
+    client = make_client(feeds_enabled=False)
+    headers = keys["operator"]
+    item_id = add_item(committed, add_feed(committed), state="out_of_scope")
+    item = f"/feed-items/{item_id}"
+    queued = client.post(f"{item}/retriage", headers=headers)
+    assert queued.status_code == 202
+    job_id = queued.json()["job"]["id"]
+    assert client.post(f"/jobs/{job_id}/cancel", headers=headers).status_code == 200
+    assert get_item(committed, item_id).state == "failed"
+    assert client.post(f"{item}/retriage", headers=headers).status_code == 202
+    web.pages[get_item(committed, item_id).link] = PermanentFailure(FailureCode.FETCH_STATUS)
+    assert run_jobs(committed) == [JobKind.FEED_TRIAGE]
+    assert get_item(committed, item_id).state == "failed"
+    assert client.post(f"{item}/submit", headers=headers).status_code == 202
+
+
 def test_a_failed_triage_job_names_its_item_which_is_judged_again(
     client: TestClient, keys, committed: Committed, feed_settings
 ) -> None:

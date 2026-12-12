@@ -1853,8 +1853,7 @@ one runs at a time, fetches nothing and calls no model. It:
 
 1. queues a `feed_poll` job for each enabled feed that is due and has no
    poll queued or running, and moves `next_poll_at` forward at once;
-2. marks an item `failed` when its triage job failed, with the job's
-   code, or was cancelled, with the code `cancelled`;
+2. repairs any items still waiting for a failed, cancelled or missing job;
 3. hands out `feed_triage` jobs for `new` items, newest first, while fewer
    than `FEED_TRIAGE_DAILY_LIMIT` triage jobs were created in the last 24
    hours and fewer than `FEED_TRIAGE_MAX_IN_FLIGHT` are queued or running.
@@ -1872,7 +1871,11 @@ again, unless that poll left entries over. A poll that
 fails is a result, not a failed job: the failure's code is written on the
 feed, and the feed waits a full interval. Polls store one at a time.
 
-**The triage job** runs before a report exists.
+**The triage job** runs before a report exists. A terminal failure or
+cancellation marks the waiting item `failed` in the same transaction,
+with the job's failure code or `cancelled`. This also covers manual
+triage when the scheduler is off. Migration 0020 repairs items left
+waiting by earlier versions.
 
 - `read` takes the item's link and the active scope.
 - `work` fetches and converts the article with the code of the ingest job

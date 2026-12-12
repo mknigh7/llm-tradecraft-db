@@ -418,7 +418,7 @@ def test_verdict_text_is_cleaned_and_cut(committed: Committed, web, model, feed_
 # Failures, and the ways on from them
 
 
-def test_a_page_that_cannot_be_fetched_fails_the_item_at_the_next_tick(
+def test_a_page_that_cannot_be_fetched_fails_the_item_with_the_job(
     committed: Committed, web, model, feed_settings
 ) -> None:
     web.pages[LINK] = PermanentFailure(FailureCode.FETCH_STATUS)
@@ -426,16 +426,14 @@ def test_a_page_that_cannot_be_fetched_fails_the_item_at_the_next_tick(
     assert triage(committed) == [JobKind.FEED_TRIAGE]
     (job,) = jobs(committed, JobKind.FEED_TRIAGE)
     assert (job.state, job.error) == ("failed", error_text(FailureCode.FETCH_STATUS))
-    assert get_item(committed, item_id).state == "triaging"
-    result = tick(committed)
-    assert (result.failed, result.triage) == (1, 0)
     item = get_item(committed, item_id)
     assert (item.state, item.error) == ("failed", error_text(FailureCode.FETCH_STATUS))
+    assert tick(committed).failed == 0
     assert count(committed, Report) == 0
     assert model.calls == []
 
 
-def test_an_item_whose_triage_was_cancelled_fails_at_the_next_tick(
+def test_an_item_whose_triage_was_cancelled_fails_with_the_job(
     committed: Committed, web, model, feed_settings
 ) -> None:
     item_id = one_item(committed, web)
@@ -444,9 +442,9 @@ def test_an_item_whose_triage_was_cancelled_fails_at_the_next_tick(
     with committed() as session:
         queue.cancel(session, job.id, actor="ltdb_op")
         session.commit()
-    assert tick(committed).failed == 1
     item = get_item(committed, item_id)
     assert (item.state, item.error) == ("failed", error_text(FailureCode.CANCELLED))
+    assert tick(committed).failed == 0
     assert run_jobs(committed) == []
 
 
@@ -768,7 +766,7 @@ def test_no_scope_fails_the_job_with_a_code(
             error_text(FailureCode.TRIAGE_SCOPE_MISSING),
         )
         assert web.asked == [] and model.calls == []
-        assert get_item(committed, item_id).state == "triaging"
+        assert get_item(committed, item_id).state == "failed"
     finally:
         with committed() as session:
             session.execute(
