@@ -20,7 +20,7 @@ router = APIRouter(
 
 MAX_QUERY = 1000
 MAX_VALUES = 20
-MAX_LIMIT = 50
+MAX_LIMIT = query.LIST_SIZE
 
 
 def _storable(value: str) -> str:

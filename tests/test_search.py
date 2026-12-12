@@ -655,12 +655,53 @@ def test_a_report_takes_three_places_of_a_list_and_keeps_its_other_units() -> No
     # both, and can be the report's best.
     fused = query.fuse([placed, query._placed("section", [(7, 10), (8, 10), (9, 10), (4, 10)])])
     assert fused[10][0] == (2 / 64, "section", 4)
-    # A list ends when its places are taken.
+    # One extra report tells even a caller asking for 50 that there are more.
     many = query._placed("section", [(unit, unit) for unit in range(1, 80)])
-    assert len(many) == query.LIST_SIZE
+    assert len(many) == query.LIST_SIZE + 1
+
+
+def test_the_report_limit_counts_reports_across_batches(
+    client: TestClient, keys, corpus, monkeypatch
+) -> None:
+    # The first report alone fills the initial batch of units.
+    monkeypatch.setattr(query, "UNITS_READ", 10)
+    corpus("Long", sections=[(None, "beacon beacon", 1)] * 12)
+    for n in range(51):
+        corpus(str(n), sections=[(None, "beacon", 2)])
+    best_quality = corpus("Last", quality=0.9, sections=[(None, "beacon", 2)])
+    response = client.post(
+        "/search", headers=keys["reader"], json={"query": "beacon", "all_words": True, "limit": 50}
+    )
+    assert response.status_code == 200, response.text
+    found = response.json()
+    assert len(set(ids(found))) == 50
+    assert found["has_more"] is True
+    # More than a full list of distinct matches are below this threshold.
+    body = {"query": "beacon", "all_words": True, "filters": {"min_quality": 0.9}}
+    found = client.post("/search", headers=keys["reader"], json=body).json()
+    assert (ids(found), found["below_quality"], found["has_more"]) == ([best_quality], 52, False)
 
 
 # Quality
+
+
+@pytest.mark.parametrize("exact", [True, False])
+def test_low_quality_passages_cannot_fill_the_ranked_lists(
+    client: TestClient, keys, corpus, exact
+) -> None:
+    # More than fifty passages rank ahead of the only eligible report,
+    # both by words and by meaning. Each report counts just once.
+    for n in range(17):
+        corpus(str(n), quality=0.1, sections=[(None, "phishing phishing", 3)] * 3)
+    good = corpus("Good", quality=0.9, sections=[(None, "phishing", 1)])
+    body = {"query": "phishing", "all_words": exact, "limit": 50}
+    found = client.post("/search", headers=keys["reader"], json=body).json()
+    assert (ids(found), found["below_quality"], found["has_more"]) == ([good], 17, False)
+    body["filters"] = {"min_quality": 0}
+    all_reports = client.post("/search", headers=keys["reader"], json=body).json()
+    assert len(set(ids(all_reports))) == 18
+    assert good in ids(all_reports)
+    assert (all_reports["below_quality"], all_reports["has_more"]) == (0, False)
 
 
 def test_reports_below_the_quality_threshold_are_counted_not_shown(

@@ -12,14 +12,13 @@ in ID order and queues the next, so a long corpus is many short jobs.
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from llm_tradecraft_db.config import get_settings
 from llm_tradecraft_db.db.enums import JobKind, ReportState
 from llm_tradecraft_db.db.models import Behavior, Embedding, Job, Report, ReportSection
-from llm_tradecraft_db.db.models.intake import ACTIVE_JOB_STATES
 from llm_tradecraft_db.db.models.search import EMBEDDING_DIMENSION
 from llm_tradecraft_db.enrich import embedding_models, sections
 from llm_tradecraft_db.enrich.embedding_models import PROBE
@@ -32,9 +31,6 @@ from llm_tradecraft_db.llm import client
 
 REPORTS_PER_JOB = 20
 DEADLINE_SECONDS = 1800.0
-# Held while a backfill is queued, so that two requests at once cannot both
-# find none and each start one: no index covers a job without a report.
-_QUEUE_LOCK = 4_815_162_343
 
 
 class BackfillPayload(BaseModel):
@@ -294,13 +290,7 @@ def queue_backfill(session: Session, *, created_by: str | None, wait_seconds: fl
     or running already. The caller commits.
     """
     queue.bound_waits(session, wait_seconds)
-    session.execute(select(func.pg_advisory_xact_lock(_QUEUE_LOCK)))
-    running = session.scalar(
-        select(Job.id).where(
-            Job.kind == JobKind.EMBEDDING_BACKFILL, Job.state.in_(ACTIVE_JOB_STATES)
-        )
-    )
-    if running is not None:
+    if queue.backfill_active(session):
         return None
     return queue.enqueue(
         session,

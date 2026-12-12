@@ -610,6 +610,24 @@ def test_an_answer_that_is_no_brief_is_asked_for_again(
         assert session.scalars(select(Brief)).all() == []
 
 
+def test_publication_while_drafting_supersedes_the_offered_behavior(
+    client: TestClient, keys, published, committed, model
+) -> None:
+    def publish_meanwhile() -> dict:
+        with committed() as session:
+            session.get(Report, published.report).active_extraction_id = published.newer
+            session.commit()
+        return draft()
+
+    request_draft(client, keys, published)
+    model.answers.append(publish_meanwhile)
+    assert run(committed) == JobKind.BRIEF_DRAFT
+    (job,) = draft_jobs(committed)
+    assert (job.state, job.error.split(":")[0]) == ("failed", "brief_links_changed")
+    with committed() as session:
+        assert session.scalar(select(Brief.id)) is None
+
+
 def test_links_that_change_while_drafting_end_the_draft(
     client: TestClient, keys, published, committed, model
 ) -> None:

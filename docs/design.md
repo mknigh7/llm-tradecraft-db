@@ -1001,8 +1001,10 @@ repeated after a lost response can queue the work a second time.
 - `POST /jobs/{id}/retry`. Creates a new job with the same kind and
   payload; the old row stays as history. For a report's job it must be the
   report's latest, with no active job, checked under the report lock, and a
-  `failed` report returns to the state that kind runs in. A job with no
-  report can be retried whenever it has failed or been cancelled.
+  `failed` report returns to the state that kind runs in. Retrying an
+  embedding backfill resumes its batch only when no backfill is active.
+  A feed poll needs no other active poll for its feed. A triage is
+  retried through its item (section 6.12).
 - `POST /attack/imports`. Queues the import of one release.
 - `GET /jobs/{id}` gains `run_after` and `heartbeat_at`.
 
@@ -1851,8 +1853,7 @@ one runs at a time, fetches nothing and calls no model. It:
 
 1. queues a `feed_poll` job for each enabled feed that is due and has no
    poll queued or running, and moves `next_poll_at` forward at once;
-2. marks an item `failed` when its triage job failed, with the job's
-   code, or was cancelled, with the code `cancelled`;
+2. repairs any items still waiting for a failed, cancelled or missing job;
 3. hands out `feed_triage` jobs for `new` items, newest first, while fewer
    than `FEED_TRIAGE_DAILY_LIMIT` triage jobs were created in the last 24
    hours and fewer than `FEED_TRIAGE_MAX_IN_FLIGHT` are queued or running.
@@ -1870,7 +1871,11 @@ again, unless that poll left entries over. A poll that
 fails is a result, not a failed job: the failure's code is written on the
 feed, and the feed waits a full interval. Polls store one at a time.
 
-**The triage job** runs before a report exists.
+**The triage job** runs before a report exists. A terminal failure or
+cancellation marks the waiting item `failed` in the same transaction,
+with the job's failure code or `cancelled`. This also covers manual
+triage when the scheduler is off. Migration 0020 repairs items left
+waiting by earlier versions.
 
 - `read` takes the item's link and the active scope.
 - `work` fetches and converts the article with the code of the ingest job
@@ -2778,8 +2783,9 @@ first by the date the range filter uses, with no snippets and no score.
 
 **With a query.** White space is collapsed and the query is embedded with
 `MODEL_EMBEDDING` as a `search_query`, before any database work. Then
-seven ranked lists are read, each of at most 50 units of the allowed
-reports, of which one report takes at most three:
+the service applies the quality threshold before ranking units in
+seven lists. It counts matching reports below the threshold separately,
+once per report, even if several lists match.
 
 | List | Units | Matching |
 | --- | --- | --- |
@@ -2803,17 +2809,14 @@ reports, of which one report takes at most three:
   query ranks the allowed reports; it does not exclude any until the limit
   does. The score compares hits of one search and means nothing across
   searches.
-- **A report takes at most three of a list's fifty places**, as many
-  units as its score counts. Before this a long report could fill a
-  list by itself: of fifty places in the lists of eight queries on
-  eighty reports, one report took up to nine, and the reports below it
-  were not in the list at all. Each list is read 500 units deep, best
-  first, until fifty places are taken. A report's fourth unit and those
-  after it take no place and stay in the list at the rank of the place
-  after them, so they push no other report down and are still fused: a
-  unit that is fourth of its report by words and fourth by meaning can
-  be the report's best. A report with several hundred units better than
-  any other's can still shorten a list.
+- **The limit counts reports.** Each list is read until it has 51
+  distinct reports or runs out. The extra report lets the service set
+  `has_more` even when the caller asks for 50. If a batch of 500 units
+  fills up first, the next batch skips reports already represented.
+  Only the first three units of a report advance the rank. Later units
+  of that report share the next rank and can still contribute to fusion.
+  A unit that is fourth by words and fourth by meaning can be the
+  report's best.
 - **A hit says how much of the query it holds in words** (`words`),
   since the score does not: `all` when one unit of the report holds
   every term of the query, which is what `all_words` asks; `some` when
@@ -3217,7 +3220,8 @@ Reads are open to `reader`; writes need `operator` and are audited.
   addresses pass.
 - **Storing.** Under a lock on the campaign, the job checks that every
   source report is still linked and every behavior referred to is still
-  linked to the campaign, then writes the brief with the next version
+  linked to the campaign and belongs to its report's active extraction.
+  It then writes the brief with the next version
   number, one `brief_source` row per source report, and one
   `brief_behavior` row per behavior referred to. Links that changed
   meanwhile fail the job as `brief_links_changed`.

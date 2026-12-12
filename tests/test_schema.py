@@ -542,6 +542,49 @@ def test_software_names_fills_the_kind_and_goes_back_only_without_a_name_across_
             engine.dispose()
 
 
+def test_upgrade_settles_only_items_waiting_on_terminal_triage_jobs() -> None:
+    with scratch_database() as url:
+        config = alembic_config(url)
+        command.upgrade(config, "0019")
+        engine = create_engine(url)
+        try:
+            with engine.begin() as connection:
+                connection.execute(
+                    text(
+                        "INSERT INTO feed (name, url, kind)"
+                        " VALUES ('Vendor', 'https://example.org', 'primary')"
+                    )
+                )
+                connection.execute(
+                    text(
+                        "INSERT INTO job (kind, state, error) VALUES"
+                        " ('feed_triage', 'failed', 'fetch_status: error'),"
+                        " ('feed_triage', 'cancelled', 'network: earlier retry'),"
+                        " ('feed_triage', 'queued', NULL)"
+                    )
+                )
+                connection.execute(
+                    text(
+                        "INSERT INTO feed_item"
+                        " (feed_id, guid, link, normalized_url, state, triage_job_id)"
+                        " SELECT feed.id, job.id::text, job.id::text, job.id::text, 'triaging', job.id"
+                        " FROM feed CROSS JOIN job"
+                    )
+                )
+            command.upgrade(config, "0020")
+            with engine.connect() as connection:
+                rows = connection.execute(
+                    text("SELECT state, error FROM feed_item ORDER BY triage_job_id")
+                ).all()
+                assert rows == [
+                    ("failed", "fetch_status: error"),
+                    ("failed", "cancelled: The job was cancelled."),
+                    ("triaging", None),
+                ]
+        finally:
+            engine.dispose()
+
+
 def test_the_downgrade_drops_the_index_of_a_model_registered_since() -> None:
     with scratch_database() as url:
         config = alembic_config(url)

@@ -21,8 +21,8 @@ from sqlalchemy.orm import Session
 
 from llm_tradecraft_db import audit
 from llm_tradecraft_db.config import Settings
-from llm_tradecraft_db.db.enums import JobKind, JobState, ReportState
-from llm_tradecraft_db.db.models import Job, Report
+from llm_tradecraft_db.db.enums import FeedItemState, JobKind, JobState, ReportState
+from llm_tradecraft_db.db.models import FeedItem, Job, Report
 from llm_tradecraft_db.db.models.intake import ACTIVE_JOB_STATES, REPORTLESS_JOB_KINDS
 from llm_tradecraft_db.jobs.failures import FailureCode, error_text
 
@@ -47,6 +47,7 @@ class ActiveJobExists(Exception):
 ACTIVE_JOB_INDEXES = frozenset(
     {"uq_job_report_active", "uq_job_feed_poll_active", "uq_job_feed_triage_active"}
 )
+_BACKFILL_LOCK = 4_815_162_343
 
 
 class JobConflict(Exception):
@@ -87,6 +88,20 @@ def bound_waits(session: Session, seconds: float) -> None:
     session.execute(
         text("SELECT set_config('lock_timeout', :value, true)"),
         {"value": f"{max(1, int(seconds * 1000))}ms"},
+    )
+
+
+def backfill_active(session: Session) -> bool:
+    """Serialize starts and retries until commit. A batch hands off to its
+    successor in one transaction, so no gap is visible between batches."""
+    session.execute(select(func.pg_advisory_xact_lock(_BACKFILL_LOCK)))
+    return (
+        session.scalar(
+            select(Job.id).where(
+                Job.kind == JobKind.EMBEDDING_BACKFILL, Job.state.in_(ACTIVE_JOB_STATES)
+            )
+        )
+        is not None
     )
 
 
@@ -224,12 +239,21 @@ def succeed(session: Session, job: Job, outcome: Outcome, metadata: dict[str, An
     )
 
 
-def _block_report(session: Session, job: Job) -> None:
-    """A job that ended without succeeding leaves its report waiting on a retry.
+def _block_dependents(session: Session, job: Job, code: FailureCode) -> None:
+    """A terminal failure or cancellation leaves its item or report waiting on a retry.
 
     Not a `ready` report: jobs on one are re-extraction and remapping, and
     it keeps serving the evidence it had.
     """
+    if job.kind == JobKind.FEED_TRIAGE:
+        # Operators can ask for triage even when the scheduler is stopped.
+        # Only the item still waiting on this job follows it into failure.
+        session.execute(
+            update(FeedItem)
+            .where(FeedItem.triage_job_id == job.id, FeedItem.state == FeedItemState.TRIAGING)
+            .values(state=FeedItemState.FAILED, error=error_text(code))
+        )
+        return
     if job.report_id is None:
         return
     report = session.get(Report, job.report_id, populate_existing=True)
@@ -245,7 +269,7 @@ def fail(
     job.finished_at = func.now()
     job.error = error_text(code)
     job.run_metadata = metadata or {}
-    _block_report(session, job)
+    _block_dependents(session, job, code)
 
 
 def retry_or_fail(
@@ -361,7 +385,7 @@ def cancel(session: Session, job_id: int, *, actor: str) -> Job | None:
     previous = job.state
     job.state = JobState.CANCELLED
     job.finished_at = func.now()
-    _block_report(session, job)
+    _block_dependents(session, job, FailureCode.CANCELLED)
     audit.record(
         session,
         actor=actor,
@@ -386,6 +410,8 @@ def retry(session: Session, job_id: int, *, actor: str) -> Job | None:
     if old.state not in (JobState.FAILED, JobState.CANCELLED):
         raise JobConflict("Only a failed or cancelled job can be retried.")
     kind = JobKind(old.kind)
+    if kind == JobKind.EMBEDDING_BACKFILL and backfill_active(session):
+        raise JobConflict("A backfill is already queued or running.")
     if kind == JobKind.FEED_TRIAGE:
         # The item points at the job that judges it. A copy of the job
         # would leave it pointing at this one, and failed again.

@@ -24,9 +24,6 @@ router = APIRouter(
 )
 
 LOCK_WAIT_SECONDS = 5.0
-# Key of the advisory lock that serializes requests for a backfill. The
-# number is arbitrary and fixed.
-_BACKFILL_LOCK = 4_815_162_343
 
 
 def _ready(session: Session, report_id: int) -> Report:
