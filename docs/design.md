@@ -1001,8 +1001,10 @@ repeated after a lost response can queue the work a second time.
 - `POST /jobs/{id}/retry`. Creates a new job with the same kind and
   payload; the old row stays as history. For a report's job it must be the
   report's latest, with no active job, checked under the report lock, and a
-  `failed` report returns to the state that kind runs in. A job with no
-  report can be retried whenever it has failed or been cancelled.
+  `failed` report returns to the state that kind runs in. Retrying an
+  embedding backfill resumes its batch only when no backfill is active.
+  A feed poll needs no other active poll for its feed. A triage is
+  retried through its item (section 6.12).
 - `POST /attack/imports`. Queues the import of one release.
 - `GET /jobs/{id}` gains `run_after` and `heartbeat_at`.
 

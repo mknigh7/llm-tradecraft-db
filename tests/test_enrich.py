@@ -1567,6 +1567,31 @@ def backfill_jobs(committed: sessionmaker[Session]) -> list[Job]:
         )
 
 
+def test_retrying_a_backfill_waits_for_the_other_backfill_to_end(
+    client, keys, committed: sessionmaker[Session]
+) -> None:
+    with committed() as session:
+        old = queue.enqueue(
+            session, kind=JobKind.EMBEDDING_BACKFILL, payload={"after_report_id": 42}
+        )
+        session.commit()
+    headers = keys["operator"]
+    assert client.post(f"/jobs/{old.id}/cancel", headers=headers).status_code == 200
+    other = backfill(client, keys)
+    retry = f"/jobs/{old.id}/retry"
+    assert client.post(retry, headers=headers).status_code == 409
+    with committed() as session:
+        queue.claim(session, worker="test", kinds=[JobKind.EMBEDDING_BACKFILL])
+        session.commit()
+    assert client.post(retry, headers=headers).status_code == 409
+    assert client.post(f"/jobs/{other['id']}/cancel", headers=headers).status_code == 200
+    assert client.post(retry, headers=headers).status_code == 202
+    assert client.post("/embeddings/backfills", headers=headers).status_code == 409
+    first, second, resumed = backfill_jobs(committed)
+    assert (first.state, second.state, resumed.state) == ("cancelled", "cancelled", "queued")
+    assert resumed.payload == old.payload
+
+
 def test_a_report_published_without_an_index_is_backfilled(
     client, keys, committed: sessionmaker[Session], model, release
 ) -> None:

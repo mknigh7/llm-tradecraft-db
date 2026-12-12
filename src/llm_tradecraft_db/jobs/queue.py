@@ -47,6 +47,7 @@ class ActiveJobExists(Exception):
 ACTIVE_JOB_INDEXES = frozenset(
     {"uq_job_report_active", "uq_job_feed_poll_active", "uq_job_feed_triage_active"}
 )
+_BACKFILL_LOCK = 4_815_162_343
 
 
 class JobConflict(Exception):
@@ -87,6 +88,20 @@ def bound_waits(session: Session, seconds: float) -> None:
     session.execute(
         text("SELECT set_config('lock_timeout', :value, true)"),
         {"value": f"{max(1, int(seconds * 1000))}ms"},
+    )
+
+
+def backfill_active(session: Session) -> bool:
+    """Serialize starts and retries until commit. A batch hands off to its
+    successor in one transaction, so no gap is visible between batches."""
+    session.execute(select(func.pg_advisory_xact_lock(_BACKFILL_LOCK)))
+    return (
+        session.scalar(
+            select(Job.id).where(
+                Job.kind == JobKind.EMBEDDING_BACKFILL, Job.state.in_(ACTIVE_JOB_STATES)
+            )
+        )
+        is not None
     )
 
 
@@ -386,6 +401,8 @@ def retry(session: Session, job_id: int, *, actor: str) -> Job | None:
     if old.state not in (JobState.FAILED, JobState.CANCELLED):
         raise JobConflict("Only a failed or cancelled job can be retried.")
     kind = JobKind(old.kind)
+    if kind == JobKind.EMBEDDING_BACKFILL and backfill_active(session):
+        raise JobConflict("A backfill is already queued or running.")
     if kind == JobKind.FEED_TRIAGE:
         # The item points at the job that judges it. A copy of the job
         # would leave it pointing at this one, and failed again.
