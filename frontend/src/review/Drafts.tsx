@@ -141,15 +141,28 @@ export function Drafts({
 
   const busy = write.busy;
   // What the question is about: of the reports it was asked for, those
-  // still listed. One that was decided elsewhere while the dialog was
-  // open is not sent, and with none left the dialog is closed. Once the
-  // requests are made the rows are fixed.
+  // still listed. One that left the list while the dialog was open is
+  // out of the question for good, also if it is listed again, and with
+  // none left the question is closed. Once the requests are made the
+  // rows are fixed.
   const asking =
     asked === null
       ? []
       : busy
         ? asked.rows
         : asked.rows.filter((row) => drafts.some((one) => one.id === row.id));
+  if (asked !== null && asking.length !== asked.rows.length) {
+    setAsked(asking.length === 0 ? null : { action: asked.action, rows: asking });
+  }
+  // A run sends nothing more once the queue is left: a page opened again
+  // knows nothing of it, and could decide the same reports otherwise.
+  const left = useRef(false);
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+    };
+  }, []);
   function ask(action: Bulk) {
     if (busy || selected.length === 0) return;
     write.clear();
@@ -170,6 +183,7 @@ export function Drafts({
           (row) =>
             action === "confirm" ? confirmReport(row.id, row.draft_revision) : deleteReport(row.id),
           setStep,
+          () => !left.current,
         );
         setOutcome({
           action,

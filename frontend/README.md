@@ -476,7 +476,8 @@ the bar with the service's message and the run goes on. Anything else
 the run stops, the failure is placed as any write's is, and the
 reports left stay selected. A report decided here is no row from then
 on (`decided`), whatever a list read before says; and of the reports a
-question was asked for, only those still listed are sent. The dialog stays, counting, while the
+question was asked for, only those still listed are sent. A run sends
+nothing more once the queue is left (`goOn`). The dialog stays, counting, while the
 requests are made. The key's limit of 300 requests a minute is what
 stops a long run; pressing again sends the rest. Only a listed report
 is selected: one decided elsewhere leaves the selection with its row.

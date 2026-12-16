@@ -4,8 +4,8 @@
 // rest of the queue is in queue.spec.ts.
 import type { Locator, Page } from "@playwright/test";
 import { answerQueue, COUNTS, DRAFTS } from "./data/queue";
+import { answerReports, type ReportRow } from "./data/reports";
 import { confirmedAs } from "./data/reviewText";
-import type { ReportRow } from "./data/reports";
 import type { Api } from "./support/api";
 import { empty, expect, held, keyDialog, refuse, reply, test } from "./fixtures";
 import {
@@ -266,7 +266,7 @@ test("a failure that is not about one report stops the run: the rest is not sent
   await expect(dialog(page)).toHaveCount(0);
   expect(confirms(api).map((call) => call.params["report_id"])).toEqual(["216", "218"]);
   await expect(outcome(page)).toHaveText(
-    "1 text was confirmed and frozen. The run stopped with 3 reports left, which are still selected.",
+    "1 text was confirmed and frozen. The run stopped with 3 reports left; those still listed stay selected.",
   );
   await expect(notices(page)).toHaveText([
     "Too many requests. This key has reached its request limit. Nothing was changed. Try again in 20 seconds.",
@@ -309,7 +309,7 @@ test("a key that stops working stops the run and opens the key dialog; a key tha
   await expect(dialog(page)).toHaveCount(0);
   expect(deletes(api)).toHaveLength(1);
   await expect(outcome(page)).toHaveText(
-    "No report was deleted. The run stopped with 2 reports left, which are still selected.",
+    "No report is known to be deleted. The run stopped with 2 reports left; those still listed stay selected.",
   );
   await expect(bar(page).getByRole("alert")).toHaveText(
     "This key is not allowed to do that. An operator key is needed.",
@@ -409,4 +409,24 @@ test("a report decided here leaves the list at once, also when the list cannot b
   await expect(outcome(page)).toHaveText("3 reports were deleted.");
   expect(deletes(api).map((call) => call.params["report_id"])).toEqual(["218", "221", "224"]);
   await expect(section(page, "drafts").getByRole("checkbox")).toHaveCount(0);
+});
+
+test("a run sends nothing more once the queue is left", async ({ page, api }) => {
+  await open(page, api);
+  await all(page).check();
+  const gate = held();
+  api.answer("delete", "/reports/{report_id}", async () => {
+    await gate.promise;
+    return empty();
+  });
+  await rejectButton(page).click();
+  await sent(dialog(page), "Delete 4 reports").click();
+  await expect(dialog(page).getByRole("status")).toHaveText("Deleting 1 of 4…");
+  answerReports(api);
+  await page.evaluate(() => window.history.pushState({}, "", "/app/reports"));
+  await page.evaluate(() => window.dispatchEvent(new PopStateEvent("popstate")));
+  await expect(page.getByRole("region", { name: "Reports" })).toBeVisible();
+  gate.release();
+  await page.waitForTimeout(300);
+  expect(deletes(api).map((call) => call.params["report_id"])).toEqual(["216"]);
 });

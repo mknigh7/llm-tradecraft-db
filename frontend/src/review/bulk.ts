@@ -103,10 +103,13 @@ export async function sendEach<T>(
   rows: readonly T[],
   send: (row: T) => Promise<unknown>,
   onStep: (index: number) => void,
+  /** Asked before each request: false ends the run with the rest unsent. */
+  goOn: () => boolean = () => true,
 ): Promise<BulkResult<T>> {
   const done: T[] = [];
   const refused: BulkResult<T>["refused"] = [];
   for (const [index, row] of rows.entries()) {
+    if (!goOn()) return { done, refused, stopped: null, left: rows.slice(index) };
     onStep(index);
     try {
       await send(row);
@@ -135,7 +138,10 @@ export function outcomeWords(
   return {
     done:
       done === 0
-        ? `No report was ${did}.`
+        ? // The request a run stopped at may have been stored.
+          left > 0
+          ? `No report is known to be ${did}.`
+          : `No report was ${did}.`
         : action === "confirm"
           ? `${countOf(done, "text was", "texts were")} confirmed and frozen.`
           : `${countOf(done, "report was", "reports were")} deleted.`,
@@ -143,6 +149,6 @@ export function outcomeWords(
     left:
       left === 0
         ? null
-        : `The run stopped with ${countOf(left, "report")} left, which ${left === 1 ? "is" : "are"} still selected.`,
+        : `The run stopped with ${countOf(left, "report")} left; those still listed stay selected.`,
   };
 }

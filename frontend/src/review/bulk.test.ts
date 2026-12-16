@@ -67,16 +67,17 @@ test("what a run came to", () => {
     left: null,
   });
   expect(outcomeWords("reject", 0, 1, 4)).toEqual({
-    done: "No report was deleted.",
+    done: "No report is known to be deleted.",
     refused: "1 report was not deleted:",
-    left: "The run stopped with 4 reports left, which are still selected.",
+    left: "The run stopped with 4 reports left; those still listed stay selected.",
   });
   expect(outcomeWords("reject", 2, 0, 1)).toEqual({
     done: "2 reports were deleted.",
     refused: null,
-    left: "The run stopped with 1 report left, which is still selected.",
+    left: "The run stopped with 1 report left; those still listed stay selected.",
   });
-  expect(outcomeWords("confirm", 0, 0, 2).done).toBe("No report was confirmed.");
+  expect(outcomeWords("confirm", 0, 0, 2).done).toBe("No report is known to be confirmed.");
+  expect(outcomeWords("confirm", 0, 2, 0).done).toBe("No report was confirmed.");
 });
 
 const error = (status: number, code: string, message: string) => new ApiError(status, code, message);
@@ -149,4 +150,19 @@ test("a fault of the page stops the run too", async () => {
   const fault = new TypeError("not an answer");
   const result = await sendEach([1, 2], () => Promise.reject(fault), () => undefined);
   expect(result).toEqual({ done: [], refused: [], stopped: fault, left: [1, 2] });
+});
+
+test("a run that is told to stop sends nothing more", async () => {
+  const sent: number[] = [];
+  const result = await sendEach(
+    [1, 2, 3],
+    (row) => {
+      sent.push(row);
+      return Promise.resolve();
+    },
+    () => undefined,
+    () => sent.length < 1,
+  );
+  expect(sent).toEqual([1]);
+  expect(result).toEqual({ done: [1], refused: [], stopped: null, left: [2, 3] });
 });
