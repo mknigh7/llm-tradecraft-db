@@ -55,7 +55,7 @@ export function WaitingRow({
       {pick !== undefined ? (
         <input
           type="checkbox"
-          className={styles.pick}
+          className={styles.tick}
           aria-label={pickLabel(reportTitle(report))}
           checked={pick.checked}
           aria-disabled={pick.busy}
@@ -219,11 +219,11 @@ export function Drafts({
         {heading}
         {may && drafts.length > 0 ? (
           <div role="group" aria-label="Selected reports" className={styles.bulk}>
-            <label className={styles.pickAll}>
+            <label className={styles.tickAll}>
               <input
                 ref={selectAll}
                 type="checkbox"
-                className={styles.pick}
+                className={styles.tick}
                 checked={all}
                 aria-disabled={busy}
                 onChange={(event) => {
@@ -233,7 +233,7 @@ export function Drafts({
               />
               Select all
             </label>
-            <span className={styles.picked}>{selectedWords(selected.length)}</span>
+            <span className={styles.ticked}>{selectedWords(selected.length)}</span>
             <Button
               variant="danger"
               aria-disabled={busy || selected.length === 0}
