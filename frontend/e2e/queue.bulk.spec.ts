@@ -365,8 +365,11 @@ test("a report that leaves the list while the question is open is not sent", asy
   api.answer("delete", "/reports/{report_id}", () => empty());
   without(api, [R216.id, R218.id]);
   await sent(asked, "Delete 1 report").click();
-  await page.clock.runFor(500);
   await expect(outcome(page)).toHaveText("1 report was deleted.");
+  // The clock is stopped: the dialog's leaving needs it moved.
+  await until(page, async () => {
+    expect(await dialog(page).count()).toBe(0);
+  });
   expect(deletes(api).map((call) => call.params["report_id"])).toEqual(["218"]);
 
   // The last one selected leaves too: the question closes, and nothing is sent.
@@ -379,8 +382,9 @@ test("a report that leaves the list while the question is open is not sent", asy
   await until(page, () => {
     expect(listReads(api).length).toBeGreaterThanOrEqual(again + 3);
   });
-  await page.clock.runFor(500);
-  await expect(dialog(page)).toHaveCount(0);
+  await until(page, async () => {
+    expect(await dialog(page).count()).toBe(0);
+  });
   expect(deletes(api)).toHaveLength(1);
 });
 
