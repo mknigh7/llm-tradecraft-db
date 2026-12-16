@@ -554,6 +554,58 @@ def test_a_behavior_says_whose_it_is() -> None:
     # Evidence no model has attributed says so.
     assert render.evidence({**answer, "attribution": None})["attributed"] is False
 
+    # Who the report says was attacked: a country by code and name, the
+    # actor by its entity's name once.
+    targeted = {
+        **answer,
+        "targeting": {"id": 11},
+        "targets": [
+            {
+                "kind": "country",
+                "value": "UA",
+                "name": "Ukraine",
+                "as_written": "Ukrainian ministries",
+                "actors": answer["behaviors"][0]["actors"][1:],
+                "start_line": 2,
+                "end_line": 3,
+            },
+            {
+                "kind": "sector",
+                "value": "energy",
+                "name": "Energy",
+                "as_written": "power companies",
+                "actors": [],
+                "figure_ordinal": 2,
+            },
+        ],
+    }
+    shaped = render.evidence(targeted)
+    assert shaped["targets"] == [
+        {
+            "kind": "country",
+            "value": "UA",
+            "name": "Ukraine",
+            "as_written": "Ukrainian ministries",
+            "actors": ["Evasive Panda"],
+            "cite": "L2-L3",
+        },
+        {
+            "kind": "sector",
+            "value": "energy",
+            "name": "Energy",
+            "as_written": "power companies",
+            "cite": "F2",
+        },
+    ]
+    assert "targets_read" not in shaped
+    assert [row["value"] for row in render.narrow(shaped, [], ["ukrain"])["targets"]] == ["UA"]
+    assert "1 of 2 targets" in render.narrow(shaped, [], ["ukrain"])["shown"]
+    assert "targets" not in render.narrow(shaped, ["script"], [])
+    # No model has read the report for them: said, as it is not the
+    # report naming no victim.
+    unread = render.evidence({**answer, "targeting": None, "targets": []})
+    assert unread["targets_read"] is False and "targets" not in unread
+
     # A name that reports only mention: the way to those reports, and no
     # advice to look for a name the database already has.
     said = render._unmatched(

@@ -74,6 +74,7 @@ export const JOB_KIND: Record<JobKind, string> = {
   normalization: "Normalization",
   technique_mapping: "Technique mapping",
   attribution: "Attribution",
+  targeting: "Targeting",
   entity_resolution: "Name resolution",
   quality_scoring: "Quality scoring",
   indexing: "Indexing",

@@ -54,6 +54,7 @@ not print its values into a log or a conversation.
 | `LITELLM_API_KEY` | The model proxy's key for this application. |
 | `MODEL_EXTRACTION`, `MODEL_MAPPING`, `MODEL_FIGURE`, `MODEL_BRIEF`, `MODEL_EMBEDDING` | The aliases the model proxy knows the models by. The defaults are `extraction`, `mapping`, `figure`, `brief`, `embedding`. |
 | `MODEL_ATTRIBUTION` | The alias of the model that says whose each behavior is. Left out: the extraction alias. |
+| `MODEL_TARGETING` | The alias of the model that reads a report for who was attacked. Left out: the extraction alias. |
 | `SITE_ADDRESS`, `TLS_CERT_FILE`, `TLS_KEY_FILE`, `PROXY_HTTPS_BIND`, `PROXY_HTTPS_PORT` | HTTPS; section 4. |
 | `BACKUP_DIR`, `BACKUP_UID`, `BACKUP_GID` | Where the dumps go and whose they are; section 7. |
 
@@ -582,6 +583,25 @@ queues one report, and `--again` replaces what an earlier run said. A
 job that fails leaves its report as it was, and the command passes that
 report over from then on: read the job's error on Jobs, and queue the
 report again with `--report ID`.
+
+#### Once, after the upgrade to migration 0021
+
+From 0021 on, a new report is read for who it says was attacked: the
+sectors, countries and regions of its victims, which its evidence lists
+as `targets`. The reports that are there have none until a model has
+read them once more, at one request to the extraction model for each
+report. The command is the attribution one under another name, with the
+same options and the same answers:
+
+```bash
+docker compose --profile admin run --rm admin targeting queue --limit 5
+```
+
+Jobs shows the jobs as "Targeting". Read the targets of those reports
+against the lines they cite (`ltdb evidence ID`), then run it without
+`--limit` for the rest. A report that was being processed during the
+upgrade can be published without having been read: run the command once
+more when no report is being processed, and it queues those.
 
 ### A changed setting
 

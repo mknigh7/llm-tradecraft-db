@@ -182,6 +182,10 @@ export const KIND: Record<JobKind, readonly [string, string]> = {
     "Attribution",
     "Has a model say which actor and which tools each behavior belongs to.",
   ],
+  targeting: [
+    "Targeting",
+    "Has a model read the report for the sectors, countries and regions it says were attacked.",
+  ],
   entity_resolution: [
     "Entity resolution",
     "Links names that match an alias exactly; the rest go to the review queue.",

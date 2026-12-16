@@ -111,6 +111,8 @@ const EVIDENCE: Evidence = {
     prompt_version: "p",
   },
   attribution: null,
+  targeting: null,
+  targets: [],
   notice: "",
   limitations: [],
   behaviors: [behavior(1, { mappings: [mapping(21), mapping(22)] }), behavior(2, { mappings: [mapping(23)] })],
