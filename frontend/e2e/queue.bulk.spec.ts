@@ -60,8 +60,9 @@ test("each draft has a tick box and the bar selects them all; the figures' rows 
   await expectBusy(confirmButton(page));
   await expectBusy(rejectButton(page));
   // With none selected the buttons ask nothing.
-  await confirmButton(page).click();
-  await rejectButton(page).click();
+  await confirmButton(page).click({ force: true });
+  await rejectButton(page).click({ force: true });
+  await rejectButton(page).press("Enter");
   await expect(dialog(page)).toHaveCount(0);
 
   await box(page, R218).check();
@@ -339,6 +340,8 @@ test("a selected report that leaves the list leaves the selection", async ({ pag
   await expect(page.getByRole("dialog", { name: "Confirm and freeze the text of 1 report?" })).toBeVisible();
   await expect(sent(dialog(page), "Confirm and freeze")).toBeVisible();
   await sent(dialog(page), "Keep it waiting").click();
+  // The clock is stopped: the dialog's leaving needs it moved.
+  await page.clock.runFor(500);
   await expect(dialog(page)).toHaveCount(0);
   expect(writes(api)).toEqual([]);
 });
