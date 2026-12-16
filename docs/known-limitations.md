@@ -389,6 +389,12 @@ before relying on it.
   on Confirm text and Select figures.
 - **"waiting 4 d" is counted from the report's last change**, which also
   moves when its details are edited.
+- **Only "Text to confirm" has tick boxes.** Several drafts can be
+  confirmed or rejected at once; figures are selected, names resolved and
+  failed jobs retried one at a time. A long run stops when the key
+  reaches its limit of 300 requests a minute: the notice says how long
+  to wait, the reports not tried stay selected, and pressing the button
+  again sends the rest.
 - **A candidate is named without its ATT&CK ID** ("Candidate: Volt
   Typhoon, …"); the name and the kind identify it.
 - **A model's suggested entity may lack its kind.** "Is …" says "a

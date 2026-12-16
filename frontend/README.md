@@ -462,6 +462,24 @@ work ends. `formatSpan` (`components/formats.ts`) writes "4 d", "6 h",
 "4 min"; `useNow()` (`follow/useRead.ts`) is the time it is counted
 from.
 
+"Text to confirm" (`Drafts.tsx`; 2026-12-15, not on the artboard) has a
+tick box on each row and a bar over them: "Select all", how many are
+selected, "Reject…" and "Confirm text…". Each asks first. "Confirm and
+freeze N" is `confirmReport(id, draft_revision)` with the revision the
+list gave, so a draft saved since is refused, not confirmed; "Delete
+N reports" is `deleteReport(id)`. `sendEach`
+(`bulk.ts`, pure, unit-tested, with the words) sends one request for
+each report, one after another, each once, through one `useWriter`.
+A refusal about one report (a conflict, a 404, a 422) is listed under
+the bar with the service's message and the run goes on. Anything else
+(a 401, 403, 429, 500, 503, no answer) would meet every report left:
+the run stops, the failure is placed as any write's is, and the
+reports not tried stay selected. The dialog stays, counting, while the
+requests are made. The key's limit of 300 requests a minute is what
+stops a long run; pressing again sends the rest. Only a listed report
+is selected: one decided elsewhere leaves the selection with its row.
+"Figures to select" has no tick boxes.
+
 **Confirm text** (`src/review/`). `ReviewTextPage.tsx` is
 the page at `review/{id}/text`, made anew for each report; `text.ts`
 (pure, unit-tested) has its words, the report's place among the drafts,
