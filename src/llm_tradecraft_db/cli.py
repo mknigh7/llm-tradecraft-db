@@ -1045,7 +1045,13 @@ def _stage_queue(args: argparse.Namespace, session: Session, queue_reports, stag
         )
     if found.left:
         print(f"Left for the next run by --limit: {found.left} reports.")
-    if found.busy or found.left:
+    if (found.busy or found.left) and args.again:
+        # Run again as it is, --again would queue the reports just done.
+        print(
+            "Do not run the command again with --again for these: it would queue the "
+            "reports already done once more. Give each with --report ID --again."
+        )
+    elif found.busy or found.left:
         print("Run the command again when these jobs have ended.")
 
 

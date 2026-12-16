@@ -419,6 +419,13 @@ def test_the_command_queues_a_job_for_each_report_that_was_not_read(
     again = ["targeting", "queue", "--report", str(done), "--again"]
     assert cli.main(again, session_factory=committed) == 0
     assert f"Queued a job for 1 reports: {done}" in capsys.readouterr().out
+    # With --again, a second run would take the reports just done once more.
+    assert (
+        cli.main(["targeting", "queue", "--again", "--limit", "1"], session_factory=committed) == 0
+    )
+    said = capsys.readouterr().out
+    assert "Do not run the command again with --again" in said
+    assert "Run the command again when" not in said
     assert cli.main(["targeting", "queue", "--report", "999999"], session_factory=committed) == 1
 
 
