@@ -35,7 +35,12 @@ from llm_tradecraft_db.db.enums import ApiKeyRole, FeedDecision, FeedItemState, 
 from llm_tradecraft_db.db.models import ApiKey, AttackVersion, Feed, FeedItem, Report, Technique
 from llm_tradecraft_db.db.roles import APP_ROLE, RoleError, grant_app_role
 from llm_tradecraft_db.db.session import make_engine, make_session_factory
-from llm_tradecraft_db.enrich import attribution_job, backfill_job, embedding_models
+from llm_tradecraft_db.enrich import (
+    attribution_job,
+    backfill_job,
+    embedding_models,
+    targeting_job,
+)
 from llm_tradecraft_db.feeds import admin as feed_admin
 from llm_tradecraft_db.feeds import check as feed_check
 from llm_tradecraft_db.feeds import items as feed_items
@@ -353,6 +358,31 @@ def _add_feed_commands(groups: argparse._SubParsersAction) -> None:
         "--limit", type=_positive_int, metavar="N", help="queue at most this many jobs"
     )
     attribute.set_defaults(run=_attribution_queue)
+
+    targeting = groups.add_parser("targeting", help="who each report says was attacked")
+    commands = targeting.add_subparsers(dest="command", required=True)
+    target = commands.add_parser(
+        "queue",
+        help="queue the jobs that have a model read published reports for their targets",
+        description=(
+            "Queue a targeting job for every ready report whose published evidence no "
+            "model has read for who was attacked: reports published before that was "
+            "read. Each job is one request to the model, of the size of the report's "
+            "extraction, so --limit bounds what one run spends. The behaviors stay as "
+            "they are. Run the command again until it says that nothing is queued, "
+            "busy or left."
+        ),
+    )
+    target.add_argument("--report", type=_positive_int, metavar="ID", help="only this report")
+    target.add_argument(
+        "--again",
+        action="store_true",
+        help="also reports that have been read for targets, to replace what was found",
+    )
+    target.add_argument(
+        "--limit", type=_positive_int, metavar="N", help="queue at most this many jobs"
+    )
+    target.set_defaults(run=_targeting_queue)
 
 
 def _add_embedding_commands(groups: argparse._SubParsersAction) -> None:
@@ -981,9 +1011,17 @@ def _names_decide(args: argparse.Namespace, session: Session) -> None:
 
 
 def _attribution_queue(args: argparse.Namespace, session: Session) -> None:
+    _stage_queue(args, session, attribution_job.queue_reports, "attribution")
+
+
+def _targeting_queue(args: argparse.Namespace, session: Session) -> None:
+    _stage_queue(args, session, targeting_job.queue_reports, "targeting")
+
+
+def _stage_queue(args: argparse.Namespace, session: Session, queue_reports, stage: str) -> None:
     if args.report is not None and session.get(Report, args.report) is None:
         raise CommandError(f"no report has the ID {args.report}")
-    found = attribution_job.queue_reports(
+    found = queue_reports(
         session, report_id=args.report, actor=ADMIN_CLI_ACTOR, again=args.again, limit=args.limit
     )
 
@@ -1002,7 +1040,7 @@ def _attribution_queue(args: argparse.Namespace, session: Session) -> None:
     if found.passed_over:
         print(
             f"Passed over, {len(found.passed_over)} reports whose latest job failed or was "
-            f"cancelled; retry that job first, or for a failed attribution give the report "
+            f"cancelled; retry that job first, or for a failed {stage} give the report "
             f"with --report: {reports(found.passed_over)}"
         )
     if found.left:

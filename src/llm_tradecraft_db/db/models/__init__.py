@@ -43,6 +43,7 @@ from llm_tradecraft_db.db.models.reference import (
     Technique,
 )
 from llm_tradecraft_db.db.models.search import Embedding, EmbeddingModel, ReportSection
+from llm_tradecraft_db.db.models.targeting import Target, TargetingRun, TargetMention
 
 __all__ = [
     "Action",
@@ -87,6 +88,9 @@ __all__ = [
     "ReportTag",
     "RequestReceipt",
     "Tag",
+    "Target",
+    "TargetMention",
+    "TargetingRun",
     "TechnicalDetail",
     "Technique",
     "TriageScope",

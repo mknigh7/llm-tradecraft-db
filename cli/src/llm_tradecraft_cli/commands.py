@@ -468,7 +468,8 @@ COMMANDS: tuple[Command, ...] = (
         ("evidence",),
         "get_report_evidence",
         READER,
-        "What was extracted from a report: behaviors, techniques, technical details, names.",
+        "What was extracted from a report: behaviors, techniques, technical details, names, "
+        "and who the report says was attacked.",
         (
             REPORT,
             Arg(
@@ -513,6 +514,14 @@ COMMANDS: tuple[Command, ...] = (
             "`--q NAME` gives one actor's or one tool's behaviors. A report that names "
             "several actors gives each its own. `attributed: false` says that no model "
             "has done this for the report, so no behavior lists any. "
+            "`targets` are who the report says was attacked, as a model read it: a "
+            "`sector` or a `region` from fixed lists, or a `country` by its ISO code "
+            "with its `name`, each with the report's own words (`as_written`), the place "
+            "that says so, and the `actors` the report says attacked it (none: nobody "
+            "the report names). A value is there once for each place, so a report on "
+            "two actors can list a sector twice. No `targets` means the report names no "
+            "victim, unless `targets_read: false` says that no model has read the "
+            "report for them. "
             "A technical detail has a `kind`, often a `platform`, and "
             "the ID of its behavior when it has one. `limitations` is what the model "
             "said kept it from finding more, such as a command the report describes "
@@ -900,6 +909,19 @@ COMMANDS: tuple[Command, ...] = (
             "The behaviors stay as they are. For every report published before "
             "behaviors were attributed, an administrator runs "
             "`llm-tradecraft-admin attribution queue`."
+        ),
+    ),
+    Command(
+        ("op", "report", "target"),
+        "target_report",
+        OPERATOR,
+        "Have a model read a ready report for who it says was attacked, again or for "
+        "the first time.",
+        (REPORT,),
+        details=(
+            "The behaviors stay as they are, and the targets found replace those of "
+            "the run before. For every report published before reports were read for "
+            "targets, an administrator runs `llm-tradecraft-admin targeting queue`."
         ),
     ),
     Command(

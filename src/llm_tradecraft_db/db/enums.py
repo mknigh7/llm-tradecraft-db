@@ -41,6 +41,7 @@ class JobKind(StrEnum):
     FEED_TRIAGE = "feed_triage"
     NAME_DECISION = "name_decision"
     ATTRIBUTION = "attribution"
+    TARGETING = "targeting"
 
 
 class JobState(StrEnum):
@@ -98,6 +99,14 @@ class EntityKind(StrEnum):
     ACTOR = "actor"
     TOOL = "tool"
     MALWARE = "malware"
+
+
+class TargetKind(StrEnum):
+    """What a report says was attacked (`llm_tradecraft_db.targets`)."""
+
+    SECTOR = "sector"
+    COUNTRY = "country"
+    REGION = "region"
 
 
 # A report calls a tool what ATT&CK lists as malware, so the two are one

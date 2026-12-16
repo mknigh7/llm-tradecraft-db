@@ -135,6 +135,27 @@ def attribute_report(report_id: RowId, session: SessionDep, principal: Operator)
 
 
 @router.post(
+    "/reports/{report_id}/targetings",
+    operation_id="target_report",
+    tags=["reports"],
+    status_code=202,
+    responses=errors.responses(404, 409, 503),
+)
+def target_report(report_id: RowId, session: SessionDep, principal: Operator) -> JobOut:
+    """Have a model read a `ready` report again, or for the first time,
+    for who it says was attacked: sectors, countries and regions.
+
+    Returns the targeting job. The behaviors stay as they are. When the
+    job succeeds, its targets replace those of the run before in one step.
+    For evidence published before reports were read for targets, this is
+    what gives the report any.
+    """
+    report = _ready(session, report_id)
+    payload = {"extraction_id": report.active_extraction_id}
+    return _queue(session, report, JobKind.TARGETING, payload, principal.prefix, "report.target")
+
+
+@router.post(
     "/reports/{report_id}/figures/{ordinal}/descriptions",
     operation_id="redescribe_report_figure",
     tags=["reports"],
