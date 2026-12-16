@@ -389,6 +389,19 @@ before relying on it.
   on Confirm text and Select figures.
 - **"waiting 4 d" is counted from the report's last change**, which also
   moves when its details are edited.
+- **Only "Text to confirm" has tick boxes.** Several drafts can be
+  confirmed or rejected at once; figures are selected, names resolved and
+  failed jobs retried one at a time. A long run stops when the key
+  reaches its limit of 300 requests a minute: the notice says how long
+  to wait, the reports left stay selected, and pressing the button
+  again sends the rest.
+- **A run of several drafts is fixed once it starts.** A report that
+  another operator confirms while the run is under way is still deleted
+  by a "Reject…" that reaches it: the service deletes a report in any
+  state. A run stops when the queue is left for another page, not when
+  only its filter is changed. With more than 200 drafts waiting, a
+  ticked report that drops out of the list and comes back is ticked
+  again.
 - **A candidate is named without its ATT&CK ID** ("Candidate: Volt
   Typhoon, …"); the name and the kind identify it.
 - **A model's suggested entity may lack its kind.** "Is …" says "a

@@ -6,7 +6,9 @@
 // three states it lists (awaiting review, awaiting figure selection,
 // failed); and `GET /mentions?status=unresolved` for the names. It
 // writes `POST /mentions/{id}/resolve` (NameRow.tsx) and
-// `POST /jobs/{id}/retry`, each once for a press and never again.
+// `POST /jobs/{id}/retry`, each once for a press and never again; and,
+// for the drafts selected under "Text to confirm" (Drafts.tsx),
+// `POST /reports/{id}/confirm` or `DELETE /reports/{id}`, once for each.
 //
 // Everything is read whatever the filter shows, so that a change of the
 // filter asks for nothing and cuts no wait short; and a section the
@@ -36,6 +38,7 @@ import { underWay } from "../follow/schedule";
 import { useNow, useRead, type Read } from "../follow/useRead";
 import { besideOf, useWriter } from "../write/write";
 import { InPlace } from "../report/InPlace";
+import { Drafts, WaitingRow } from "./Drafts";
 import { NameRow, type Decided } from "./NameRow";
 import {
   countFor,
@@ -50,13 +53,11 @@ import {
   QUEUE_LIMIT,
   QUEUE_STATES,
   readShow,
-  reportMeta,
   reportTitle,
   retryable,
   showLabel,
   shows,
   SHOWS,
-  waitWords,
   writeShow,
   type Show,
 } from "./queue";
@@ -154,33 +155,6 @@ function FailedRow({
           </div>
         ) : null}
       </div>
-    </div>
-  );
-}
-
-/** A report that waits for its text or its figures. */
-function WaitingRow({
-  report,
-  to,
-  label,
-  now,
-}: {
-  report: ReportRow;
-  to: string;
-  label: string;
-  now: number;
-}) {
-  const meta = reportMeta(report);
-  return (
-    <div className={styles.row}>
-      <div className={styles.text}>
-        <div className={styles.title}>{reportTitle(report)}</div>
-        {meta !== "" ? <div className={styles.meta}>{meta}</div> : null}
-      </div>
-      <span className={styles.wait}>{waitWords(report, now)}</span>
-      <Link to={to} className={styles.open}>
-        {label}
-      </Link>
     </div>
   );
 }
@@ -728,26 +702,19 @@ export function ReviewQueuePage() {
         className={styles.section}
         aria-busy={lists.busy}
       >
-        <Overline id="queue-drafts">
-          Text to confirm · {formatCount(countFor("drafts", numbers))}
-        </Overline>
-        <div className={styles.panel}>
-          {drafts.map((report) => (
-            <WaitingRow
-              key={report.id}
-              report={report}
-              to={`/review/${report.id}/text`}
-              label="Review text"
-              now={now}
-            />
-          ))}
-          {drafts.length === 0 ? (
-            <p className={styles.none}>No text is waiting to be confirmed.</p>
-          ) : null}
-          {data.drafts.length === QUEUE_LIMIT ? (
-            <p className={styles.none}>The newest {QUEUE_LIMIT} are listed.</p>
-          ) : null}
-        </div>
+        <Drafts
+          heading={
+            <Overline id="queue-drafts">
+              Text to confirm · {formatCount(countFor("drafts", numbers))}
+            </Overline>
+          }
+          drafts={drafts}
+          capped={data.drafts.length === QUEUE_LIMIT}
+          may={may}
+          now={now}
+          onChanged={reloadLists}
+          onNotice={onNotice}
+        />
       </section>
 
       <section
