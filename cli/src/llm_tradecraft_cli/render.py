@@ -395,6 +395,8 @@ def narrow(shaped: dict[str, Any], kinds: list[str], texts: list[str]) -> dict[s
             or _holds(
                 texts, row["value"], row.get("name"), row.get("as_written"), row.get("actors")
             )
+            # An actor's name as the report writes it finds its targets too.
+            or written["actors"] & set(row.get("actors", []))
         )
     ]
     counted = (

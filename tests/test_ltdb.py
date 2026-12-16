@@ -600,6 +600,10 @@ def test_a_behavior_says_whose_it_is() -> None:
     assert "targets_read" not in shaped
     assert [row["value"] for row in render.narrow(shaped, [], ["ukrain"])["targets"]] == ["UA"]
     assert "1 of 2 targets" in render.narrow(shaped, [], ["ukrain"])["shown"]
+    # The actor's name finds its targets, as the entity is called and as
+    # the report writes it.
+    for text in ("evasive panda", "daggerfly"):
+        assert [row["value"] for row in render.narrow(shaped, [], [text])["targets"]] == ["UA"]
     assert "targets" not in render.narrow(shaped, ["script"], [])
     # No model has read the report for them: said, as it is not the
     # report naming no victim.
