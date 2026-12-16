@@ -222,12 +222,16 @@ def test_two_runs_leave_the_same_rows(seeded: SimpleNamespace) -> None:
     assert seeded.first.digests == seeded.digests
     # Every table the seed is meant to fill has rows.
     empty = {name for name, digest in seeded.digests.items() if digest.startswith("0:")}
-    # The seed has no rejected name until a page shows them.
+    # The seed has no rejected name until a page shows them, and no
+    # report read for its targets, for the same reason.
     assert empty == {
         "request_receipt",
         "behavior_tag",
         "figure_tag",
         "rejected_name",
+        "targeting_run",
+        "target",
+        "target_mention",
     }
     # The keys are new each time, and nothing else in the manifest is.
     assert set(seeded.first.keys.values()).isdisjoint(seeded.keys.values())

@@ -41,6 +41,7 @@ export const JOB_KINDS = [
   "normalization",
   "technique_mapping",
   "attribution",
+  "targeting",
   "entity_resolution",
   "quality_scoring",
   "indexing",
@@ -349,6 +350,8 @@ export function evidence(option: Mappings = "18.1", more: Partial<Evidence> = {}
       prompt_version: "extraction-3",
     },
     attribution: null,
+    targeting: null,
+    targets: [],
     notice: NOTICE,
     limitations: [
       "hostnames and account names are redacted in the report",

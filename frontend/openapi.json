@@ -2627,6 +2627,25 @@
       "title": "Report Id",
       "type": "integer"
      },
+     "targeting": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TargetingOut"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The latest pass in which a model read the report for who was attacked. Null: none has, and `targets` is empty for that reason."
+     },
+     "targets": {
+      "description": "Who the report says was attacked: sectors, countries and regions, each where the report says it. A value stands once for each place, so the same sector can be there for two actors. Empty with a `targeting`: the report names no victim.",
+      "items": {
+       "$ref": "#/components/schemas/TargetOut"
+      },
+      "title": "Targets",
+      "type": "array"
+     },
      "technical_details": {
       "items": {
        "$ref": "#/components/schemas/DetailOut"
@@ -2639,6 +2658,8 @@
      "report_id",
      "extraction",
      "attribution",
+     "targeting",
+     "targets",
      "notice",
      "limitations",
      "behaviors",
@@ -4104,7 +4125,8 @@
      "feed_poll",
      "feed_triage",
      "name_decision",
-     "attribution"
+     "attribution",
+     "targeting"
     ],
     "title": "JobKind",
     "type": "string"
@@ -7444,6 +7466,145 @@
      "campaign"
     ],
     "title": "TaggedBrief",
+    "type": "object"
+   },
+   "TargetKind": {
+    "description": "What a report says was attacked (`llm_tradecraft_db.targets`).",
+    "enum": [
+     "sector",
+     "country",
+     "region"
+    ],
+    "title": "TargetKind",
+    "type": "string"
+   },
+   "TargetOut": {
+    "description": "A place where the report says a sector, a country or a region was\nattacked, as a model read it.",
+    "properties": {
+     "actors": {
+      "description": "The actors the report says attacked it. Empty when the report gives the attack to nobody it names.",
+      "items": {
+       "$ref": "#/components/schemas/BehaviorName"
+      },
+      "title": "Actors",
+      "type": "array"
+     },
+     "as_written": {
+      "description": "The report's own words for it.",
+      "title": "As Written",
+      "type": "string"
+     },
+     "end_line": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End Line"
+     },
+     "figure_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Figure Id"
+     },
+     "figure_ordinal": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The figure's number: `F3` is 3.",
+      "title": "Figure Ordinal"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/TargetKind"
+     },
+     "name": {
+      "description": "What the value is called: `GB` is `United Kingdom`.",
+      "title": "Name",
+      "type": "string"
+     },
+     "start_line": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Line"
+     },
+     "value": {
+      "description": "A sector or a region of the fixed lists, or a country's ISO 3166-1 alpha-2 code.",
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "start_line",
+     "end_line",
+     "figure_id",
+     "figure_ordinal",
+     "id",
+     "kind",
+     "value",
+     "name",
+     "as_written",
+     "actors"
+    ],
+    "title": "TargetOut",
+    "type": "object"
+   },
+   "TargetingOut": {
+    "description": "The pass in which a model read the report for who was attacked.",
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "model_alias": {
+      "title": "Model Alias",
+      "type": "string"
+     },
+     "model_id": {
+      "title": "Model Id",
+      "type": "string"
+     },
+     "prompt_version": {
+      "title": "Prompt Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "model_alias",
+     "model_id",
+     "prompt_version"
+    ],
+    "title": "TargetingOut",
     "type": "object"
    },
    "TechnicalDetailKind": {
@@ -15539,7 +15700,7 @@
   },
   "/reports/{report_id}/evidence": {
    "get": {
-    "description": "The report's behaviors with their citations, technique mappings and\nprocedures, its technical details, and the names it mentions.\n\nFrom the active extraction unless `extraction` names one that was\npublished before it.\nA report still being processed has no evidence to serve yet.",
+    "description": "The report's behaviors with their citations, technique mappings and\nprocedures, its technical details, the names it mentions, and who it\nsays was attacked.\n\nFrom the active extraction unless `extraction` names one that was\npublished before it.\nA report still being processed has no evidence to serve yet.",
     "operationId": "get_report_evidence",
     "parameters": [
      {
@@ -16856,6 +17017,116 @@
     "summary": "Remove Report Tag",
     "tags": [
      "tags"
+    ]
+   }
+  },
+  "/reports/{report_id}/targetings": {
+   "post": {
+    "description": "Have a model read a `ready` report again, or for the first time,\nfor who it says was attacked: sectors, countries and regions.\n\nReturns the targeting job. The behaviors stay as they are. When the\njob succeeds, its targets replace those of the run before in one step.\nFor evidence published before reports were read for targets, this is\nwhat gives the report any.",
+    "operationId": "target_report",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "report_id",
+      "required": true,
+      "schema": {
+       "maximum": 9223372036854775807,
+       "minimum": 1,
+       "title": "Report Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Unauthorized"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Forbidden"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Conflict"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Unprocessable Content"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Too Many Requests"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Service Unavailable"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Target Report",
+    "tags": [
+     "reports"
     ]
    }
   },

@@ -1300,7 +1300,8 @@ export interface paths {
         /**
          * Get Report Evidence
          * @description The report's behaviors with their citations, technique mappings and
-         *     procedures, its technical details, and the names it mentions.
+         *     procedures, its technical details, the names it mentions, and who it
+         *     says was attacked.
          *
          *     From the active extraction unless `extraction` names one that was
          *     published before it.
@@ -1537,6 +1538,32 @@ export interface paths {
          * @description Take a tag off a report. The tag itself stays for other reports.
          */
         delete: operations["remove_report_tag"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/{report_id}/targetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Target Report
+         * @description Have a model read a `ready` report again, or for the first time,
+         *     for who it says was attacked: sectors, countries and regions.
+         *
+         *     Returns the targeting job. The behaviors stay as they are. When the
+         *     job succeeds, its targets replace those of the run before in one step.
+         *     For evidence published before reports were read for targets, this is
+         *     what gives the report any.
+         */
+        post: operations["target_report"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2842,6 +2869,13 @@ export interface components {
             notice: string;
             /** Report Id */
             report_id: number;
+            /** @description The latest pass in which a model read the report for who was attacked. Null: none has, and `targets` is empty for that reason. */
+            targeting: components["schemas"]["TargetingOut"] | null;
+            /**
+             * Targets
+             * @description Who the report says was attacked: sectors, countries and regions, each where the report says it. A value stands once for each place, so the same sector can be there for two actors. Empty with a `targeting`: the report names no victim.
+             */
+            targets: components["schemas"]["TargetOut"][];
             /** Technical Details */
             technical_details: components["schemas"]["DetailOut"][];
         };
@@ -3403,7 +3437,7 @@ export interface components {
          * JobKind
          * @enum {string}
          */
-        JobKind: "ingest" | "figure_capture" | "figure_enrichment" | "extraction" | "normalization" | "technique_mapping" | "entity_resolution" | "quality_scoring" | "indexing" | "duplicate_detection" | "brief_draft" | "embedding_backfill" | "attack_import" | "attack_remap" | "feed_poll" | "feed_triage" | "name_decision" | "attribution";
+        JobKind: "ingest" | "figure_capture" | "figure_enrichment" | "extraction" | "normalization" | "technique_mapping" | "entity_resolution" | "quality_scoring" | "indexing" | "duplicate_detection" | "brief_draft" | "embedding_backfill" | "attack_import" | "attack_remap" | "feed_poll" | "feed_triage" | "name_decision" | "attribution" | "targeting";
         /**
          * JobOut
          * @description A job's status. Its parameters and run metadata are internal and left
@@ -4642,6 +4676,72 @@ export interface components {
              * @description Counts from 1 within the campaign.
              */
             version: number;
+        };
+        /**
+         * TargetKind
+         * @description What a report says was attacked (`llm_tradecraft_db.targets`).
+         * @enum {string}
+         */
+        TargetKind: "sector" | "country" | "region";
+        /**
+         * TargetOut
+         * @description A place where the report says a sector, a country or a region was
+         *     attacked, as a model read it.
+         */
+        TargetOut: {
+            /**
+             * Actors
+             * @description The actors the report says attacked it. Empty when the report gives the attack to nobody it names.
+             */
+            actors: components["schemas"]["BehaviorName"][];
+            /**
+             * As Written
+             * @description The report's own words for it.
+             */
+            as_written: string;
+            /** End Line */
+            end_line: number | null;
+            /** Figure Id */
+            figure_id: number | null;
+            /**
+             * Figure Ordinal
+             * @description The figure's number: `F3` is 3.
+             */
+            figure_ordinal: number | null;
+            /** Id */
+            id: number;
+            kind: components["schemas"]["TargetKind"];
+            /**
+             * Name
+             * @description What the value is called: `GB` is `United Kingdom`.
+             */
+            name: string;
+            /** Start Line */
+            start_line: number | null;
+            /**
+             * Value
+             * @description A sector or a region of the fixed lists, or a country's ISO 3166-1 alpha-2 code.
+             */
+            value: string;
+        };
+        /**
+         * TargetingOut
+         * @description The pass in which a model read the report for who was attacked.
+         */
+        TargetingOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Model Alias */
+            model_alias: string;
+            /** Model Id */
+            model_id: string;
+            /** Prompt Version */
+            prompt_version: string;
         };
         /**
          * TechnicalDetailKind
@@ -10919,6 +11019,91 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    target_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

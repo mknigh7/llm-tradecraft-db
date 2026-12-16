@@ -174,19 +174,26 @@ def model_alias() -> str:
     return settings.model_attribution or settings.model_extraction
 
 
-def has_run(extraction_id: Any) -> Any:
-    """Whether a model has said whose the extraction's behaviors are."""
-    return exists().where(AttributionRun.extraction_id == extraction_id)
+def has_run(extraction_id: Any, run: type = AttributionRun) -> Any:
+    """Whether a model has said whose the extraction's behaviors are; with
+    `run`, whether the extraction has a run of that kind (`TargetingRun`)."""
+    return exists().where(run.extraction_id == extraction_id)
 
 
 def outside_chain(job: Job, report: Report) -> bool:
     """Whether a job that failed or was cancelled can be left behind by a
-    newer job of its report: an attribution, a mapping or a remap run
-    over evidence that is published, which no later stage waits for. One in the
+    newer job of its report: an attribution, a targeting, a mapping or a
+    remap run over evidence that is published, which no later stage waits for. One in the
     chain of a new extraction has to be retried, and a newer job would
     make that impossible."""
     return (
-        job.kind in (JobKind.ATTRIBUTION, JobKind.TECHNIQUE_MAPPING, JobKind.ATTACK_REMAP)
+        job.kind
+        in (
+            JobKind.ATTRIBUTION,
+            JobKind.TARGETING,
+            JobKind.TECHNIQUE_MAPPING,
+            JobKind.ATTACK_REMAP,
+        )
         and job.payload.get("extraction_id") == report.active_extraction_id
     )
 
@@ -426,7 +433,7 @@ def store(session: Session, context: JobContext, result: Attributed) -> Outcome:
     if report.active_extraction_id == extraction.id:
         # Evidence already published: nothing follows.
         return Outcome()
-    return Outcome(next_job=NextJob(JobKind.ENTITY_RESOLUTION, {"extraction_id": extraction.id}))
+    return Outcome(next_job=NextJob(JobKind.TARGETING, {"extraction_id": extraction.id}))
 
 
 def queue_reports(
@@ -436,13 +443,17 @@ def queue_reports(
     actor: str,
     again: bool = False,
     limit: int | None = None,
+    kind: JobKind = JobKind.ATTRIBUTION,
+    run: type = AttributionRun,
 ) -> Queued:
     """Queue a job for every ready report whose published evidence no
     model has attributed, or for one report, oldest first and at most
-    `limit` of them. With `again`, also for evidence that has a run."""
+    `limit` of them. With `again`, also for evidence that has a run.
+    `kind` and `run` make it the queue of another stage that runs over
+    published evidence in the same way (targeting)."""
     wanted = [Report.state == ReportState.READY, Report.active_extraction_id.is_not(None)]
     if not again:
-        wanted.append(~has_run(Report.active_extraction_id))
+        wanted.append(~has_run(Report.active_extraction_id, run))
     found = select(Report.id).where(*wanted).order_by(Report.id)
     if report_id is not None:
         found = found.where(Report.id == report_id)
@@ -476,10 +487,10 @@ def queue_reports(
             and latest.kind != JobKind.NAME_DECISION
             and (
                 not outside_chain(latest, report)
-                # Asked for by its ID, a report whose attribution failed
-                # is tried again. Among all reports it is not: the same
-                # one would be queued by every run, before the others.
-                or (report_id is None and latest.kind == JobKind.ATTRIBUTION)
+                # Asked for by its ID, a report whose job of this kind
+                # failed is tried again. Among all reports it is not: the
+                # same one would be queued by every run, before the others.
+                or (report_id is None and latest.kind == kind)
             )
         ):
             out.passed_over.append(found_id)
@@ -487,7 +498,7 @@ def queue_reports(
         try:
             queue.enqueue(
                 session,
-                kind=JobKind.ATTRIBUTION,
+                kind=kind,
                 payload={"extraction_id": report.active_extraction_id},
                 report_id=found_id,
                 created_by=actor,

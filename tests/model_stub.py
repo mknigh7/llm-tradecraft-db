@@ -18,6 +18,10 @@ def model(monkeypatch: pytest.MonkeyPatch):
         if call.get("schema_name") == "attribution":
             complete.attribution_calls.append(call)
             answer = complete.attribution.pop(0) if complete.attribution else {"behaviors": []}
+        elif call.get("schema_name") == "targeting":
+            # So is the targeting stage, which finds nothing unless asked to.
+            complete.targeting_calls.append(call)
+            answer = complete.targeting.pop(0) if complete.targeting else {"targets": []}
         else:
             calls.append(call)
             answer = answers.pop(0)
@@ -58,6 +62,8 @@ def model(monkeypatch: pytest.MonkeyPatch):
     complete.calls = calls
     complete.attribution = []
     complete.attribution_calls = []
+    complete.targeting = []
+    complete.targeting_calls = []
     complete.embedded = embedded
     complete.embed_error = []
     # The cache and reasoning counts of each answer; none unless a test sets them.

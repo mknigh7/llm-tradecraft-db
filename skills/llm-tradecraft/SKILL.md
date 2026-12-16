@@ -248,7 +248,7 @@ These need a key with the reader role. A positional argument in capitals is requ
 Main commands:
 
 - `ltdb search [QUERY]`: Find reports by meaning, by words, and by filters.
-- `ltdb evidence REPORT_ID`: What was extracted from a report: behaviors, techniques, technical details, names.
+- `ltdb evidence REPORT_ID`: What was extracted from a report: behaviors, techniques, technical details, names, and who the report says was attacked.
 - `ltdb source REPORT_ID`: A report's text, each line starting with its number as `L000123:`.
 - `ltdb enriched REPORT_ID`: The same text with each figure's description and OCR inserted where it appears.
 - `ltdb techniques`: Find ATT&CK techniques by a part of the ID or the name.

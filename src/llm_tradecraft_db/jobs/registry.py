@@ -14,6 +14,7 @@ from llm_tradecraft_db.enrich import (
     normalize_job,
     quality_job,
     resolution_job,
+    targeting_job,
 )
 from llm_tradecraft_db.feeds import poll_job, triage_job
 from llm_tradecraft_db.ingest import capture
@@ -33,6 +34,7 @@ HANDLERS: Registry = {
     JobKind.NORMALIZATION: normalize_job.HANDLER,
     JobKind.TECHNIQUE_MAPPING: mapping_job.HANDLER,
     JobKind.ATTRIBUTION: attribution_job.HANDLER,
+    JobKind.TARGETING: targeting_job.HANDLER,
     JobKind.ENTITY_RESOLUTION: resolution_job.HANDLER,
     JobKind.INDEXING: index_job.HANDLER,
     JobKind.QUALITY_SCORING: quality_job.HANDLER,

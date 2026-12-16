@@ -131,6 +131,8 @@ function evidence(behaviors: Behavior[], more: Partial<Evidence> = {}): Evidence
       prompt_version: "p",
     },
     attribution: null,
+    targeting: null,
+    targets: [],
     notice: "",
     limitations: [],
     behaviors,

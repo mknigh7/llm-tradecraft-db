@@ -326,6 +326,19 @@ tables by the pair they link.
   model alias, and resolved model ID, which are required for a model pass
   and optional for an upgrade remap.
 
+**Targeting** (migration 0021, section 6.11)
+
+- **TargetingRun** (`targeting_run`). One pass in which a model read a
+  report for who it says was attacked: the extraction, the job, prompt
+  version, model alias and resolved model ID, token counts.
+- **Target** (`target`). One statement of a report that a sector, a
+  country or a region was attacked: kind, value (a sector or a region of
+  the fixed lists in `llm_tradecraft_db.targets`, or a country's ISO
+  3166-1 alpha-2 code), the report's own words for it, and one source
+  location (line range or figure). A value can stand several times in an
+  extraction, once for each place. An extraction has the targets of its
+  latest run only.
+
 **Curation**
 
 - **Cluster** (`cluster`). An operator-managed grouping of reports believed
@@ -369,6 +382,7 @@ tables by the pair they link.
 | `behavior_technique` | behavior to technique | a mapping run |
 | `report_entity` | report to entity | a resolved mention, or an operator |
 | `behavior_mention` | behavior to a name (mention) of the same extraction | an attribution run |
+| `target_mention` | target to an actor's name (mention) of the same extraction | a targeting run |
 | `behavior_procedure` | behavior to procedure | an operator |
 | `procedure_action` | procedure to action | an operator |
 | `campaign_report` | campaign to report | an operator |
@@ -541,6 +555,8 @@ submit (URL / file / API)
                 → behavior_technique rows (section 6.3)
   → attribution: report + behaviors + names → model → validate
                 → behavior_mention rows (section 6.11)
+  → targeting: report + actor names → model → validate
+                → target and target_mention rows (section 6.11)
   → entity resolution: mentions → canonical entities by exact alias; the rest
                 → operator queue (section 6.4)
   → indexing: sections + embeddings (sections 6.11 and 7.1a)
@@ -1398,7 +1414,7 @@ optional and deleting a report frees its key; fetches go to ports 80 and
 
 **Built** (no migration): the model client, figure enrichment, extraction,
 normalization, technique mapping, attribution (migration 0018, below),
-entity resolution, indexing, quality scoring, and publication. A report now runs from figure selection to
+targeting (migration 0021, below), entity resolution, indexing, quality scoring, and publication. A report now runs from figure selection to
 `ready`.
 
 **Client.** One function makes one chat request to the proxy and returns
@@ -1705,6 +1721,77 @@ count of an entity's behaviors in each of its reports (`behaviors` in
 one with no run); and the brief draft, which is given the names of the
 behaviors offered to it instead of every name of the report, when the
 report has a run.
+
+**Targeting** (`targeting-1`, migration 0021). It runs after attribution
+and before entity resolution, and is built as attribution is: a stage of
+its own, so that it can run over evidence that is published without
+making new behaviors. Its parameter is the extraction. A model reads the
+report as extraction read it, numbered and with its figure notes, then
+the extraction's actor names (`N1: APT41`; software attacks nobody and is
+not listed), and answers with the report's targets. One request is made
+for a report, with `MODEL_TARGETING`, or the extraction alias when that
+is not set. A report with no actor name is read all the same.
+
+*The lists.* A target is a `sector`, a `country` or a `region`, and its
+value is from a fixed list (`llm_tradecraft_db.targets`): sectors are
+the STIX 2.1 `industry-sector-ov` values (34), regions its `region-ov`
+values (29, the UN M49 regions, each with the region it is part of),
+countries the ISO 3166-1 alpha-2 codes (249), each with the M49 region
+it lies in. The lists are code. The database checks a sector and a
+region against the list and a country for the shape of a code; adding a
+sector or a region is a migration. ATT&CK was looked at as a source and
+has nothing to import: groups and campaigns carry no sector or country
+field and no `targets` relationship, only prose.
+
+*What the prompt asks for.* One target for each sector, country or
+region that the report says was attacked or aimed at, at each place
+where it says so of a different actor, with the report's own words
+(`as_written`), one source location, and the numbers of the actor names
+the report says attacked it. The narrowest sector the text supports; a
+country when it is named and a region only when the report names the
+region and not its countries; `Middle East` is `western-asia`, and
+`worldwide` or an alliance of states is no region. An actor is given as
+attribution gives one: in a report about one actor's activity the
+victims are that actor's, and an actor named for comparison has none.
+Not a target: where an actor is from or who sponsors it, where the
+publisher or a vendor is, where infrastructure is hosted, the theme of a
+lure or the organization impersonated, the maker of an exploited
+product, and general background. The model goes by the report, never by
+what it knows of an actor. A report that names no victim is answered
+with an empty list.
+
+*The check.* An item is left out and counted by reason when it is
+malformed, has a value that is not on its list (a country is matched in
+any case, a sector and a region in lower case), or cites lines outside
+the report or a figure the model was not shown. The same kind and value
+at the same place is one statement with the actors of both. A name that
+was not sent is left off its target, and the target stays. More than 60
+statements are cut. The report's words are cut to 200 characters. An
+answer of which every item was left out is asked for again, as one of
+the wrong shape is: stored, it would take away the targets of the run
+before. An empty list is an answer.
+
+*What is stored.* A `targeting_run` row and a `target` row for each
+statement, with a `target_mention` row for each of its actors, in one
+transaction that first deletes the targets of the extraction's earlier
+run. Runs are kept; only the newest run's targets are. A target is
+linked to the name as the report writes it, as a behavior is, so
+resolving, reopening and deleting an entity change nothing here, and a
+rejected name is an actor of no target. A target with no actor is one
+the report gives to nobody it names.
+
+*Failure and running it again* are attribution's. In the chain a failure
+fails the report. `POST /reports/{id}/targetings` (operator, audited as
+`report.target`) queues a run over the active extraction of a `ready`
+report, and `llm-tradecraft-admin targeting queue` does it for every
+`ready` report whose active extraction has no run, with `--limit`,
+`--report` and `--again` as the attribution command has them. A failed
+run over published evidence leaves the report `ready` and its earlier
+targets in place, and holds back neither the name job nor a later
+queue of either stage.
+
+*What reads the targets.* The evidence (`targets`, and `targeting`, the
+newest run or null: section 8.1a). Search does not yet.
 
 **Indexing.** Its parameter is the extraction. It splits the confirmed
 text into sections and embeds each section and each behavior of the
@@ -2937,8 +3024,11 @@ endpoints, predictable shapes, compact defaults, full detail on request.
   them, procedures, and `actors` and `tools`: the names the behavior
   belongs to, each as written and with the entity it is resolved to),
   the technical details, the mentions with the entity each was resolved
-  to, and `attribution`: the newest attribution run of the extraction,
-  or null when no model has said whose its behaviors are. A citation is a line range or a figure,
+  to, `attribution`: the newest attribution run of the extraction,
+  or null when no model has said whose its behaviors are, and `targets`
+  with `targeting` (section 6.11): who the report says was attacked, each
+  with its kind, value, the value's name, the report's words, a citation
+  and the actor names it is said of, and the newest targeting run or null. A citation is a line range or a figure,
   given as both the figure's ID and its number. A report with no active
   extraction is a conflict. `?extraction=` takes an extraction of the same
   report that was published before: one named by a succeeded quality
@@ -3099,6 +3189,10 @@ section 8.5: descending ID, `before` and `limit`, `q` a literal substring.
 - **Attributing again.** `POST /reports/{id}/attributions` queues an
   attribution of the report's active extraction (section 6.11,
   migration 0018). The new run replaces the pairs of the one before.
+- **Reading for targets again.** `POST /reports/{id}/targetings`
+  (`ltdb op report target`) queues a targeting run over the report's
+  active extraction (section 6.11, migration 0021). The new run replaces
+  the targets of the one before.
 - **Describing a figure again.** `POST /reports/{id}/figures/{ordinal}/descriptions`
   (`ltdb op report redescribe`, audited as `figure.redescribe`) queues a
   `figure_enrichment` job for one figure of a `ready` report, with
@@ -4491,6 +4585,7 @@ log (section 12) and the deferred list (section 13).
 | 2026-12-10 | A common English word written in capitals stays a term of a ranked search in technical details and names: `CAN bus` ranks a `CAN bus` detail above a `USB bus` one, which the entry above had lost. Chosen with the user over leaving such queries to `--exact`. A query typed all in capitals keeps its common words. No migration. |
 | 2026-12-10 | A figure of a published report can be described again (sections 6.2 and 6.8): `ltdb op report redescribe`. A trial of the skill found one garbled description among 466, and nothing could change a description after analysis. Chosen over an operator editing the text, so a description stays a model's reading of the picture, and over a new job kind: the figure enrichment job takes `redescribe` in its payload, stores on a `ready` report and queues nothing. No migration. |
 | 2026-12-15 | Several drafts decided at once in the review queue (section 8.6; the user's request). Each row of "Text to confirm" has a tick box, and a bar over the rows has "Select all", "Reject…" and "Confirm text…", which ask first. No endpoint was added: the page sends `POST /reports/{id}/confirm` or `DELETE /reports/{id}` once for each selected report, one after another, so every report has its own answer and its own audit entry. A confirmation names the draft revision the queue listed, so a draft saved since is refused, not confirmed. Confirming from the queue confirms a text nobody read on that page; the dialog says so. A refusal about one report is listed with the service's message and the run goes on; a failure that is not about one report (the key, the request limit, the service, the connection) stops the run, and what is left stays selected. A report decided on the page is no row from then on, and a selected report that leaves the list while the question is open is not sent. "Figures to select" and the other sections are as they were. No artboard draws it; the canvas was not changed. |
+| 2026-12-16 | Reports are read for who was attacked (`targeting-1`, section 6.11, migration 0021; the user's request to associate industries, sectors and geographies with actors and their tools and behaviors). Decided with the user: targeting only, not an actor's origin; each target cited to the report and linked to the actor names it is said of, with tools and behaviors to get theirs by derivation; values from fixed lists (STIX 2.1 sectors and regions, ISO 3166-1 countries), the report's words kept beside them; the `ltdb` client and the skill first, pages later. Chosen: a stage of its own after attribution, so that published reports are read without a new extraction; a row for each place a value is stated, so that two actors' targets in one report stay apart, deduplicated when counted. Not chosen: importing from ATT&CK, which has no such fields; a field on the entity, which would have no citation; free text resolved like names, which needs a review queue. A target the report gives to no actor stays the report's and is given to no behavior. |
 
 ## 13. Deferred
 

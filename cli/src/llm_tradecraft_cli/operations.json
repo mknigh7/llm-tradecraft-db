@@ -1040,6 +1040,17 @@
    "returns": "json",
    "url": "/reports/url"
   },
+  "target_report": {
+   "body": null,
+   "header": [],
+   "method": "POST",
+   "path": [
+    "report_id"
+   ],
+   "query": [],
+   "returns": "json",
+   "url": "/reports/{report_id}/targetings"
+  },
   "update_behavior": {
    "body": "json",
    "fields": [

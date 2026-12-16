@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session, aliased
 
+from llm_tradecraft_db import targets
 from llm_tradecraft_db.api import errors
 from llm_tradecraft_db.api.deps import AuthenticatedRoute, Reader, RowId, SessionDep
 from llm_tradecraft_db.db.enums import (
@@ -24,6 +25,7 @@ from llm_tradecraft_db.db.enums import (
     MentionStatus,
     ReportState,
     ReviewReason,
+    TargetKind,
     TechnicalDetailKind,
 )
 from llm_tradecraft_db.db.models import (
@@ -42,6 +44,9 @@ from llm_tradecraft_db.db.models import (
     MappingRun,
     Procedure,
     Report,
+    Target,
+    TargetingRun,
+    TargetMention,
     TechnicalDetail,
     Technique,
 )
@@ -223,6 +228,36 @@ class AttributionOut(BaseModel):
     prompt_version: str
 
 
+class TargetingOut(BaseModel):
+    """The pass in which a model read the report for who was attacked."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    created_at: datetime
+    model_alias: str
+    model_id: str
+    prompt_version: str
+
+
+class TargetOut(Citation):
+    """A place where the report says a sector, a country or a region was
+    attacked, as a model read it."""
+
+    id: int
+    kind: TargetKind
+    value: str = Field(
+        description="A sector or a region of the fixed lists, or a country's ISO 3166-1 "
+        "alpha-2 code."
+    )
+    name: str = Field(description="What the value is called: `GB` is `United Kingdom`.")
+    as_written: str = Field(description="The report's own words for it.")
+    actors: list[BehaviorName] = Field(
+        description="The actors the report says attacked it. Empty when the report "
+        "gives the attack to nobody it names."
+    )
+
+
 class EvidenceOut(BaseModel):
     report_id: int
     extraction: ExtractionOut
@@ -230,6 +265,16 @@ class EvidenceOut(BaseModel):
         description="The latest such pass over this extraction. Null: no model has said "
         "whose the behaviors are, so every behavior's `actors` and `tools` are empty and "
         "a search matches the report by the names it mentions."
+    )
+    targeting: TargetingOut | None = Field(
+        description="The latest pass in which a model read the report for who was "
+        "attacked. Null: none has, and `targets` is empty for that reason."
+    )
+    targets: list[TargetOut] = Field(
+        description="Who the report says was attacked: sectors, countries and regions, "
+        "each where the report says it. A value stands once for each place, so the "
+        "same sector can be there for two actors. Empty with a `targeting`: the report "
+        "names no victim."
     )
     notice: str
     limitations: list[str] = Field(description="What the model said kept it from finding more.")
@@ -415,6 +460,50 @@ def behavior_names(session: Session, behavior_ids: list[int]) -> dict[int, list[
     return names
 
 
+def targets_out(session: Session, extraction_id: int, ordinals: dict[int, int]) -> list[TargetOut]:
+    """The extraction's targets in the order the model gave them, each
+    with the actor names it is said of. A name that was rejected is no
+    name."""
+    found = session.scalars(
+        select(Target).where(Target.extraction_id == extraction_id).order_by(Target.id)
+    ).all()
+    actors: dict[int, list[BehaviorName]] = {}
+    for target_id, mention, name in session.execute(
+        select(TargetMention.target_id, EntityMention, Entity.name)
+        .join(EntityMention, EntityMention.id == TargetMention.mention_id)
+        .outerjoin(Entity, Entity.id == EntityMention.entity_id)
+        .where(
+            TargetMention.extraction_id == extraction_id,
+            EntityMention.status != MentionStatus.REJECTED,
+        )
+        .order_by(EntityMention.id)
+    ):
+        actors.setdefault(target_id, []).append(
+            BehaviorName(
+                mention_id=mention.id,
+                name=mention.surface_text,
+                kind=mention.entity_kind,
+                entity=(
+                    ResolvedTo(id=mention.entity_id, name=name, kind=mention.resolved_kind)
+                    if name is not None
+                    else None
+                ),
+            )
+        )
+    return [
+        TargetOut(
+            id=target.id,
+            kind=target.kind,
+            value=target.value,
+            name=targets.name(target.kind, target.value),
+            as_written=target.as_written,
+            actors=actors.get(target.id, []),
+            **_citation(target, ordinals),
+        )
+        for target in found
+    ]
+
+
 def behaviors_out(session: Session, behaviors: list[Behavior]) -> list[BehaviorOut]:
     """These behaviors as they are served: each with its citations, its
     active mappings, its procedures, and the names it belongs to."""
@@ -517,7 +606,8 @@ def get_report_evidence(
     ] = None,
 ) -> EvidenceOut:
     """The report's behaviors with their citations, technique mappings and
-    procedures, its technical details, and the names it mentions.
+    procedures, its technical details, the names it mentions, and who it
+    says was attacked.
 
     From the active extraction unless `extraction` names one that was
     published before it.
@@ -556,9 +646,17 @@ def get_report_evidence(
         .order_by(AttributionRun.id.desc())
         .limit(1)
     )
+    targeting = session.scalar(
+        select(TargetingRun)
+        .where(TargetingRun.extraction_id == chosen.id)
+        .order_by(TargetingRun.id.desc())
+        .limit(1)
+    )
     return EvidenceOut(
         report_id=report.id,
         attribution=AttributionOut.model_validate(attribution) if attribution else None,
+        targeting=TargetingOut.model_validate(targeting) if targeting else None,
+        targets=targets_out(session, chosen.id, ordinals),
         extraction=ExtractionOut(
             id=chosen.id,
             active=chosen.id == report.active_extraction_id,

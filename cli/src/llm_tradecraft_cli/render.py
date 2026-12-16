@@ -289,6 +289,20 @@ def _name(mention: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _target(row: dict[str, Any]) -> dict[str, Any]:
+    """Who a report says was attacked, at one place: a sector, a country
+    (`value` is its code, `name` what it is called) or a region, the
+    report's words for it, and the actors the report says attacked it."""
+    return {
+        "kind": row["kind"],
+        "value": row["value"],
+        "name": row.get("name") if row.get("name") != row["value"] else None,
+        "as_written": row.get("as_written"),
+        "actors": _names(row.get("actors")),
+        "cite": cite(row),
+    }
+
+
 def evidence(answer: dict[str, Any]) -> dict[str, Any]:
     return prune(
         {
@@ -297,8 +311,12 @@ def evidence(answer: dict[str, Any]) -> dict[str, Any]:
             # Said only when it is missing: no behavior then has actors or
             # tools, and that is not the report's doing.
             "attributed": False if answer.get("attribution", 0) is None else None,
+            # The same for who was attacked: no model has read the report
+            # for it, which is not the report naming no victim.
+            "targets_read": False if answer.get("targeting", 0) is None else None,
             "notice": answer.get("notice"),
             "limitations": answer.get("limitations"),
+            "targets": [_target(row) for row in answer.get("targets", [])],
             "behaviors": [_behavior(row) for row in answer["behaviors"]],
             "technical_details": [_detail(row) for row in answer["technical_details"]],
             "names": [_name(mention) for mention in answer.get("mentions", [])],
@@ -368,10 +386,25 @@ def narrow(shaped: dict[str, Any], kinds: list[str], texts: list[str]) -> dict[s
         for row in names
         if not kinds and (not texts or _holds(texts, row["text"], row.get("entity")))
     ]
+    out["targets"] = [
+        row
+        for row in shaped.get("targets", [])
+        if not kinds
+        and (
+            not texts
+            or _holds(
+                texts, row["value"], row.get("name"), row.get("as_written"), row.get("actors")
+            )
+            # An actor's name as the report writes it finds its targets too.
+            or written["actors"] & set(row.get("actors", []))
+        )
+    ]
     counted = (
         ("behaviors", behaviors),
         ("technical details", details),
         ("names", names),
+        # Counted only for a report that has some.
+        *([("targets", shaped["targets"])] if shaped.get("targets") else []),
     )
     out["shown"] = ", ".join(
         f"{len(out[label.replace(' ', '_')])} of {len(rows)} {label}" for label, rows in counted
