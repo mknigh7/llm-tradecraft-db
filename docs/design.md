@@ -1722,7 +1722,7 @@ one with no run); and the brief draft, which is given the names of the
 behaviors offered to it instead of every name of the report, when the
 report has a run.
 
-**Targeting** (`targeting-1`, migration 0021). It runs after attribution
+**Targeting** (`targeting-2`, migration 0021). It runs after attribution
 and before entity resolution, and is built as attribution is: a stage of
 its own, so that it can run over evidence that is published without
 making new behaviors. Its parameter is the extraction. A model reads the
@@ -1756,8 +1756,12 @@ victims are that actor's, and an actor named for comparison has none.
 Not a target: where an actor is from or who sponsors it, where the
 publisher or a vendor is, where infrastructure is hosted, the theme of a
 lure or the organization impersonated, the maker of an exploited
-product, and general background. The model goes by the report, never by
-what it knows of an actor. A report that names no victim is answered
+product, and general background. Since `targeting-2` also not: the
+victims of an earlier campaign the report recalls, and an organization
+that is only exposed or that the report suspects was attacked without
+saying so; and an actor is given only where the report attributes the
+attack to it, not for a possible link or an overlap. The model goes by
+the report, never by what it knows of an actor. A report that names no victim is answered
 with an empty list.
 
 *The check.* An item is left out and counted by reason when it is
@@ -4586,6 +4590,7 @@ log (section 12) and the deferred list (section 13).
 | 2026-12-10 | A figure of a published report can be described again (sections 6.2 and 6.8): `ltdb op report redescribe`. A trial of the skill found one garbled description among 466, and nothing could change a description after analysis. Chosen over an operator editing the text, so a description stays a model's reading of the picture, and over a new job kind: the figure enrichment job takes `redescribe` in its payload, stores on a `ready` report and queues nothing. No migration. |
 | 2026-12-15 | Several drafts decided at once in the review queue (section 8.6; the user's request). Each row of "Text to confirm" has a tick box, and a bar over the rows has "Select all", "Reject…" and "Confirm text…", which ask first. No endpoint was added: the page sends `POST /reports/{id}/confirm` or `DELETE /reports/{id}` once for each selected report, one after another, so every report has its own answer and its own audit entry. A confirmation names the draft revision the queue listed, so a draft saved since is refused, not confirmed. Confirming from the queue confirms a text nobody read on that page; the dialog says so. A refusal about one report is listed with the service's message and the run goes on; a failure that is not about one report (the key, the request limit, the service, the connection) stops the run, and what is left stays selected. A report decided on the page is no row from then on, and a selected report that leaves the list while the question is open is not sent. "Figures to select" and the other sections are as they were. No artboard draws it; the canvas was not changed. |
 | 2026-12-16 | Reports are read for who was attacked (`targeting-1`, section 6.11, migration 0021; the user's request to associate industries, sectors and geographies with actors and their tools and behaviors). Decided with the user: targeting only, not an actor's origin; each target cited to the report and linked to the actor names it is said of, with tools and behaviors to get theirs by derivation; values from fixed lists (STIX 2.1 sectors and regions, ISO 3166-1 countries), the report's words kept beside them; the `ltdb` client and the skill first, pages later. Chosen: a stage of its own after attribution, so that published reports are read without a new extraction; a row for each place a value is stated, so that two actors' targets in one report stay apart, deduplicated when counted. Not chosen: importing from ATT&CK, which has no such fields; a field on the entity, which would have no citation; free text resolved like names, which needs a review queue. A target the report gives to no actor stays the report's and is given to no behavior. |
+| 2026-12-16 | `targeting-2` after a trial of `targeting-1` on 15 published reports with a real model (section 6.11). Of 69 targets, 61 were what the cited lines say; 2 were the victims of a 2022 campaign the report recalled, 6 were banks said to be exposed and a probe the report only suspected, and in one report 7 targets were given to an actor the report links to the malware as a possibility. The three reports that name no victim got none. The prompt now names those cases, and asks for the report's words as ten words at most. |
 
 ## 13. Deferred
 

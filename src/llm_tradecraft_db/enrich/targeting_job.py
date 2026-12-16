@@ -36,7 +36,7 @@ from llm_tradecraft_db.jobs.handlers import Handler, JobContext
 from llm_tradecraft_db.jobs.queue import LeaseLost, NextJob, Outcome
 from llm_tradecraft_db.llm import client, refusal
 
-PROMPT_VERSION = "targeting-1"
+PROMPT_VERSION = "targeting-2"
 # The most statements kept of one report. A report that lists every
 # country of a continent has that many; more is an answer that lists the
 # world.
@@ -92,16 +92,21 @@ the report names a region and not its countries. `Middle East` is \
 or a union of states (NATO, the EU).
 
 Each target has:
-- as_written: the report's own words for it, a few words copied from the \
-cited place (`Ukrainian energy companies`, `banks in the Gulf`).
+- as_written: the report's own words for it, copied from the cited \
+place: the few words that name the victim, ten at most, never a whole \
+sentence (`Ukrainian energy companies`, `banks in the Gulf`).
 - source: where the report says it. Either a line range (start_line and \
 end_line, figure null) or a figure (figure set to its number, both lines \
 null). Keep the range tight: the lines that say who was attacked.
 - actors: the numbers of the actor names the report says attacked it. In \
 a report that describes one actor's activity, the victims of that \
 activity are that actor's, also where the sentence does not repeat the \
-name. Where the report has several names for one actor, give each. An \
-empty list when the report attributes the attack to nobody it names.
+name. Where the report has several names for one actor, give each. \
+Give an actor only where the report attributes the attack to it. A \
+possible link, an overlap, a resemblance, or the use of a tool that the \
+actor is known for does not make the victims that actor's: the list is \
+then empty, as it is when the report attributes the attack to nobody it \
+names.
 
 Not a target:
 - Where an actor is from, who sponsors it, or whose interests it serves.
@@ -111,9 +116,15 @@ Not a target:
 unless the report says that sector or country was attacked.
 - The maker of a product that was exploited, unless the report says the \
 maker itself was attacked.
+- The victims of an earlier campaign that the report recalls: activity \
+it dates before the one it describes, or cites from an older \
+publication, also when it is the same actor's. Only the victims of the \
+activity this report describes are targets.
+- An organization that is only exposed or vulnerable, or that the report \
+suspects was attacked without saying so (`may also have`, `appeared to \
+share the same exposure`, `we have not confirmed`).
 - General background: what an actor or a kind of malware is known for \
-elsewhere, earlier campaigns the report only recalls, statistics about \
-an industry.
+elsewhere, statistics about an industry.
 
 Report only what the report supports. Many reports describe malware or a \
 technique and name no victim: an empty list is then the correct answer.
