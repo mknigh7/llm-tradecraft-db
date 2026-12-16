@@ -625,6 +625,7 @@ const KINDS = [
   "Normalization",
   "Technique mapping",
   "Attribution",
+  "Targeting",
   "Entity resolution",
   "Quality scoring",
   "Indexing",
