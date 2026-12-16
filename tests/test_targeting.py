@@ -193,6 +193,11 @@ def test_the_prompt_gives_the_lists_and_says_what_is_no_target() -> None:
     for value in (*targets.SECTORS, *targets.REGIONS):
         assert f"\n- {value}" in targeting_job.SYSTEM
     assert "Where an actor is from" in targeting_job.SYSTEM
+    # Since targeting-2: what a trial on real reports took for targets.
+    assert "an earlier campaign that the report recalls" in targeting_job.SYSTEM
+    assert "only exposed or vulnerable" in targeting_job.SYSTEM
+    assert "A possible link" in targeting_job.SYSTEM
+    assert "never a whole sentence" in targeting_job.SYSTEM
     assert "never by what you know" in targeting_job.SYSTEM
     assert "empty list is then the correct answer" in targeting_job.SYSTEM
     assert set(targeting_job.SCHEMA["properties"]["targets"]["items"]["required"]) == {
