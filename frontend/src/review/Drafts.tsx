@@ -7,7 +7,7 @@
 // selected, one after another, each once and never again. Both ask
 // first. A report the service refuses is listed with the service's
 // words and the run goes on; a failure that is not about one report
-// stops it, and what was not tried stays selected (bulk.ts).
+// stops it, and what is left stays selected (bulk.ts).
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { confirmReport, deleteReport, type ReportRow } from "../api/client";
@@ -90,7 +90,7 @@ const NOTICE = "drafts-bulk";
     the rows. */
 export function Drafts({
   heading,
-  drafts,
+  drafts: listed,
   capped,
   may,
   now,
@@ -113,6 +113,11 @@ export function Drafts({
   const [asked, setAsked] = useState<{ action: Bulk; rows: ReportRow[] } | null>(null);
   const [step, setStep] = useState(0);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  // The reports confirmed or deleted here: they are drafts no more,
+  // whatever a list says that was read before, or that could not be read
+  // again since.
+  const [decided, setDecided] = useState<ReadonlySet<number>>(new Set());
+  const drafts = listed.filter((row) => !decided.has(row.id));
   const write = useWriter({ what: "The selected reports were not all decided.", may });
 
   // What stopped a run is said at the top of the page: its dialog is
@@ -135,6 +140,16 @@ export function Drafts({
   });
 
   const busy = write.busy;
+  // What the question is about: of the reports it was asked for, those
+  // still listed. One that was decided elsewhere while the dialog was
+  // open is not sent, and with none left the dialog is closed. Once the
+  // requests are made the rows are fixed.
+  const asking =
+    asked === null
+      ? []
+      : busy
+        ? asked.rows
+        : asked.rows.filter((row) => drafts.some((one) => one.id === row.id));
   function ask(action: Bulk) {
     if (busy || selected.length === 0) return;
     write.clear();
@@ -144,8 +159,10 @@ export function Drafts({
   }
 
   function run() {
-    if (asked === null || busy) return;
-    const { action, rows } = asked;
+    if (asked === null || busy || asking.length === 0) return;
+    const action = asked.action;
+    const rows = asking;
+    setAsked({ action, rows });
     write.run(
       async () => {
         const result = await sendEach(
@@ -165,6 +182,7 @@ export function Drafts({
           left: result.left.length,
         });
         setPicked(new Set(result.left.map((row) => row.id)));
+        setDecided((before) => new Set([...before, ...result.done.map((row) => row.id)]));
         setAsked(null);
         onChanged();
         if (result.stopped !== null) throw result.stopped;
@@ -173,7 +191,7 @@ export function Drafts({
     );
   }
 
-  const count = asked?.rows.length ?? 0;
+  const count = asking.length;
   const buttons = asked === null ? null : bulkButtons(asked.action, count);
   const said =
     outcome === null
@@ -273,7 +291,7 @@ export function Drafts({
       </div>
 
       <Dialog
-        open={asked !== null}
+        open={asked !== null && count > 0}
         onOpenChange={(open) => {
           // Requests under way cannot be taken back: the dialog stays
           // until the last of them is answered.
@@ -281,9 +299,9 @@ export function Drafts({
         }}
         width={560}
         className={styles.dialog}
-        title={asked === null ? "" : bulkTitle(asked.action, count)}
+        title={asked === null || count === 0 ? "" : bulkTitle(asked.action, count)}
       >
-        {asked !== null && buttons !== null ? (
+        {asked !== null && buttons !== null && count > 0 ? (
           <>
             <p className={styles.dialogText}>{bulkText(asked.action, count)}</p>
             <ul className={styles.dialogList}>

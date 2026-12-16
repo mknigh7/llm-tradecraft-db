@@ -122,7 +122,9 @@ export async function sendEach<T>(
 }
 
 /** What the page says of a run: how many were done, how many the service
-    refused (their list follows), and how many were not tried. */
+    refused (their list follows), and how many were left when it stopped.
+    The first of those was sent: whether it was stored is not always
+    known, so they are not said to be untouched. */
 export function outcomeWords(
   action: Bulk,
   done: number,
@@ -141,6 +143,6 @@ export function outcomeWords(
     left:
       left === 0
         ? null
-        : `${countOf(left, "report was", "reports were")} not tried and ${left === 1 ? "is" : "are"} still selected.`,
+        : `The run stopped with ${countOf(left, "report")} left, which ${left === 1 ? "is" : "are"} still selected.`,
   };
 }

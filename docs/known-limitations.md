@@ -393,7 +393,7 @@ before relying on it.
   confirmed or rejected at once; figures are selected, names resolved and
   failed jobs retried one at a time. A long run stops when the key
   reaches its limit of 300 requests a minute: the notice says how long
-  to wait, the reports not tried stay selected, and pressing the button
+  to wait, the reports left stay selected, and pressing the button
   again sends the rest.
 - **A candidate is named without its ATT&CK ID** ("Candidate: Volt
   Typhoon, …"); the name and the kind identify it.

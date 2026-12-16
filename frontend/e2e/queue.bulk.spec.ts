@@ -10,6 +10,7 @@ import type { Api } from "./support/api";
 import { empty, expect, held, keyDialog, refuse, reply, test } from "./fixtures";
 import {
   conflict,
+  down,
   expectBusy,
   forbidden,
   limited,
@@ -265,7 +266,7 @@ test("a failure that is not about one report stops the run: the rest is not sent
   await expect(dialog(page)).toHaveCount(0);
   expect(confirms(api).map((call) => call.params["report_id"])).toEqual(["216", "218"]);
   await expect(outcome(page)).toHaveText(
-    "1 text was confirmed and frozen. 3 reports were not tried and are still selected.",
+    "1 text was confirmed and frozen. The run stopped with 3 reports left, which are still selected.",
   );
   await expect(notices(page)).toHaveText([
     "Too many requests. This key has reached its request limit. Nothing was changed. Try again in 20 seconds.",
@@ -308,7 +309,7 @@ test("a key that stops working stops the run and opens the key dialog; a key tha
   await expect(dialog(page)).toHaveCount(0);
   expect(deletes(api)).toHaveLength(1);
   await expect(outcome(page)).toHaveText(
-    "No report was deleted. 2 reports were not tried and are still selected.",
+    "No report was deleted. The run stopped with 2 reports left, which are still selected.",
   );
   await expect(bar(page).getByRole("alert")).toHaveText(
     "This key is not allowed to do that. An operator key is needed.",
@@ -344,4 +345,68 @@ test("a selected report that leaves the list leaves the selection", async ({ pag
   await page.clock.runFor(500);
   await expect(dialog(page)).toHaveCount(0);
   expect(writes(api)).toEqual([]);
+});
+
+test("a report that leaves the list while the question is open is not sent", async ({ page, api }) => {
+  await open(page, api, { timed: true });
+  await box(page, R216).check();
+  await box(page, R218).check();
+  await rejectButton(page).click();
+  await expect(page.getByRole("dialog", { name: "Reject 2 reports?" })).toBeVisible();
+  // Confirmed elsewhere while the dialog is open: the next read of the lists has it no more.
+  const before = listReads(api).length;
+  without(api, [R216.id]);
+  await page.clock.runFor(28_000);
+  await until(page, () => {
+    expect(listReads(api).length).toBeGreaterThanOrEqual(before + 3);
+  });
+  const asked = page.getByRole("dialog", { name: "Reject 1 report?" });
+  await expect(asked).toBeVisible();
+  api.answer("delete", "/reports/{report_id}", () => empty());
+  without(api, [R216.id, R218.id]);
+  await sent(asked, "Delete 1 report").click();
+  await page.clock.runFor(500);
+  await expect(outcome(page)).toHaveText("1 report was deleted.");
+  expect(deletes(api).map((call) => call.params["report_id"])).toEqual(["218"]);
+
+  // The last one selected leaves too: the question closes, and nothing is sent.
+  await box(page, R221).check();
+  await rejectButton(page).click();
+  await expect(page.getByRole("dialog", { name: "Reject 1 report?" })).toBeVisible();
+  const again = listReads(api).length;
+  without(api, [R216.id, R218.id, R221.id]);
+  await page.clock.runFor(28_000);
+  await until(page, () => {
+    expect(listReads(api).length).toBeGreaterThanOrEqual(again + 3);
+  });
+  await page.clock.runFor(500);
+  await expect(dialog(page)).toHaveCount(0);
+  expect(deletes(api)).toHaveLength(1);
+});
+
+test("a report decided here leaves the list at once, also when the list cannot be read again", async ({
+  page,
+  api,
+}) => {
+  await open(page, api);
+  await all(page).check();
+  api.answer("post", "/reports/{report_id}/confirm", (call) => {
+    const id = Number(call.params["report_id"]);
+    return id === R218.id ? limited(20) : reply(confirmedAs(120, 950 + id), 202);
+  });
+  // The lists cannot be read again: the page keeps those it has.
+  api.answer("get", "/reports", down);
+  await confirmButton(page).click();
+  await sent(dialog(page), "Confirm and freeze 4").click();
+  await expect(outcome(page)).toContainText("1 text was confirmed and frozen.");
+  // The confirmed report is no row any more, and "Select all" does not take it.
+  await expect(waitingRows(page, "drafts")).toHaveCount(3);
+  await expect(box(page, R216)).toHaveCount(0);
+  await expect(selectedSaid(page)).toHaveText("3 selected");
+  api.answer("delete", "/reports/{report_id}", () => empty());
+  await rejectButton(page).click();
+  await sent(page.getByRole("dialog", { name: "Reject 3 reports?" }), "Delete 3 reports").click();
+  await expect(outcome(page)).toHaveText("3 reports were deleted.");
+  expect(deletes(api).map((call) => call.params["report_id"])).toEqual(["218", "221", "224"]);
+  await expect(section(page, "drafts").getByRole("checkbox")).toHaveCount(0);
 });

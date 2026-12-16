@@ -474,7 +474,9 @@ A refusal about one report (a conflict, a 404, a 422) is listed under
 the bar with the service's message and the run goes on. Anything else
 (a 401, 403, 429, 500, 503, no answer) would meet every report left:
 the run stops, the failure is placed as any write's is, and the
-reports not tried stay selected. The dialog stays, counting, while the
+reports left stay selected. A report decided here is no row from then
+on (`decided`), whatever a list read before says; and of the reports a
+question was asked for, only those still listed are sent. The dialog stays, counting, while the
 requests are made. The key's limit of 300 requests a minute is what
 stops a long run; pressing again sends the rest. Only a listed report
 is selected: one decided elsewhere leaves the selection with its row.

@@ -69,12 +69,12 @@ test("what a run came to", () => {
   expect(outcomeWords("reject", 0, 1, 4)).toEqual({
     done: "No report was deleted.",
     refused: "1 report was not deleted:",
-    left: "4 reports were not tried and are still selected.",
+    left: "The run stopped with 4 reports left, which are still selected.",
   });
   expect(outcomeWords("reject", 2, 0, 1)).toEqual({
     done: "2 reports were deleted.",
     refused: null,
-    left: "1 report was not tried and is still selected.",
+    left: "The run stopped with 1 report left, which is still selected.",
   });
   expect(outcomeWords("confirm", 0, 0, 2).done).toBe("No report was confirmed.");
 });
