@@ -108,7 +108,12 @@ before relying on it.
 - **Reports published before a model was registered are found by words only** until a backfill has covered them (`POST /embeddings/backfills` or `admin embeddings backfill`). The backfill never removes vectors of a model no longer used; `embeddings drop` does.
 
 - **Technique counts are of reports, unweighted.** `POST /search/techniques` (`ltdb technique-counts`) counts each report once per technique. Several publishers' reports of one intrusion count as several unless an operator clustered them (`activities`), and a publisher that writes often weighs more. Nothing is weighted by quality, confidence or age, an `inferred` mapping counts as a `supported` one, and there is no trend over time: two periods are two requests.
-- **A count cannot be narrowed by a query or by the victim's sector.** The count takes filters only. A report's evidence lists who it says was attacked (`targets`), but no filter reads that yet; only a tag an operator set (`sector=finance`) can pick such reports, and few reports are tagged.
+- **A count cannot be narrowed by a query.** The count takes filters only.
+- **A count of techniques by sector or location is co-occurrence in a report.** `technique-counts --sector X` counts every technique of the reports that state X as a target, also those of an actor the report says attacked somebody else. No count gives the techniques used against a sector. The nearest is a behavior's `targets` in a report's evidence, which are its actor's targets: the report says the actor attacked them, not that the behavior was used on each.
+- **A search by sector or location lists all of a report's actors.** `search --sector X` finds the reports that state X; a hit's `actors` are every actor with a behavior in the report. Which of them the report says attacked X is in its evidence (`targets`), and `target-counts --actor` counts by it.
+- **`actors` means two things.** In a search and in the count of techniques it picks reports with a behavior of the actor; in the count of targets it picks and counts the targets a report gives to the actor. An actor whose name was not resolved to an entity is found by neither.
+- **A tool's targets are two steps from the report.** They are the targets of the actors of the behaviors done with it. A report on one actor that used a tool against one of its three victims gives the tool all three.
+- **Targets vary between runs and are counted as stated.** The same victim was given another sector on a second run of the same prompt (a police force as local government, then as emergency services), so a count by sector moves with it. A report that states only a country adds nothing to its region unless `rollup` is asked for, and one that states only a region is not found by a country in it.
 - **A count reads every mapping of the picked reports in one request** and adds them up in the API process. This has been run on about a hundred reports, not on thousands.
 - **There is no page for technique counts** in the frontend.
 
@@ -737,7 +742,7 @@ does instead.
   only.
 - **A history of mapping runs.** Not served; not shown.
 - **Describing a figure again from the pages.** `POST /reports/{id}/figures/{ordinal}/descriptions` has no button; an operator runs it with `ltdb op report redescribe`.
-- **Targets anywhere but the evidence.** Who a report says was attacked (`targets` in `GET /reports/{id}/evidence`, `ltdb evidence`) is not a search filter, is not counted, and is not on an entity or a behavior. No page shows it, `POST /reports/{id}/targetings` has no button, and earlier targeting runs are kept and not served. A brief is not given it.
+- **Targets in the web application.** Who a report says was attacked is served (the evidence, the search filters `sectors` and `locations`, `POST /search/targets`, an entity's `targets`) and read with `ltdb`. No page shows it or filters by it, `POST /reports/{id}/targetings` has no button, and earlier targeting runs are kept and not served. A brief is not given it.
 - **Attribution from the pages.** `POST /reports/{id}/attributions` has no button; an operator runs it with `ltdb op report attribute` or the admin command. Earlier attribution runs are kept and not served.
 - **Writing actions.** No endpoint writes the action catalog; a brief's
   suggested actions stay empty.

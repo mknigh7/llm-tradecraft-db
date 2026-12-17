@@ -96,6 +96,7 @@ function behavior(id: number, more: Partial<Behavior> = {}): Behavior {
     procedures: [],
     actors: [],
     tools: [],
+    targets: [],
     ...more,
   };
 }

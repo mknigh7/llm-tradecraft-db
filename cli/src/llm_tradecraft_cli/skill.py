@@ -118,8 +118,14 @@ How the filters match:
   its prose: a report that discusses Linux but has no technical detail
   for it is not found. `--platform` and `--publisher` match every value
   with the given words in it: `--platform Linux` also finds `Linux/ESXi`.
-- `--actor`, `--tool`, `--technique`, `--platform`, and `--tag` can be
-  given more than once: a report then matches all of them.
+- `--sector` and `--location` match who the report says was attacked, as
+  a model read it. Both take values of fixed lists (`ltdb target-values`)
+  or their names: `--sector financial-services`, `--location DE`,
+  `--location western-asia`. A region includes its countries. Anything
+  not on a list is refused.
+- `--actor`, `--tool`, `--technique`, `--platform`, `--sector`,
+  `--location`, and `--tag` can be given more than once: a report then
+  matches all of them.
 
 A report is a few thousand to fifty thousand tokens. Read `evidence`
 first; fetch the full text only for the reports that matter. Evidence
@@ -179,15 +185,27 @@ filters pick: a period (by publication date, or by the date a report
 was added when it has none), an actor, a platform, a tag. `--rollup` counts each sub-technique under its parent. The numbers
 are of reports, not of intrusions, and only of the reports the database
 holds: say how many were counted, and that a model made the mappings.
-The database does not record a victim's sector or country: such a
-question can be counted only when `ltdb tags` shows reports tagged for
-it. Otherwise say so, and do not count a query's hits instead. To list
+`--sector` and `--location` count the techniques of the reports that
+state such a target: what was reported together with it, not what was
+used against it. Do not count a query's hits instead. To list
 the reports behind a row, read "Counting techniques" in `reference.md`.
 
 ```
 ltdb technique-counts --from 2026-03-01 --json
 ltdb technique-counts --actor "Lazarus Group" --rollup --json
 ltdb search --technique T1053.005 --from 2026-03-01 --json
+```
+
+Who is attacked, and by whom? A model read each report for the sectors,
+countries, and regions it says were attacked. Count them, list the
+reports behind a number, and read the cited lines of the ones that
+matter. Read "Targets" in `reference.md` before answering from them.
+
+```
+ltdb target-counts --from 2026-03-01 --json
+ltdb target-counts --actor "Lazarus Group" --rollup --json
+ltdb search --sector financial-services --location western-asia --json
+ltdb evidence REPORT_ID --q "Lazarus Group" --json
 ```
 
 Where does a command, a file, or a registry key appear? Give its
@@ -286,6 +304,34 @@ only to its sub-techniques.
 a row, 50 at most. It also finds the technique's sub-techniques and the
 IDs it replaced, so it can list more reports than the row counts.
 
+## Targets
+
+A report's `targets` (in `ltdb evidence`) are the sectors, countries,
+and regions it says were attacked, each with the report's own words, the
+lines that say so, and the actors the report says attacked it. A model
+read the report for them and can be wrong: the cited lines decide. The
+values are from fixed lists, so a victim that fits no sector is left
+out, and there is no `Middle East`: it is given as `western-asia`.
+
+- **Whom does an actor attack?** `ltdb target-counts --actor NAME`
+  counts only the targets that reports give to that actor. `ltdb entity
+  actor ID` lists the same with the reports' IDs.
+- **Who attacks a sector or a country?** `ltdb search --sector X` lists
+  the reports that state it; a hit's `actors` are all the actors of the
+  report, not only those that attacked X. The report's evidence says
+  which: each target lists its `actors`.
+- **Which techniques are used against a sector?** No count answers
+  this. `technique-counts --sector X` counts every technique of the
+  reports that state X, whoever was attacked with it. In a report's
+  evidence a behavior's `targets` are those of its actors: the report
+  says the actor attacked them, not that the behavior was used on each.
+- A tool's `targets` (`ltdb entity tool ID`) are those of the actors
+  of the behaviors done with it, in the same report.
+
+A count's `not_read`, and `"targets_read": false` in evidence, say that
+no model has read a report for targets: it adds nothing and says
+nothing about its victims. Say how many reports were counted.
+
 ## Checking a brief
 
 Check each step of a brief against the cited lines of its behaviors, in
@@ -335,6 +381,7 @@ MAIN = (
     "technique",
     "technique-reports",
     "technique-counts",
+    "target-counts",
     "entities",
 )
 

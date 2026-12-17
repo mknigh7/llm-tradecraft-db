@@ -125,6 +125,20 @@
    "returns": "json",
    "url": "/reports/{report_id}/figures/confirm"
   },
+  "count_targets": {
+   "body": "json",
+   "fields": [
+    "filters",
+    "limit",
+    "rollup"
+   ],
+   "header": [],
+   "method": "POST",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/search/targets"
+  },
   "count_techniques": {
    "body": "json",
    "fields": [
@@ -768,6 +782,15 @@
    ],
    "returns": "json",
    "url": "/tags"
+  },
+  "list_target_vocabulary": {
+   "body": null,
+   "header": [],
+   "method": "GET",
+   "path": [],
+   "query": [],
+   "returns": "json",
+   "url": "/targets/vocabulary"
   },
   "list_technique_reports": {
    "body": null,

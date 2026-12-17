@@ -102,7 +102,7 @@ def test_the_skill_file_matches_the_commands() -> None:
     # Each command line of the prose is one the parser takes.
     fenced = stored.split("## Main commands")[0].split("```\n")[1::2]
     lines = [line for block in fenced for line in block.splitlines()]
-    assert len(lines) == 18
+    assert len(lines) == 22
     parser = main.build_parser()
     for line in lines:
         # A word in capitals stands for an ID.
@@ -332,6 +332,86 @@ def test_a_reader_searches_and_fetches(ltdb, published) -> None:
             "No report carries the tag `sector=finance`; `ltdb tags` lists the tags.",
         ],
     )
+    # Targets are counted the same way, and are a filter of every count and search.
+    status, out, _ = ltdb("target-counts", "--actor", "Evasive Panda", "--rollup", "--json")
+    assert (status, ltdb.sent[-1]) == (0, ("POST", "/search/targets"))
+    assert json.loads(out) == {
+        "reports_counted": 0,
+        "activities_counted": 0,
+        "sectors": [],
+        "countries": [],
+        "regions": [],
+    }
+    status, out, _ = ltdb("target-counts", "--min-quality", "0")
+    assert (status, out.splitlines()) == (
+        0,
+        [
+            "1 reports counted.",
+            "1 of them were not read for targets and add nothing.",
+            "No target is stated in them.",
+        ],
+    )
+    status, out, _ = ltdb("search", "--sector", "Healthcare", "--location", "germany")
+    assert (status, out.splitlines()) == (
+        0,
+        [
+            "No reports matched.",
+            (
+                "No report states the sector `healthcare` as a target; `ltdb search-values` "
+                "lists the sectors that reports state."
+            ),
+            (
+                "No report states `DE` as a target's place; `ltdb search-values` "
+                "lists the places that reports state."
+            ),
+        ],
+    )
+    status, _, error = ltdb("technique-counts", "--sector", "banking")
+    assert status == 1 and "is not a sector" in error
+    status, out, _ = ltdb("target-values", "--json")
+    assert (
+        status == 0
+        and {"value": "DE", "name": "Germany", "region": "western-europe"}
+        in (json.loads(out)["countries"])
+    )
+    counted = {
+        "sectors": [
+            {"kind": "sector", "value": "energy", "name": "Energy", "reports": 3, "activities": 2}
+        ],
+        "countries": [
+            {"kind": "country", "value": "DE", "name": "Germany", "reports": 1, "activities": 1}
+        ],
+        "regions": [],
+        "sectors_total": 4,
+        "countries_total": 1,
+        "regions_total": 0,
+        "reports": 5,
+        "activities": 4,
+        "unread": 2,
+        "min_quality": 0.3,
+        "below_quality": 1,
+        "unmatched": [],
+    }
+    assert render.show_target_counts(render.target_counts(counted)).splitlines() == [
+        "5 reports counted, 4 activities with each cluster counted once.",
+        "2 of them were not read for targets and add nothing.",
+        "sectors:",
+        "    3  energy                       Energy (2 activities)",
+        "       3 more sectors; raise --limit to see them.",
+        "countries:",
+        "    1  DE                           Germany",
+        (
+            "1 more reports are below the quality threshold and were not counted; "
+            "add --min-quality 0 to count them."
+        ),
+    ]
+    hit = {"id": 1, "sectors": ["energy"], "locations": ["DE", "western-asia"]}
+    assert render.show_search(render.search({"results": [hit]})).splitlines()[2:4] == [
+        "    sectors: energy",
+        "    locations: DE, western-asia",
+    ]
+    behavior = {"id": 1, "statement": "x", "targets": [{"kind": "country", "value": "DE"}]}
+    assert render._behavior(behavior)["targets"] == ["DE"]
     shaped = render.technique_counts(
         {
             "techniques": [{"attack_id": "T1003", "name": None, "reports": 3, "activities": 2}],

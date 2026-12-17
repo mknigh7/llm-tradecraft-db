@@ -52,6 +52,7 @@ from llm_tradecraft_db.db.models import (
 )
 from llm_tradecraft_db.enrich.extraction_job import figure_notes, numbered
 from llm_tradecraft_db.ingest import text as text_rules
+from llm_tradecraft_db.search import targeting
 
 router = APIRouter(
     tags=["reports"],
@@ -166,6 +167,14 @@ class BehaviorName(BaseModel):
     )
 
 
+class TargetRef(BaseModel):
+    """A sector, a country or a region of the fixed lists."""
+
+    kind: TargetKind
+    value: str = Field(description="As the `sectors` and `locations` filters take it.")
+    name: str
+
+
 class BehaviorOut(BaseModel):
     id: int
     ordinal: int
@@ -185,6 +194,12 @@ class BehaviorOut(BaseModel):
     )
     tools: list[BehaviorName] = Field(
         description="The tools and malware it was done with or by, or that it delivers or installs."
+    )
+    targets: list[TargetRef] = Field(
+        description="Who the report says was attacked by an actor this behavior is "
+        "attributed to: the report's `targets` that name one of `actors`. The report "
+        "says the actor attacked them, not that this behavior was used on each. Empty "
+        "for a behavior with no actor, even when the report states targets."
     )
 
 
@@ -509,6 +524,7 @@ def behaviors_out(session: Session, behaviors: list[Behavior]) -> list[BehaviorO
     active mappings, its procedures, and the names it belongs to."""
     ids = [behavior.id for behavior in behaviors]
     names = behavior_names(session, ids)
+    attacked = targeting.of_behaviors(session, ids)
     sources = citations(session, ids, list({behavior.report_id for behavior in behaviors}))
     mappings = mappings_out(
         session, BehaviorTechnique.behavior_id.in_(ids), BehaviorTechnique.is_active
@@ -536,6 +552,10 @@ def behaviors_out(session: Session, behaviors: list[Behavior]) -> list[BehaviorO
             procedures=procedures.get(behavior.id, []),
             actors=[name for name in names.get(behavior.id, []) if name.kind == EntityKind.ACTOR],
             tools=[name for name in names.get(behavior.id, []) if name.kind != EntityKind.ACTOR],
+            targets=[
+                TargetRef(kind=kind, value=value, name=targets.name(kind, value))
+                for kind, value in attacked.get(behavior.id, [])
+            ],
         )
         for behavior in behaviors
     ]

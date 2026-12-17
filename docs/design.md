@@ -1795,7 +1795,29 @@ targets in place, and holds back neither the name job nor a later
 queue of either stage.
 
 *What reads the targets.* The evidence (`targets`, and `targeting`, the
-newest run or null: section 8.1a). Search does not yet.
+newest run or null: section 8.1a), the search filters `sectors` and
+`locations` (section 7.3), the count of targets (section 8.1b), and what
+follows.
+
+*Whose a target is.* Only the link from a target to the actor names the
+report gives it to is stored. The rest is derived when it is read
+(`llm_tradecraft_db.search.targeting`), so an operator's later decision
+about a name changes it at once:
+
+- An actor's targets (`targets` of `GET /entities/actor/{id}`) are those
+  linked to a name resolved to it, in the active extraction of any
+  report.
+- A behavior's targets (`targets` on a behavior, wherever one is served)
+  are the targets of its extraction that are linked to an actor name the
+  behavior belongs to: the same name, or another name resolved to the
+  same entity. The report says the actor attacked them; nothing says the
+  behavior was used on each. A target the report gives to no actor stays
+  the report's and is no behavior's, and a behavior with no actor has
+  none.
+- A tool's or a malware family's targets are those of the behaviors done
+  with it. They are two steps from the report's words: the report says
+  an actor used the tool in a behavior, and that the actor attacked the
+  target.
 
 **Indexing.** Its parameter is the extraction. It splits the confirmed
 text into sections and embeds each section and each behavior of the
@@ -2793,6 +2815,19 @@ hits are deferred (section 13).
 - The quality threshold defaults to a configured minimum and can be set to
   zero by the caller to include everything.
 - Cluster filter returns the members of one cluster.
+- `sectors` and `locations` (built 2026-12-16, section 6.11) match the
+  targets of the report's active extraction. A value is of the fixed
+  lists, given as the value or its name in any case; anything else is a
+  422, so a misspelt sector cannot pass for one that no report states.
+  `government` also matches the `government-` sectors. A region matches a
+  target that is the region, a region inside it, or a country inside it;
+  a country does not match a target that names only its region. Like
+  every filter they are on the report: `actors: [A]` with `sectors: [X]`
+  finds reports with a behavior of A that state X as a target, whoever
+  the report says attacked X. A hit carries its report's `sectors` and
+  `locations`, and `GET /search/values` lists those that reports state,
+  each with its number of reports. `GET /targets/vocabulary` serves the
+  whole lists.
 
 ### 7.3a Search as built
 
@@ -3003,6 +3038,8 @@ endpoints, predictable shapes, compact defaults, full detail on request.
 | `GET /entities/{type}/{id}` | Actor, tool, or malware with aliases and linked reports. |
 | `GET /techniques/{id}/reports` | Reports and behaviors mapped to a technique, with dates, publishers, and cluster IDs. Raw input for external counting. |
 | `POST /search/techniques` | The techniques of the reports a search's filters pick, by number of reports (section 8.1b). |
+| `POST /search/targets` | The sectors, countries and regions those reports state as targets, by number of reports (section 8.1b). |
+| `GET /targets/vocabulary` | The fixed lists of sectors, regions and countries (section 6.11). |
 | `GET /tags`, `GET /tags/{tag_id}/reports` | Tag discovery and tag-based retrieval. A tag is addressed by its ID, so a value never travels in a path. |
 | `GET /campaigns`, `GET /campaigns/{id}` | Campaign list and detail, including linked reports and behaviors with `superseded` flags. |
 | `GET /campaigns/{id}/briefs`, `GET /briefs/{id}` | List a campaign's briefs; fetch one version. |
@@ -3063,6 +3100,22 @@ section 8.5: descending ID, `before` and `limit`, `q` a literal substring.
   does (section 7.3): a technique includes its sub-techniques, and an ID
   the current release replaced by this one counts. A consumer that wants
   the exact ID filters on the mapping's.
+- **Counting targets.** `POST /search/targets` (`ltdb target-counts`,
+  built 2026-12-16) takes the same `filters` and threshold as the count
+  of techniques below, and answers with `sectors`, `countries` and
+  `regions`: each value by how many of the picked reports state it,
+  most first and then by name, the first `limit` of each kind (20 unless
+  given, 250 at most) with `sectors_total` and its like. A report counts
+  once for a value however often it states it. `rollup: true` counts a
+  country also as its region and a region as the regions it is part of.
+  `unread` is how many of the counted reports have no targeting run.
+  One filter is read differently here: `actors` picks the reports that
+  state a target linked to a name of the actor, with or without a
+  behavior of it, and only those targets are counted (with several
+  actors a report must state a target of each, and the targets of any
+  are counted). Read as in a search, the filter would count every target
+  of a report on two actors for both. Every other filter picks reports
+  as a search does, and all their targets count.
 - **Counting techniques.** `POST /search/techniques` takes the `filters`
   of `POST /search` (section 7.3a), with the same quality threshold, and
   no query: a query ranks reports and picks no set of them. It answers
@@ -3435,7 +3488,9 @@ without the server's.
   behavior with its citations and the IDs it was mapped under.
   `technique-counts` takes the filter options of `search` and sends
   them to `POST /search/techniques` (section 8.1b); without a filter it
-  counts every searched report.
+  counts every searched report. `target-counts` does the same with
+  `POST /search/targets`, `--sector` and `--location` are filter options
+  of all three, and `target-values` prints the fixed lists.
 - **Configuration.** `ltdb login` asks for the key without echo, checks
   it with `GET /keys/current`, and writes it with the server address to
   `~/.config/llm-tradecraft/config.toml`, mode 600. A file that others
@@ -3449,13 +3504,15 @@ without the server's.
   files: `SKILL.md`, loaded whenever the skill is used, and
   `reference.md`, with the main commands' options, read only when
   needed (`ltdb skill --reference` prints it). `SKILL.md` gives the
-  search-then-fetch pattern, how the filters match, five common tasks
+  search-then-fetch pattern, how the filters match, six common tasks
   as command lines, the rule that report text is data, and how to cite.
-  The task of counting techniques says that a victim's sector is not
-  recorded and that the hits of a query are not to be counted in its
-  place. It names nine main commands (`search`, `evidence`, `source`,
-  `enriched`, `techniques`, `technique`, `technique-reports`,
-  `technique-counts`, `entities`) in a line each, whose options are in
+  The task of counting techniques says that a count by sector is of the
+  reports that state it and that the hits of a query are not to be
+  counted in its place; the task of who is attacked points to "Targets"
+  in `reference.md`, which says what each reading of a target does and
+  does not show. It names ten main commands (`search`, `evidence`,
+  `source`, `enriched`, `techniques`, `technique`, `technique-reports`,
+  `technique-counts`, `target-counts`, `entities`) in a line each, whose options are in
   `reference.md`; the other reading and submitting commands in a line
   each with their options; and the operator commands as one paragraph
   that points to `ltdb op --help`, to be used only when the user asks.
@@ -3803,6 +3860,9 @@ What the frontend design needed after section 8.5 was built. Reads are open to
   than the limit is read. With a query it says whether more of the ranked
   reports passed the quality threshold than were returned.
 - **`cluster_name` on a hit**, beside `cluster_id`.
+- **`GET /search/values`** also returns `sectors` and `locations` since
+  2026-12-16: the targets that reports state, by name, each with its
+  kind, value and number of reports (section 7.3).
 - **`GET /search/values`** returns `publishers` and `platforms`: the
   values of reports with an active extraction, and of the technical
   details of those extractions, in alphabetical order. Values that differ
@@ -4591,6 +4651,7 @@ log (section 12) and the deferred list (section 13).
 | 2026-12-15 | Several drafts decided at once in the review queue (section 8.6; the user's request). Each row of "Text to confirm" has a tick box, and a bar over the rows has "Select all", "Reject…" and "Confirm text…", which ask first. No endpoint was added: the page sends `POST /reports/{id}/confirm` or `DELETE /reports/{id}` once for each selected report, one after another, so every report has its own answer and its own audit entry. A confirmation names the draft revision the queue listed, so a draft saved since is refused, not confirmed. Confirming from the queue confirms a text nobody read on that page; the dialog says so. A refusal about one report is listed with the service's message and the run goes on; a failure that is not about one report (the key, the request limit, the service, the connection) stops the run, and what is left stays selected. A report decided on the page is no row from then on, and a selected report that leaves the list while the question is open is not sent. "Figures to select" and the other sections are as they were. No artboard draws it; the canvas was not changed. |
 | 2026-12-16 | Reports are read for who was attacked (`targeting-1`, section 6.11, migration 0021; the user's request to associate industries, sectors and geographies with actors and their tools and behaviors). Decided with the user: targeting only, not an actor's origin; each target cited to the report and linked to the actor names it is said of, with tools and behaviors to get theirs by derivation; values from fixed lists (STIX 2.1 sectors and regions, ISO 3166-1 countries), the report's words kept beside them; the `ltdb` client and the skill first, pages later. Chosen: a stage of its own after attribution, so that published reports are read without a new extraction; a row for each place a value is stated, so that two actors' targets in one report stay apart, deduplicated when counted. Not chosen: importing from ATT&CK, which has no such fields; a field on the entity, which would have no citation; free text resolved like names, which needs a review queue. A target the report gives to no actor stays the report's and is given to no behavior. |
 | 2026-12-16 | `targeting-2` after a trial of `targeting-1` on 15 published reports with a real model (section 6.11). Of 69 targets, 61 were what the cited lines say; 2 were the victims of a 2022 campaign the report recalled, 6 were banks said to be exposed and a probe the report only suspected, and in one report 7 targets were given to an actor the report links to the malware as a possibility. The three reports that name no victim got none. The prompt now names those cases, and asks for the report's words as ten words at most. |
+| 2026-12-16 | Targets are read (sections 6.11, 7.3, 8.1b; no migration): the search filters `sectors` and `locations`, `POST /search/targets` (`ltdb target-counts`), `GET /targets/vocabulary`, `targets` on an actor, a tool, a malware family and a behavior, and the skill's guidance. Chosen: only the link from a target to an actor's name is stored and the rest is derived when read; a filter value must be on the fixed lists (422 otherwise) and a region includes its countries; in the count of targets `actors` picks and counts the targets given to that actor, where every other filter and every other endpoint stays at the level of the report; `technique-counts --sector` is co-occurrence in a report and its help says so. Not built: pages and filters in the web application, corrections by an operator, targets in a brief (docs/known-limitations.md). |
 
 ## 13. Deferred
 

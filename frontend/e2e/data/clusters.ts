@@ -68,6 +68,7 @@ export function behavior(
     procedures: [],
     actors: [],
     tools: [],
+    targets: [],
   };
 }
 

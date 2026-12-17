@@ -209,6 +209,7 @@ export function behavior(id: number, statement: string, more: Partial<Behavior> 
     procedures: [],
     actors: [],
     tools: [],
+    targets: [],
     ...more,
   };
 }

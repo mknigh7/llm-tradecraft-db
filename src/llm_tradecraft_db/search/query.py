@@ -16,6 +16,7 @@ from sqlalchemy import (
     ColumnElement,
     Date,
     Select,
+    and_,
     cast,
     exists,
     func,
@@ -28,9 +29,12 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import TSQUERY
 from sqlalchemy.orm import Session
 
+from llm_tradecraft_db import targets
 from llm_tradecraft_db.db.enums import (
     EntityKind,
     FigureRelevance,
+    MentionStatus,
+    TargetKind,
     TechnicalDetailKind,
 )
 from llm_tradecraft_db.db.models import (
@@ -51,6 +55,9 @@ from llm_tradecraft_db.db.models import (
     ReportSection,
     ReportTag,
     Tag,
+    Target,
+    TargetingRun,
+    TargetMention,
     TechnicalDetail,
     Technique,
 )
@@ -90,6 +97,10 @@ class Filters:
     tools: list[str] = field(default_factory=list)
     techniques: list[str] = field(default_factory=list)
     platforms: list[str] = field(default_factory=list)
+    # Who the report says was attacked (6.11): sectors of the fixed list,
+    # and country codes or regions. Checked by the caller (`targets`).
+    sectors: list[str] = field(default_factory=list)
+    locations: list[str] = field(default_factory=list)
     publisher: str | None = None
     published_from: date | None = None
     published_to: date | None = None
@@ -138,6 +149,9 @@ class Hit:
     cluster_name: str | None = None
     actors: list[str] = field(default_factory=list)
     techniques: list[str] = field(default_factory=list)
+    # Who the report says was attacked, as values of the fixed lists.
+    sectors: list[str] = field(default_factory=list)
+    locations: list[str] = field(default_factory=list)
     counts: dict[str, int] = field(default_factory=dict)
 
 
@@ -285,6 +299,28 @@ def _mapped(session: Session, attack_id: str) -> ColumnElement[bool]:
     )
 
 
+def in_sector(sector: str) -> ColumnElement[bool]:
+    """A target is the sector or one named after it (`targets.sectors_within`)."""
+    return and_(Target.kind == TargetKind.SECTOR, Target.value.in_(targets.sectors_within(sector)))
+
+
+def in_location(location: str) -> ColumnElement[bool]:
+    """A target is the country; or, for a region, the region, a region
+    inside it, or a country inside it. A country does not match a target
+    that names only its region: the report did not say the country."""
+    if location in targets.COUNTRIES:
+        return and_(Target.kind == TargetKind.COUNTRY, Target.value == location)
+    regions, countries = targets.within(location)
+    return or_(
+        and_(Target.kind == TargetKind.REGION, Target.value.in_(regions)),
+        and_(Target.kind == TargetKind.COUNTRY, Target.value.in_(countries)),
+    )
+
+
+def _targeted(matches: ColumnElement[bool]) -> ColumnElement[bool]:
+    return exists().where(Target.extraction_id == Report.active_extraction_id, matches)
+
+
 def eligible(session: Session, filters: Filters) -> Select[Any]:
     """The reports the filters allow, with their active extraction and
     effective quality. The quality threshold is applied by the caller."""
@@ -311,6 +347,10 @@ def eligible(session: Session, filters: Filters) -> Select[Any]:
                 has_words(TechnicalDetail.platform, platform),
             )
         )
+    for sector in filters.sectors:
+        query = query.where(_targeted(in_sector(sector)))
+    for location in filters.locations:
+        query = query.where(_targeted(in_location(location)))
     if filters.publisher is not None:
         query = query.where(has_words(Report.publisher, filters.publisher))
     if filters.published_from is not None:
@@ -361,7 +401,7 @@ def unmatched(session: Session, filters: Filters) -> list[Unmatched]:
                 replace(alone, tags=[(key, value)]),
             )
         )
-    for name in ("actors", "tools", "techniques", "platforms"):
+    for name in ("actors", "tools", "techniques", "platforms", "sectors", "locations"):
         for value in getattr(filters, name):
             tried.append((name, value, replace(alone, **{name: [value]})))
     if filters.publisher is not None:
@@ -719,6 +759,15 @@ def describe(session: Session, hits: list[Hit]) -> None:
         .order_by(Technique.attack_id)
     ):
         by_id[report_id].techniques.append(attack_id)
+    for report_id, kind, value in session.execute(
+        select(Report.id, Target.kind, Target.value)
+        .join(Target, Target.extraction_id == Report.active_extraction_id)
+        .where(shown)
+        .distinct()
+        .order_by(Target.value)
+    ):
+        hit = by_id[report_id]
+        (hit.sectors if kind == TargetKind.SECTOR else hit.locations).append(value)
     counted = {
         "behaviors": select(Report.id, func.count())
         .join(Behavior, Behavior.extraction_id == Report.active_extraction_id)
@@ -738,6 +787,7 @@ def describe(session: Session, hits: list[Hit]) -> None:
         # All of them, which the list below may not hold.
         hit.counts["techniques"] = len(hit.techniques)
         del hit.actors[MAX_LISTED:], hit.techniques[MAX_LISTED:]
+        del hit.sectors[MAX_LISTED:], hit.locations[MAX_LISTED:]
     for name, query in counted.items():
         for report_id, number in session.execute(query.group_by(Report.id)):
             by_id[report_id].counts[name] = number
@@ -955,12 +1005,22 @@ def count_techniques(
     )
 
 
-def filter_values(session: Session) -> dict[str, list[str]]:
+@dataclass(frozen=True)
+class TargetValue:
+    kind: str
+    value: str
+    name: str
+    # Searched reports that state it as a target.
+    reports: int
+
+
+def filter_values(session: Session) -> dict[str, Any]:
     """The publishers and platforms a search can filter on: those of the
     reports that are searched. Values that differ only in case are one
     value, and the commonest spelling is listed. A filter matches every
     value that has its words in it (`has_words`), so one listed value can
-    find reports listed under others too."""
+    find reports listed under others too. And the sectors and locations
+    that reports state as targets, by name."""
 
     def distinct(column: Any, *where: ColumnElement[bool]) -> list[str]:
         return list(
@@ -973,9 +1033,127 @@ def filter_values(session: Session) -> dict[str, list[str]]:
             )
         )
 
+    stated: dict[str, list[TargetValue]] = {"sectors": [], "locations": []}
+    for kind, value, reports in session.execute(
+        select(Target.kind, Target.value, func.count(Report.id.distinct()))
+        .join(Report, Report.active_extraction_id == Target.extraction_id)
+        .group_by(Target.kind, Target.value)
+    ):
+        stated["sectors" if kind == TargetKind.SECTOR else "locations"].append(
+            TargetValue(kind, value, targets.name(kind, value), reports)
+        )
+    for found in stated.values():
+        found.sort(key=lambda item: (item.name.casefold(), item.kind))
     return {
         "publishers": distinct(Report.publisher),
         "platforms": distinct(
             TechnicalDetail.platform, TechnicalDetail.extraction_id == Report.active_extraction_id
         ),
+        **stated,
     }
+
+
+@dataclass(frozen=True)
+class TargetCount:
+    kind: str
+    value: str
+    name: str
+    reports: int
+    # Clusters, and reports in no cluster, each counted once.
+    activities: int
+
+
+@dataclass(frozen=True)
+class TargetsCounted:
+    # By kind (sector, country, region): the first `limit`, most reported first.
+    targets: dict[str, list[TargetCount]]
+    # By kind: how many values were counted.
+    totals: dict[str, int]
+    reports: int
+    activities: int
+    # Counted reports that no model has read for who was attacked.
+    unread: int
+    below_quality: int
+    unmatched: list[Unmatched] = field(default_factory=list)
+
+
+def _attacked_by(name: str) -> ColumnElement[bool]:
+    """Beside a `Target`: the report says this actor attacked it. The
+    name is an alias of the entity that a name linked to the target was
+    resolved to."""
+    return exists().where(
+        TargetMention.target_id == Target.id,
+        EntityMention.id == TargetMention.mention_id,
+        EntityMention.status == MentionStatus.RESOLVED,
+        Entity.id == EntityMention.entity_id,
+        Entity.kind == EntityKind.ACTOR,
+        EntityAlias.entity_id == Entity.id,
+        func.lower(EntityAlias.alias) == func.lower(name),
+    )
+
+
+def count_targets(
+    session: Session, *, filters: Filters, min_quality: float, limit: int, rollup: bool = False
+) -> TargetsCounted:
+    """The sectors, countries and regions that the reports the filters
+    allow state as targets, by how many of those reports state each.
+
+    `actors` is read differently here than in a search: a report is
+    picked when it states a target of the actor, whether or not it has a
+    behavior of the actor, and only the actor's targets in it are
+    counted. That makes the answer the actor's targets and not those of
+    every actor in its reports. With `rollup` a country also counts as
+    its region and a region as the regions it is part of."""
+    allowed = eligible(session, replace(filters, actors=[]))
+    for name in filters.actors:
+        allowed = allowed.where(_targeted(_attacked_by(name)))
+    e = allowed.subquery("eligible")
+    counted = Target.extraction_id == e.c.extraction_id
+    if filters.actors:
+        counted = and_(counted, or_(*(_attacked_by(name) for name in filters.actors)))
+    read = exists().where(TargetingRun.extraction_id == e.c.extraction_id)
+    below: set[int] = set()
+    unread: set[int] = set()
+    activity: dict[int, tuple[str, int]] = {}
+    reports: dict[tuple[str, str], set[int]] = {}
+    for report_id, cluster_id, quality, was_read, kind, value in session.execute(
+        select(e.c.report_id, Report.cluster_id, e.c.quality, read, Target.kind, Target.value)
+        .join(Report, Report.id == e.c.report_id)
+        .outerjoin(Target, counted)
+    ):
+        if quality < min_quality:
+            below.add(report_id)
+            continue
+        activity[report_id] = (
+            ("cluster", cluster_id) if cluster_id is not None else ("report", report_id)
+        )
+        if not was_read:
+            unread.add(report_id)
+        if kind is None:
+            continue
+        reports.setdefault((kind, value), set()).add(report_id)
+        if rollup and kind != TargetKind.SECTOR:
+            home = targets.COUNTRIES[value][1] if kind == TargetKind.COUNTRY else value
+            for region in targets.regions_of(home):
+                reports.setdefault((TargetKind.REGION, region), set()).add(report_id)
+    ranked = sorted(reports, key=lambda key: (-len(reports[key]), targets.name(*key).casefold()))
+    by_kind: dict[str, list[TargetCount]] = {str(kind): [] for kind in TargetKind}
+    for kind, value in ranked:
+        by_kind[kind].append(
+            TargetCount(
+                kind=kind,
+                value=value,
+                name=targets.name(kind, value),
+                reports=len(reports[kind, value]),
+                activities=len({activity[report_id] for report_id in reports[kind, value]}),
+            )
+        )
+    return TargetsCounted(
+        targets={kind: found[:limit] for kind, found in by_kind.items()},
+        totals={kind: len(found) for kind, found in by_kind.items()},
+        reports=len(activity),
+        activities=len(set(activity.values())),
+        unread=len(unread),
+        below_quality=len(below),
+        unmatched=[] if activity or below else unmatched(session, filters),
+    )

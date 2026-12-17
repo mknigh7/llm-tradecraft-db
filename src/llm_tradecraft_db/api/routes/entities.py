@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from sqlalchemy import delete, exists, func, or_, select
 from sqlalchemy.orm import Session
 
-from llm_tradecraft_db import audit
+from llm_tradecraft_db import audit, targets
 from llm_tradecraft_db.api import errors
 from llm_tradecraft_db.api.deps import (
     MAX_ID,
@@ -44,6 +44,7 @@ from llm_tradecraft_db.db.enums import (
     EntitySource,
     MentionStatus,
     ReportState,
+    TargetKind,
     ToolKind,
     kinds_for,
 )
@@ -60,6 +61,7 @@ from llm_tradecraft_db.ingest import review
 from llm_tradecraft_db.jobs import queue
 from llm_tradecraft_db.names import apply, rejected, settle
 from llm_tradecraft_db.names import policy as names_policy
+from llm_tradecraft_db.search import targeting
 
 router = APIRouter(
     tags=["entities"],
@@ -154,6 +156,14 @@ class LinkedReport(BaseModel):
     )
 
 
+class EntityTarget(BaseModel):
+    kind: TargetKind
+    value: str = Field(description="As the `sectors` and `locations` filters take it.")
+    name: str
+    reports: int = Field(description="Reports whose published evidence states it.")
+    report_ids: list[int] = Field(description="The newest of them, up to 10.")
+
+
 class EntityDetail(EntityOut):
     description: str | None
     tool_kind: ToolKind | None
@@ -162,6 +172,14 @@ class EntityDetail(EntityOut):
     )
     aliases: list[AliasOut]
     linked_reports: list[LinkedReport] = Field(description="The newest of them, up to 50.")
+    targets: list[EntityTarget] = Field(
+        description="Who reports say it attacked, as a model read them; the value most "
+        "reports state first. An actor's: the sectors, countries and regions that "
+        "reports give to one of its names. A tool's or a malware family's: those of "
+        "the actors of the behaviors done with it, in the same report. Empty also "
+        "when no model has read its reports for targets; a report's evidence says "
+        "(`targeting`) and cites each target."
+    )
 
 
 class AliasIn(BaseModel):
@@ -426,6 +444,16 @@ def _detail(session: Session, entity: Entity) -> EntityDetail:
         tool_kind=entity.tool_kind,
         reproducibility_notes=entity.reproducibility_notes,
         aliases=[AliasOut.model_validate(alias) for alias in aliases],
+        targets=[
+            EntityTarget(
+                kind=kind,
+                value=value,
+                name=targets.name(kind, value),
+                reports=len(reports),
+                report_ids=reports[: targeting.MAX_REPORTS_LISTED],
+            )
+            for kind, value, reports in targeting.of_entity(session, entity.id, entity.kind)
+        ],
         linked_reports=[
             LinkedReport(
                 id=report.id,

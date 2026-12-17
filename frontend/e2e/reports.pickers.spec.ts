@@ -565,7 +565,7 @@ test("Platform: the list is being read, could not be read and is tried again, an
       await slow.promise;
       return down();
     }
-    return answer === "down" ? down() : { platforms: [], publishers: [] };
+    return answer === "down" ? down() : { platforms: [], publishers: [], sectors: [], locations: [] };
   });
   await page.goto("/app/reports");
   await chip(page, "Platform").click();
@@ -1629,6 +1629,8 @@ test("many values wrap inside the picker and none is cut off", async ({ page, ap
   api.answer("get", "/search/values", {
     platforms: Array.from({ length: 120 }, (_, index) => `Platform number ${index + 1}`),
     publishers: [],
+    sectors: [],
+    locations: [],
   });
   api.answer("get", "/clusters", [cluster(1, "A cluster")]);
   api.answer("get", "/tags", [tag(1, "a", null)]);

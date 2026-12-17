@@ -163,6 +163,8 @@ export const VALUES: SearchValues = {
     "Sample Publisher Five",
     "Sample Publisher Six",
   ],
+  sectors: [],
+  locations: [],
 };
 
 export function entity(

@@ -1589,6 +1589,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/search/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count Targets
+         * @description Count who the reports that the filters allow say was attacked.
+         *
+         *     The filters are a search's; there is no query. A report counts once for each sector,
+         *     country and region it states as a target, as a model read the report: check a number
+         *     that matters in the reports' evidence, where each target cites its lines.
+         *
+         *     `actors` is read differently here than in a search. A report is picked when it states
+         *     a target of the actor, with or without a behavior of the actor, and only the targets
+         *     it gives to that actor are counted; with several actors, a report must state a target
+         *     of each, and the targets of any of them are counted. So `actors: ["APT41"]` answers
+         *     whom APT41 attacks, not who is attacked in reports about APT41. `mentions` changes
+         *     nothing here. Every other filter picks reports as in a search: `tools: ["Cobalt
+         *     Strike"]` counts every target of the reports with a behavior done with it.
+         */
+        post: operations["count_targets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/search/techniques": {
         parameters: {
             query?: never;
@@ -1606,8 +1638,10 @@ export interface paths {
          *     counts once for each technique mapped to a behavior of its published evidence, whatever
          *     the mapping's classification and confidence, and each report counts the same. A mapping
          *     made under an ID that the current ATT&CK release replaced counts under the replacement.
-         *     Nothing here says a technique was used against a sector or in a period unless the
-         *     filters say so: `published_from` and `published_to` are the dates of the reports.
+         *     `published_from` and `published_to` are the dates of the reports. `sectors` and
+         *     `locations` pick the reports that state such a target, and every technique of those
+         *     reports is counted: the count says what was reported together with the target, not
+         *     what was used against it. A behavior's own targets are in the report's evidence.
          */
         post: operations["count_techniques"];
         delete?: never;
@@ -1625,10 +1659,10 @@ export interface paths {
         };
         /**
          * List Search Values
-         * @description The publishers and platforms in the corpus, for picking a filter value.
+         * @description The publishers, platforms, and stated targets in the corpus, for picking a filter value.
          *
-         *     Of values that differ only in case, the commonest spelling is listed. Each list holds at
-         *     most 1,000 values.
+         *     Of publishers and platforms that differ only in case, the commonest spelling is listed,
+         *     and each of the two lists holds at most 1,000 values.
          */
         get: operations["list_search_values"];
         put?: never;
@@ -1691,6 +1725,30 @@ export interface paths {
          * @description Reports that carry a tag, newest first. `GET /tags` gives the tag's ID.
          */
         get: operations["list_tag_reports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/targets/vocabulary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Target Vocabulary
+         * @description Every sector, region, and country a report's targets can be given as.
+         *
+         *     The lists do not change with the reports: `GET /search/values` has those that reports
+         *     state. Sectors are the STIX 2.1 industry sectors, regions the UN M49 regions as STIX
+         *     names them, countries ISO 3166-1.
+         */
+        get: operations["list_target_vocabulary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1916,6 +1974,11 @@ export interface components {
             sources: components["schemas"]["Citation"][];
             /** Statement */
             statement: string;
+            /**
+             * Targets
+             * @description Who the report says was attacked by an actor this behavior is attributed to: the report's `targets` that name one of `actors`. The report says the actor attacked them, not that this behavior was used on each. Empty for a behavior with no actor, even when the report states targets.
+             */
+            targets: components["schemas"]["TargetRef"][];
             /**
              * Tools
              * @description The tools and malware it was done with or by, or that it delivers or installs.
@@ -2382,6 +2445,11 @@ export interface components {
             /** Statement */
             statement: string;
             /**
+             * Targets
+             * @description Who the report says was attacked by an actor this behavior is attributed to: the report's `targets` that name one of `actors`. The report says the actor attacked them, not that this behavior was used on each. Empty for a behavior with no actor, even when the report states targets.
+             */
+            targets: components["schemas"]["TargetRef"][];
+            /**
              * Tools
              * @description The tools and malware it was done with or by, or that it delivers or installs.
              */
@@ -2569,6 +2637,21 @@ export interface components {
         ConvertedOut: {
             /** Markdown */
             markdown: string;
+        };
+        /** CountryOut */
+        CountryOut: {
+            /** Name */
+            name: string;
+            /**
+             * Region
+             * @description The smallest region it lies in.
+             */
+            region: string;
+            /**
+             * Value
+             * @description The ISO 3166-1 alpha-2 code.
+             */
+            value: string;
         };
         /** CountsOut */
         CountsOut: {
@@ -2767,6 +2850,11 @@ export interface components {
             reproducibility_notes: string | null;
             /** @description Who maintains the name: ATT&CK, an operator, or nobody since a model's answer about a name made the entity. */
             source: components["schemas"]["EntitySource"];
+            /**
+             * Targets
+             * @description Who reports say it attacked, as a model read them; the value most reports state first. An actor's: the sectors, countries and regions that reports give to one of its names. A tool's or a malware family's: those of the actors of the behaviors done with it, in the same report. Empty also when no model has read its reports for targets; a report's evidence says (`targeting`) and cites each target.
+             */
+            targets: components["schemas"]["EntityTarget"][];
             tool_kind: components["schemas"]["ToolKind"] | null;
         };
         /**
@@ -2821,6 +2909,27 @@ export interface components {
          * @enum {string}
          */
         EntitySource: "attack" | "operator" | "model";
+        /** EntityTarget */
+        EntityTarget: {
+            kind: components["schemas"]["TargetKind"];
+            /** Name */
+            name: string;
+            /**
+             * Report Ids
+             * @description The newest of them, up to 10.
+             */
+            report_ids: number[];
+            /**
+             * Reports
+             * @description Reports whose published evidence states it.
+             */
+            reports: number;
+            /**
+             * Value
+             * @description As the `sectors` and `locations` filters take it.
+             */
+            value: string;
+        };
         /** ErrorDetail */
         ErrorDetail: {
             /** Code */
@@ -3284,11 +3393,16 @@ export interface components {
         FigureRelevance: "undecided" | "relevant" | "irrelevant";
         /**
          * FilterValuesOut
-         * @description Values the `publisher` and `platforms` filters match, in alphabetical
-         *     order. A filter matches every value that has its words in it, whole and
-         *     in any case, so `Linux` also finds the reports under `Linux/ESXi`.
+         * @description Values the filters match, in alphabetical order. `publisher` and
+         *     `platforms` match every value that has the filter's words in it, whole
+         *     and in any case, so `Linux` also finds the reports under `Linux/ESXi`.
          */
         FilterValuesOut: {
+            /**
+             * Locations
+             * @description The countries and regions they say the victims are in, for the `locations` filter. A region given as a filter also finds the countries inside it.
+             */
+            locations: components["schemas"]["TargetValueOut"][];
             /**
              * Platforms
              * @description Platforms of their technical details.
@@ -3299,6 +3413,11 @@ export interface components {
              * @description Publishers of the reports that are searched.
              */
             publishers: string[];
+            /**
+             * Sectors
+             * @description The sectors those reports say were attacked, for the `sectors` filter.
+             */
+            sectors: components["schemas"]["TargetValueOut"][];
         };
         /** Health */
         Health: {
@@ -3318,6 +3437,11 @@ export interface components {
             cluster_name: string | null;
             /** Id */
             id: number;
+            /**
+             * Locations
+             * @description Where the report says the victims are: country codes and regions, the first 50.
+             */
+            locations: string[];
             /** Published On */
             published_on: string | null;
             /** Publisher */
@@ -3332,6 +3456,11 @@ export interface components {
              * @description Relative to the other hits of this search only.
              */
             score: number | null;
+            /**
+             * Sectors
+             * @description The sectors the report says were attacked, as a model read it: values of the fixed list, the first 50. Empty also for a report that no model has read for it; its evidence says which (`targeting`).
+             */
+            sectors: string[];
             /** Snippets */
             snippets: components["schemas"]["SnippetOut"][];
             summary: components["schemas"]["SummaryOut"];
@@ -3615,6 +3744,11 @@ export interface components {
              */
             superseded: boolean;
             /**
+             * Targets
+             * @description Who the report says was attacked by an actor this behavior is attributed to: the report's `targets` that name one of `actors`. The report says the actor attacked them, not that this behavior was used on each. Empty for a behavior with no actor, even when the report states targets.
+             */
+            targets: components["schemas"]["TargetRef"][];
+            /**
              * Tools
              * @description The tools and malware it was done with or by, or that it delivers or installs.
              */
@@ -3873,6 +4007,18 @@ export interface components {
              * @description The name as the report writes it.
              */
             surface_text: string;
+        };
+        /** RegionOut */
+        RegionOut: {
+            /** Name */
+            name: string;
+            /**
+             * Part Of
+             * @description The region it lies in, if any.
+             */
+            part_of: string | null;
+            /** Value */
+            value: string;
         };
         /**
          * RejectedNameOut
@@ -4308,6 +4454,11 @@ export interface components {
             /** Cluster Id */
             cluster_id?: number | null;
             /**
+             * Locations
+             * @description Where the report says the victims are, as a model read it: an ISO 3166-1 alpha-2 country code (`DE`), a region of the fixed list (`western-europe`), or the name of either, in any case. A region also matches the regions and the countries inside it. A country does not match a report that names only its region. Anything else is a 422.
+             */
+            locations?: string[];
+            /**
              * Mentions
              * @description True: `actors` and `tools` also match a report that only names the actor or the tool, in a comparison or a list, with no behavior of it. A report whose evidence no model has attributed yet, and one an operator linked to the entity by hand, match on the name either way.
              * @default false
@@ -4335,6 +4486,11 @@ export interface components {
              * @description Matches a publisher that has these words in its name, whole and in any case.
              */
             publisher?: string | null;
+            /**
+             * Sectors
+             * @description Sectors the report says were attacked, as a model read it: a value of the fixed list or its name, in any case (`financial-services`). `government` also matches the `government-` values. Anything else is a 422.
+             */
+            sectors?: string[];
             /** Tags */
             tags?: components["schemas"]["TagFilter"][];
             /**
@@ -4399,9 +4555,16 @@ export interface components {
             semantic: boolean;
             /**
              * Unmatched
-             * @description When no report matched at all: the values of `actors`, `tools`, `techniques`, `platforms`, `publisher`, and `tags` that match no searched report even alone. One such value leaves the search empty. A name that is not an entity can still be in the reports' text: give it as the query.
+             * @description When no report matched at all: the values of `actors`, `tools`, `techniques`, `platforms`, `sectors`, `locations`, `publisher`, and `tags` that match no searched report even alone. One such value leaves the search empty. A name that is not an entity can still be in the reports' text: give it as the query.
              */
             unmatched: components["schemas"]["UnmatchedOut"][];
+        };
+        /** SectorOut */
+        SectorOut: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
         };
         /**
          * SnippetOut
@@ -4677,6 +4840,91 @@ export interface components {
              */
             version: number;
         };
+        /** TargetCountOut */
+        TargetCountOut: {
+            /**
+             * Activities
+             * @description The same, with the reports of one cluster counted once.
+             */
+            activities: number;
+            kind: components["schemas"]["TargetKind"];
+            /** Name */
+            name: string;
+            /**
+             * Reports
+             * @description Counted reports that state it as a target.
+             */
+            reports: number;
+            /** Value */
+            value: string;
+        };
+        /** TargetCountsIn */
+        TargetCountsIn: {
+            filters?: components["schemas"]["SearchFilters"];
+            /**
+             * Limit
+             * @description How many values of each kind to return, the most reported first.
+             * @default 20
+             */
+            limit: number;
+            /**
+             * Rollup
+             * @description True: a country also counts as the region it lies in, and a region as the regions it is part of, so `DE` is also `western-europe` and `europe`.
+             * @default false
+             */
+            rollup: boolean;
+        };
+        /** TargetCountsOut */
+        TargetCountsOut: {
+            /**
+             * Activities
+             * @description Those reports, with each cluster counted once.
+             */
+            activities: number;
+            /**
+             * Below Quality
+             * @description Reports the threshold left out of the count.
+             */
+            below_quality: number;
+            /** Countries */
+            countries: components["schemas"]["TargetCountOut"][];
+            /** Countries Total */
+            countries_total: number;
+            /**
+             * Min Quality
+             * @description The threshold that was applied.
+             */
+            min_quality: number;
+            /** Regions */
+            regions: components["schemas"]["TargetCountOut"][];
+            /** Regions Total */
+            regions_total: number;
+            /**
+             * Reports
+             * @description The reports counted: those the filters allow at or above the quality threshold, with or without a target.
+             */
+            reports: number;
+            /**
+             * Sectors
+             * @description By `reports`, most first; those with the same number by name.
+             */
+            sectors: components["schemas"]["TargetCountOut"][];
+            /**
+             * Sectors Total
+             * @description How many sectors were counted; `sectors` holds the first `limit`.
+             */
+            sectors_total: number;
+            /**
+             * Unmatched
+             * @description When the filters allow no report at all: the values that match no searched report even alone, as a search gives them.
+             */
+            unmatched: components["schemas"]["UnmatchedOut"][];
+            /**
+             * Unread
+             * @description Of the counted reports, those no model has read for who was attacked. They add nothing to the counts, which is not the same as naming no victim.
+             */
+            unread: number;
+        };
         /**
          * TargetKind
          * @description What a report says was attacked (`llm_tradecraft_db.targets`).
@@ -4721,6 +4969,36 @@ export interface components {
             /**
              * Value
              * @description A sector or a region of the fixed lists, or a country's ISO 3166-1 alpha-2 code.
+             */
+            value: string;
+        };
+        /**
+         * TargetRef
+         * @description A sector, a country or a region of the fixed lists.
+         */
+        TargetRef: {
+            kind: components["schemas"]["TargetKind"];
+            /** Name */
+            name: string;
+            /**
+             * Value
+             * @description As the `sectors` and `locations` filters take it.
+             */
+            value: string;
+        };
+        /** TargetValueOut */
+        TargetValueOut: {
+            kind: components["schemas"]["TargetKind"];
+            /** Name */
+            name: string;
+            /**
+             * Reports
+             * @description Searched reports that state it as a target.
+             */
+            reports: number;
+            /**
+             * Value
+             * @description What the filter takes.
              */
             value: string;
         };
@@ -4943,7 +5221,7 @@ export interface components {
         UnmatchedOut: {
             /**
              * Filter
-             * @description The filter it was given in: actors, tools, techniques, platforms, publisher, or tags.
+             * @description The filter it was given in: actors, tools, techniques, platforms, sectors, locations, publisher, or tags.
              */
             filter: string;
             /**
@@ -4991,6 +5269,19 @@ export interface components {
             scope: components["schemas"]["Scope"];
             /** Summary */
             summary: string;
+        };
+        /**
+         * VocabularyOut
+         * @description The fixed lists a target is named from. The `sectors` and `locations`
+         *     filters take a `value` or a `name`, in any case.
+         */
+        VocabularyOut: {
+            /** Countries */
+            countries: components["schemas"]["CountryOut"][];
+            /** Regions */
+            regions: components["schemas"]["RegionOut"][];
+            /** Sectors */
+            sectors: components["schemas"]["SectorOut"][];
         };
         /**
          * WeekOut
@@ -11200,6 +11491,66 @@ export interface operations {
             };
         };
     };
+    count_targets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetCountsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetCountsOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     count_techniques: {
         parameters: {
             query?: never;
@@ -11493,6 +11844,62 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_target_vocabulary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VocabularyOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

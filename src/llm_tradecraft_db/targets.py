@@ -359,3 +359,41 @@ def within(region: str) -> tuple[set[str], set[str]]:
     """The regions and the countries that lie in a region, itself included."""
     regions = {value for value in REGIONS if region in regions_of(value)}
     return regions, {code for code, (_, home) in COUNTRIES.items() if home in regions}
+
+
+def sectors_within(sector: str) -> set[str]:
+    """A sector and the narrower ones named after it: `government` holds
+    `government-national` and the other `government-` values."""
+    return {value for value in SECTORS if value == sector or value.startswith(sector + "-")}
+
+
+def _lookup(*lists: dict[str, str]) -> dict[str, str]:
+    """A value by its own spelling and by its name, both in any case. Of
+    two lists that share a name the first has it: `Micronesia` is the
+    region, and the country is `FM`."""
+    out: dict[str, str] = {}
+    for names in lists:
+        for value, called in names.items():
+            out.setdefault(called.casefold(), value)
+    for names in lists:
+        for value in names:
+            out[value.casefold()] = value
+    return out
+
+
+_SECTOR = _lookup(SECTORS)
+_LOCATION = _lookup(
+    {value: called for value, (called, _) in REGIONS.items()},
+    {code: called for code, (called, _) in COUNTRIES.items()},
+)
+
+
+def sector(text: str) -> str | None:
+    """The sector a caller means by a value or a name, in any case."""
+    return _SECTOR.get(text.strip().casefold())
+
+
+def location(text: str) -> str | None:
+    """The country code or the region a caller means by a code, a value or
+    a name, in any case."""
+    return _LOCATION.get(text.strip().casefold())
