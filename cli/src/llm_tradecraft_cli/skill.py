@@ -319,9 +319,11 @@ out, and there is no `Middle East`: it is given as `western-asia`.
   whatever its quality and state: the count leaves out low-quality
   reports unless `--min-quality 0` is given, so it can be lower.
 - **Who attacks a sector or a country?** `ltdb search --sector X` lists
-  the reports that state it; a hit's `actors` are all the actors of the
-  report, not only those that attacked X. The report's evidence says
-  which: each target lists its `actors`.
+  the reports that state it. A hit's `actors` are the actors the report
+  has behaviors of: not only those that attacked X, and not always the
+  one that did, when the report names its victims and describes no
+  behavior of it. The report's evidence says who: each target lists its
+  `actors`.
 - **Which techniques are used against a sector?** No count answers
   this. `technique-counts --sector X` counts every technique of the
   reports that state X, whoever was attacked with it. In a report's

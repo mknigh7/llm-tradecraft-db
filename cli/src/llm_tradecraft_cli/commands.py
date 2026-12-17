@@ -701,7 +701,8 @@ COMMANDS: tuple[Command, ...] = (
             "once. `--actor` works differently here than in `search`: it picks the reports "
             "that state a target of the actor, with or without a behavior of it, and "
             "counts only the targets those reports give to that actor. So `--actor NAME` "
-            "answers whom the actor attacks; `--mentions` changes nothing. Every other "
+            "answers whom the actor attacks; `--mentions` changes nothing for `--actor` here "
+            "and widens only `--tool`. Every other "
             "filter picks reports as `search` does and counts all their targets: `--tool` "
             "gives the targets of the reports with a behavior done with the tool, whoever "
             "the report says attacked them. `not_read` says how many of the counted "
@@ -709,6 +710,9 @@ COMMANDS: tuple[Command, ...] = (
             "or `--location` with the same filters lists the reports behind a row, and "
             "their evidence cites each target. Leave `--actor` out of that search: there "
             "it needs a behavior of the actor, so it can miss a report counted here. "
+            "That search can also list more reports than the row counts: a region finds "
+            "the reports that state a country or a region inside it, which the row counts "
+            "only with `--rollup`, and `government` finds the `government-` sectors. "
             "The evidence's `targets` say which the report gives to the actor."
         ),
         prepare=_count,

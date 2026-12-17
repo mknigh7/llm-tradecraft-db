@@ -311,7 +311,9 @@ def test_targets_are_counted_over_the_reports_the_filters_pick(
     assert client.post("/search/targets", json={}).status_code == 401
 
 
-def test_an_actor_counts_its_own_targets(client: TestClient, keys, library) -> None:
+def test_an_actor_counts_its_own_targets(
+    client: TestClient, keys, library, committed: Committed
+) -> None:
     # A search finds the actor by its behaviors: one report has one.
     assert ids(find(client, keys, actors=["APT41"])) == [library["banks"]]
     # The count finds it by the targets given to it, in both reports, and
@@ -332,6 +334,17 @@ def test_an_actor_counts_its_own_targets(client: TestClient, keys, library) -> N
     none = count(client, keys, actors=["Nobody"], locations=["KR"])
     assert none["reports"] == 0
     assert [(item["filter"], item["value"]) for item in none["unmatched"]] == [("actors", "Nobody")]
+    # `known` tells an actor the database has from a name it does not.
+    with committed() as session:
+        sandworm = Entity(kind="actor", name="Sandworm")
+        sandworm.aliases.append(EntityAlias(alias="Sandworm", source="operator"))
+        session.add(sandworm)
+        session.commit()
+    none = count(client, keys, actors=["Nobody", "sandworm"])
+    assert [(item["value"], item["known"], item["mentioned"]) for item in none["unmatched"]] == [
+        ("Nobody", False, False),
+        ("sandworm", True, False),
+    ]
 
 
 def test_a_filter_on_a_target_counts_the_techniques_of_its_reports(

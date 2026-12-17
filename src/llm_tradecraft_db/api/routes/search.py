@@ -551,7 +551,9 @@ def count_targets(
     it gives to that actor are counted; with several actors, a report must state a target
     of each, and the targets of any of them are counted. So `actors: ["APT41"]` answers
     whom APT41 attacks, not who is attacked in reports about APT41. `mentions` changes
-    nothing here. Every other filter picks reports as in a search: `tools: ["Cobalt
+    nothing for `actors` here and widens `tools` as in a search. In `unmatched`, an actor
+    is one that no searched report states a target of: `known` says whether the database
+    has the actor, and `mentioned` is always false. Every other filter picks reports as in a search: `tools: ["Cobalt
     Strike"]` counts every target of the reports with a behavior done with it.
     """
     filters = body.filters

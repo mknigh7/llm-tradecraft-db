@@ -1167,5 +1167,10 @@ def _without_targets(session: Session, filters: Filters) -> list[Unmatched]:
     for name in filters.actors:
         stated = eligible(session, Filters()).where(_targeted(_attacked_by(name)))
         if not session.scalar(select(stated.exists())):
-            out.append(Unmatched("actors", name))
+            known = exists().where(
+                Entity.kind == EntityKind.ACTOR,
+                EntityAlias.entity_id == Entity.id,
+                func.lower(EntityAlias.alias) == func.lower(name),
+            )
+            out.append(Unmatched("actors", name, known=bool(session.scalar(select(known)))))
     return out
