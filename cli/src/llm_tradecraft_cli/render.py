@@ -282,7 +282,13 @@ def target_counts(answer: dict[str, Any]) -> dict[str, Any]:
         if left_out > 0:
             out[f"more_{kind}"] = left_out
     if answer.get("unmatched"):
-        out["unmatched"] = _unmatched(answer["unmatched"])
+        # An actor matches here by the targets reports give it, so what a
+        # search says of an unmatched name does not hold.
+        actors = [item for item in answer["unmatched"] if item["filter"] == "actors"]
+        others = [item for item in answer["unmatched"] if item["filter"] != "actors"]
+        out["unmatched"] = [
+            f"No report states a target of an actor named `{item['value']}`." for item in actors
+        ] + _unmatched(others)
     if answer.get("below_quality"):
         out["not_counted_low_quality"] = answer["below_quality"]
     return out
@@ -668,7 +674,11 @@ def show_target_counts(shaped: dict[str, Any]) -> str:
         if shaped.get("not_read"):
             out.append(f"{shaped['not_read']} of them were not read for targets and add nothing.")
         if not any(shaped[kind] for kind in _TARGET_KINDS):
-            out.append("No target is stated in them.")
+            read = reports - shaped.get("not_read", 0)
+            if read == reports:
+                out.append("No target is stated in them.")
+            elif read:
+                out.append("No target is stated in the others.")
     for kind in _TARGET_KINDS:
         if not shaped[kind]:
             continue

@@ -326,7 +326,12 @@ def test_an_actor_counts_its_own_targets(client: TestClient, keys, library) -> N
     both = count(client, keys, actors=["APT41", "Lazarus"])
     assert (both["reports"], counts(both, "countries")) == (1, [("DE", 1), ("KR", 1)])
     assert count(client, keys, actors=["APT41"], sectors=["energy"])["reports"] == 1
-    assert count(client, keys, actors=["Nobody"])["reports"] == 0
+    # An actor is named as matching nothing only when no report states a target of it.
+    none = count(client, keys, actors=["Lazarus"], sectors=["government-national"])
+    assert (none["reports"], none["unmatched"]) == (0, [])
+    none = count(client, keys, actors=["Nobody"], locations=["KR"])
+    assert none["reports"] == 0
+    assert [(item["filter"], item["value"]) for item in none["unmatched"]] == [("actors", "Nobody")]
 
 
 def test_a_filter_on_a_target_counts_the_techniques_of_its_reports(

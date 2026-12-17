@@ -34,7 +34,9 @@ out, and there is no `Middle East`: it is given as `western-asia`.
 
 - **Whom does an actor attack?** `ltdb target-counts --actor NAME`
   counts only the targets that reports give to that actor. `ltdb entity
-  actor ID` lists the same with the reports' IDs.
+  actor ID` lists them with the reports' IDs, from every report
+  whatever its quality and state: the count leaves out low-quality
+  reports unless `--min-quality 0` is given, so it can be lower.
 - **Who attacks a sector or a country?** `ltdb search --sector X` lists
   the reports that state it; a hit's `actors` are all the actors of the
   report, not only those that attacked X. The report's evidence says
@@ -177,7 +179,7 @@ ltdb technique-counts [--actor ACTOR]... [--tool TOOL]... [--mentions] [--techni
 
 ### `target-counts`
 
-Count the sectors, countries, and regions that reports say were attacked. The filters are those of `search`; without any, every searched report is counted. `reports` on a row is how many of the counted reports state that target, as a model read them; `activities` counts the reports of one cluster once. `--actor` works differently here than in `search`: it picks the reports that state a target of the actor, with or without a behavior of it, and counts only the targets those reports give to that actor. So `--actor NAME` answers whom the actor attacks; `--mentions` changes nothing. Every other filter picks reports as `search` does and counts all their targets: `--tool` gives the targets of the reports with a behavior done with the tool, whoever the report says attacked them. `not_read` says how many of the counted reports no model has read for targets: they add nothing. `search --sector` or `--location` with the same filters lists the reports behind a row, and their evidence cites each target.
+Count the sectors, countries, and regions that reports say were attacked. The filters are those of `search`; without any, every searched report is counted. `reports` on a row is how many of the counted reports state that target, as a model read them; `activities` counts the reports of one cluster once. `--actor` works differently here than in `search`: it picks the reports that state a target of the actor, with or without a behavior of it, and counts only the targets those reports give to that actor. So `--actor NAME` answers whom the actor attacks; `--mentions` changes nothing. Every other filter picks reports as `search` does and counts all their targets: `--tool` gives the targets of the reports with a behavior done with the tool, whoever the report says attacked them. `not_read` says how many of the counted reports no model has read for targets: they add nothing. `search --sector` or `--location` with the same filters lists the reports behind a row, and their evidence cites each target. Leave `--actor` out of that search: there it needs a behavior of the actor, so it can miss a report counted here. The evidence's `targets` say which the report gives to the actor.
 
 ```
 ltdb target-counts [--actor ACTOR]... [--tool TOOL]... [--mentions] [--technique TECHNIQUE]... [--platform PLATFORM]... [--sector SECTOR]... [--location LOCATION]... [--tag TAG]... [--publisher PUBLISHER] [--from FROM] [--to TO] [--cluster CLUSTER] [--verified | --no-verified] [--min-quality MIN_QUALITY] [--rollup] [--limit LIMIT]

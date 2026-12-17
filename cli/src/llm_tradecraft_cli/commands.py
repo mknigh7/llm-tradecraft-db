@@ -707,7 +707,9 @@ COMMANDS: tuple[Command, ...] = (
             "the report says attacked them. `not_read` says how many of the counted "
             "reports no model has read for targets: they add nothing. `search --sector` "
             "or `--location` with the same filters lists the reports behind a row, and "
-            "their evidence cites each target."
+            "their evidence cites each target. Leave `--actor` out of that search: there "
+            "it needs a behavior of the actor, so it can miss a report counted here. "
+            "The evidence's `targets` say which the report gives to the actor."
         ),
         prepare=_count,
         shape=render.target_counts,

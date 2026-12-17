@@ -1155,5 +1155,17 @@ def count_targets(
         activities=len(set(activity.values())),
         unread=len(unread),
         below_quality=len(below),
-        unmatched=[] if activity or below else unmatched(session, filters),
+        unmatched=[] if activity or below else _without_targets(session, filters),
     )
+
+
+def _without_targets(session: Session, filters: Filters) -> list[Unmatched]:
+    """`unmatched` for the count of targets, where an actor matches by
+    the targets given to it: an actor is named when no searched report
+    states a target of it, whatever behaviors it has."""
+    out = unmatched(session, replace(filters, actors=[]))
+    for name in filters.actors:
+        stated = eligible(session, Filters()).where(_targeted(_attacked_by(name)))
+        if not session.scalar(select(stated.exists())):
+            out.append(Unmatched("actors", name))
+    return out

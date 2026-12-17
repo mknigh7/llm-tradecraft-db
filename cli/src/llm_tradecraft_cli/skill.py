@@ -315,7 +315,9 @@ out, and there is no `Middle East`: it is given as `western-asia`.
 
 - **Whom does an actor attack?** `ltdb target-counts --actor NAME`
   counts only the targets that reports give to that actor. `ltdb entity
-  actor ID` lists the same with the reports' IDs.
+  actor ID` lists them with the reports' IDs, from every report
+  whatever its quality and state: the count leaves out low-quality
+  reports unless `--min-quality 0` is given, so it can be lower.
 - **Who attacks a sector or a country?** `ltdb search --sector X` lists
   the reports that state it; a hit's `actors` are all the actors of the
   report, not only those that attacked X. The report's evidence says

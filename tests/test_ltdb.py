@@ -341,6 +341,8 @@ def test_a_reader_searches_and_fetches(ltdb, published) -> None:
         "sectors": [],
         "countries": [],
         "regions": [],
+        # The actor has a behavior, which is not what picks a report here.
+        "unmatched": ["No report states a target of an actor named `Evasive Panda`."],
     }
     status, out, _ = ltdb("target-counts", "--min-quality", "0")
     assert (status, out.splitlines()) == (
@@ -348,7 +350,6 @@ def test_a_reader_searches_and_fetches(ltdb, published) -> None:
         [
             "1 reports counted.",
             "1 of them were not read for targets and add nothing.",
-            "No target is stated in them.",
         ],
     )
     status, out, _ = ltdb("search", "--sector", "Healthcare", "--location", "germany")
