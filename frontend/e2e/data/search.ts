@@ -62,6 +62,8 @@ export function hit(id: number, more: Partial<Hit> = {}): Hit {
     cluster_name: null,
     actors: [],
     techniques: [],
+    sectors: [],
+    locations: [],
     summary: { behaviors: 9, technical_details: 4, commands: 2, figures: 1, techniques: 0 },
     score: 0.04,
     words: "some",

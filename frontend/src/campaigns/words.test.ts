@@ -137,6 +137,7 @@ function behavior(id: number, ordinal: number, more: Partial<Behavior> = {}): Be
     procedures: [],
     actors: [],
     tools: [],
+    targets: [],
     ...more,
   };
 }

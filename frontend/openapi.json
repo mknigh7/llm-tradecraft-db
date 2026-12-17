@@ -315,6 +315,14 @@
       "title": "Statement",
       "type": "string"
      },
+     "targets": {
+      "description": "Who the report says was attacked by an actor this behavior is attributed to: the report's `targets` that name one of `actors`. The report says the actor attacked them, not that this behavior was used on each. Empty for a behavior with no actor, even when the report states targets.",
+      "items": {
+       "$ref": "#/components/schemas/TargetRef"
+      },
+      "title": "Targets",
+      "type": "array"
+     },
      "tools": {
       "description": "The tools and malware it was done with or by, or that it delivers or installs.",
       "items": {
@@ -361,7 +369,8 @@
      "mappings",
      "procedures",
      "actors",
-     "tools"
+     "tools",
+     "targets"
     ],
     "title": "BehaviorOut",
     "type": "object"
@@ -1336,6 +1345,14 @@
       "title": "Statement",
       "type": "string"
      },
+     "targets": {
+      "description": "Who the report says was attacked by an actor this behavior is attributed to: the report's `targets` that name one of `actors`. The report says the actor attacked them, not that this behavior was used on each. Empty for a behavior with no actor, even when the report states targets.",
+      "items": {
+       "$ref": "#/components/schemas/TargetRef"
+      },
+      "title": "Targets",
+      "type": "array"
+     },
      "tools": {
       "description": "The tools and malware it was done with or by, or that it delivers or installs.",
       "items": {
@@ -1383,6 +1400,7 @@
      "procedures",
      "actors",
      "tools",
+     "targets",
      "report_id"
     ],
     "title": "ClusterBehavior",
@@ -1827,6 +1845,31 @@
      "markdown"
     ],
     "title": "ConvertedOut",
+    "type": "object"
+   },
+   "CountryOut": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "region": {
+      "description": "The smallest region it lies in.",
+      "title": "Region",
+      "type": "string"
+     },
+     "value": {
+      "description": "The ISO 3166-1 alpha-2 code.",
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "value",
+     "name",
+     "region"
+    ],
+    "title": "CountryOut",
     "type": "object"
    },
    "CountsOut": {
@@ -2353,6 +2396,14 @@
       "$ref": "#/components/schemas/EntitySource",
       "description": "Who maintains the name: ATT&CK, an operator, or nobody since a model's answer about a name made the entity."
      },
+     "targets": {
+      "description": "Who reports say it attacked, as a model read them; the value most reports state first. An actor's: the sectors, countries and regions that reports give to one of its names. A tool's or a malware family's: those of the actors of the behaviors done with it, in the same report. Empty also when no model has read its reports for targets; a report's evidence says (`targeting`) and cites each target.",
+      "items": {
+       "$ref": "#/components/schemas/EntityTarget"
+      },
+      "title": "Targets",
+      "type": "array"
+     },
      "tool_kind": {
       "anyOf": [
        {
@@ -2375,7 +2426,8 @@
      "tool_kind",
      "reproducibility_notes",
      "aliases",
-     "linked_reports"
+     "linked_reports",
+     "targets"
     ],
     "title": "EntityDetail",
     "type": "object"
@@ -2506,6 +2558,44 @@
     ],
     "title": "EntitySource",
     "type": "string"
+   },
+   "EntityTarget": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/TargetKind"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "report_ids": {
+      "description": "The newest of them, up to 10.",
+      "items": {
+       "type": "integer"
+      },
+      "title": "Report Ids",
+      "type": "array"
+     },
+     "reports": {
+      "description": "Reports whose published evidence states it.",
+      "title": "Reports",
+      "type": "integer"
+     },
+     "value": {
+      "description": "As the `sectors` and `locations` filters take it.",
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "value",
+     "name",
+     "reports",
+     "report_ids"
+    ],
+    "title": "EntityTarget",
+    "type": "object"
    },
    "ErrorDetail": {
     "properties": {
@@ -3729,8 +3819,16 @@
     "type": "string"
    },
    "FilterValuesOut": {
-    "description": "Values the `publisher` and `platforms` filters match, in alphabetical\norder. A filter matches every value that has its words in it, whole and\nin any case, so `Linux` also finds the reports under `Linux/ESXi`.",
+    "description": "Values the filters match, in alphabetical order. `publisher` and\n`platforms` match every value that has the filter's words in it, whole\nand in any case, so `Linux` also finds the reports under `Linux/ESXi`.",
     "properties": {
+     "locations": {
+      "description": "The countries and regions they say the victims are in, for the `locations` filter. A region given as a filter also finds the countries inside it.",
+      "items": {
+       "$ref": "#/components/schemas/TargetValueOut"
+      },
+      "title": "Locations",
+      "type": "array"
+     },
      "platforms": {
       "description": "Platforms of their technical details.",
       "items": {
@@ -3746,11 +3844,21 @@
       },
       "title": "Publishers",
       "type": "array"
+     },
+     "sectors": {
+      "description": "The sectors those reports say were attacked, for the `sectors` filter.",
+      "items": {
+       "$ref": "#/components/schemas/TargetValueOut"
+      },
+      "title": "Sectors",
+      "type": "array"
      }
     },
     "required": [
      "publishers",
-     "platforms"
+     "platforms",
+     "sectors",
+     "locations"
     ],
     "title": "FilterValuesOut",
     "type": "object"
@@ -3804,6 +3912,14 @@
       "title": "Id",
       "type": "integer"
      },
+     "locations": {
+      "description": "Where the report says the victims are: country codes and regions, the first 50.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Locations",
+      "type": "array"
+     },
      "published_on": {
       "anyOf": [
        {
@@ -3843,6 +3959,14 @@
       ],
       "description": "Relative to the other hits of this search only.",
       "title": "Score"
+     },
+     "sectors": {
+      "description": "The sectors the report says were attacked, as a model read it: values of the fixed list, the first 50. Empty also for a report that no model has read for it; its evidence says which (`targeting`).",
+      "items": {
+       "type": "string"
+      },
+      "title": "Sectors",
+      "type": "array"
      },
      "snippets": {
       "items": {
@@ -3901,6 +4025,8 @@
      "cluster_name",
      "actors",
      "techniques",
+     "sectors",
+     "locations",
      "summary",
      "score",
      "words",
@@ -4579,6 +4705,14 @@
       "title": "Superseded",
       "type": "boolean"
      },
+     "targets": {
+      "description": "Who the report says was attacked by an actor this behavior is attributed to: the report's `targets` that name one of `actors`. The report says the actor attacked them, not that this behavior was used on each. Empty for a behavior with no actor, even when the report states targets.",
+      "items": {
+       "$ref": "#/components/schemas/TargetRef"
+      },
+      "title": "Targets",
+      "type": "array"
+     },
      "tools": {
       "description": "The tools and malware it was done with or by, or that it delivers or installs.",
       "items": {
@@ -4626,6 +4760,7 @@
      "procedures",
      "actors",
      "tools",
+     "targets",
      "superseded",
      "linked_at"
     ],
@@ -5394,6 +5529,37 @@
      "suggestion"
     ],
     "title": "QueuedMention",
+    "type": "object"
+   },
+   "RegionOut": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "part_of": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The region it lies in, if any.",
+      "title": "Part Of"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "value",
+     "name",
+     "part_of"
+    ],
+    "title": "RegionOut",
     "type": "object"
    },
    "RejectedNameOut": {
@@ -6596,6 +6762,16 @@
       ],
       "title": "Cluster Id"
      },
+     "locations": {
+      "description": "Where the report says the victims are, as a model read it: an ISO 3166-1 alpha-2 country code (`DE`), a region of the fixed list (`western-europe`), or the name of either, in any case. A region also matches the regions and the countries inside it. A country does not match a report that names only its region. Anything else is a 422.",
+      "items": {
+       "maxLength": 200,
+       "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Locations",
+      "type": "array"
+     },
      "mentions": {
       "default": false,
       "description": "True: `actors` and `tools` also match a report that only names the actor or the tool, in a comparison or a list, with no behavior of it. A report whose evidence no model has attributed yet, and one an operator linked to the entity by hand, match on the name either way.",
@@ -6665,6 +6841,16 @@
       ],
       "description": "Matches a publisher that has these words in its name, whole and in any case.",
       "title": "Publisher"
+     },
+     "sectors": {
+      "description": "Sectors the report says were attacked, as a model read it: a value of the fixed list or its name, in any case (`financial-services`). `government` also matches the `government-` values. Anything else is a 422.",
+      "items": {
+       "maxLength": 200,
+       "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Sectors",
+      "type": "array"
      },
      "tags": {
       "items": {
@@ -6777,7 +6963,7 @@
       "type": "boolean"
      },
      "unmatched": {
-      "description": "When no report matched at all: the values of `actors`, `tools`, `techniques`, `platforms`, `publisher`, and `tags` that match no searched report even alone. One such value leaves the search empty. A name that is not an entity can still be in the reports' text: give it as the query.",
+      "description": "When no report matched at all: the values of `actors`, `tools`, `techniques`, `platforms`, `sectors`, `locations`, `publisher`, and `tags` that match no searched report even alone. One such value leaves the search empty. A name that is not an entity can still be in the reports' text: give it as the query.",
       "items": {
        "$ref": "#/components/schemas/UnmatchedOut"
       },
@@ -6794,6 +6980,24 @@
      "unmatched"
     ],
     "title": "SearchOut",
+    "type": "object"
+   },
+   "SectorOut": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "value",
+     "name"
+    ],
+    "title": "SectorOut",
     "type": "object"
    },
    "SnippetOut": {
@@ -7468,6 +7672,152 @@
     "title": "TaggedBrief",
     "type": "object"
    },
+   "TargetCountOut": {
+    "properties": {
+     "activities": {
+      "description": "The same, with the reports of one cluster counted once.",
+      "title": "Activities",
+      "type": "integer"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/TargetKind"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "reports": {
+      "description": "Counted reports that state it as a target.",
+      "title": "Reports",
+      "type": "integer"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "value",
+     "name",
+     "reports",
+     "activities"
+    ],
+    "title": "TargetCountOut",
+    "type": "object"
+   },
+   "TargetCountsIn": {
+    "additionalProperties": false,
+    "properties": {
+     "filters": {
+      "$ref": "#/components/schemas/SearchFilters"
+     },
+     "limit": {
+      "default": 20,
+      "description": "How many values of each kind to return, the most reported first.",
+      "maximum": 250.0,
+      "minimum": 1.0,
+      "title": "Limit",
+      "type": "integer"
+     },
+     "rollup": {
+      "default": false,
+      "description": "True: a country also counts as the region it lies in, and a region as the regions it is part of, so `DE` is also `western-europe` and `europe`.",
+      "title": "Rollup",
+      "type": "boolean"
+     }
+    },
+    "title": "TargetCountsIn",
+    "type": "object"
+   },
+   "TargetCountsOut": {
+    "properties": {
+     "activities": {
+      "description": "Those reports, with each cluster counted once.",
+      "title": "Activities",
+      "type": "integer"
+     },
+     "below_quality": {
+      "description": "Reports the threshold left out of the count.",
+      "title": "Below Quality",
+      "type": "integer"
+     },
+     "countries": {
+      "items": {
+       "$ref": "#/components/schemas/TargetCountOut"
+      },
+      "title": "Countries",
+      "type": "array"
+     },
+     "countries_total": {
+      "title": "Countries Total",
+      "type": "integer"
+     },
+     "min_quality": {
+      "description": "The threshold that was applied.",
+      "title": "Min Quality",
+      "type": "number"
+     },
+     "regions": {
+      "items": {
+       "$ref": "#/components/schemas/TargetCountOut"
+      },
+      "title": "Regions",
+      "type": "array"
+     },
+     "regions_total": {
+      "title": "Regions Total",
+      "type": "integer"
+     },
+     "reports": {
+      "description": "The reports counted: those the filters allow at or above the quality threshold, with or without a target.",
+      "title": "Reports",
+      "type": "integer"
+     },
+     "sectors": {
+      "description": "By `reports`, most first; those with the same number by name.",
+      "items": {
+       "$ref": "#/components/schemas/TargetCountOut"
+      },
+      "title": "Sectors",
+      "type": "array"
+     },
+     "sectors_total": {
+      "description": "How many sectors were counted; `sectors` holds the first `limit`.",
+      "title": "Sectors Total",
+      "type": "integer"
+     },
+     "unmatched": {
+      "description": "When the filters allow no report at all: the values that match no searched report even alone, as a search gives them.",
+      "items": {
+       "$ref": "#/components/schemas/UnmatchedOut"
+      },
+      "title": "Unmatched",
+      "type": "array"
+     },
+     "unread": {
+      "description": "Of the counted reports, those no model has read for who was attacked. They add nothing to the counts, which is not the same as naming no victim.",
+      "title": "Unread",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "sectors",
+     "countries",
+     "regions",
+     "sectors_total",
+     "countries_total",
+     "regions_total",
+     "reports",
+     "activities",
+     "unread",
+     "min_quality",
+     "below_quality",
+     "unmatched"
+    ],
+    "title": "TargetCountsOut",
+    "type": "object"
+   },
    "TargetKind": {
     "description": "What a report says was attacked (`llm_tradecraft_db.targets`).",
     "enum": [
@@ -7570,6 +7920,59 @@
      "actors"
     ],
     "title": "TargetOut",
+    "type": "object"
+   },
+   "TargetRef": {
+    "description": "A sector, a country or a region of the fixed lists.",
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/TargetKind"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "value": {
+      "description": "As the `sectors` and `locations` filters take it.",
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "value",
+     "name"
+    ],
+    "title": "TargetRef",
+    "type": "object"
+   },
+   "TargetValueOut": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/TargetKind"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "reports": {
+      "description": "Searched reports that state it as a target.",
+      "title": "Reports",
+      "type": "integer"
+     },
+     "value": {
+      "description": "What the filter takes.",
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "value",
+     "name",
+     "reports"
+    ],
+    "title": "TargetValueOut",
     "type": "object"
    },
    "TargetingOut": {
@@ -8081,7 +8484,7 @@
     "description": "A filter value that no searched report matches, even with every\nother filter and the query left out.",
     "properties": {
      "filter": {
-      "description": "The filter it was given in: actors, tools, techniques, platforms, publisher, or tags.",
+      "description": "The filter it was given in: actors, tools, techniques, platforms, sectors, locations, publisher, or tags.",
       "title": "Filter",
       "type": "string"
      },
@@ -8221,6 +8624,39 @@
      "names"
     ],
     "title": "Verdict",
+    "type": "object"
+   },
+   "VocabularyOut": {
+    "description": "The fixed lists a target is named from. The `sectors` and `locations`\nfilters take a `value` or a `name`, in any case.",
+    "properties": {
+     "countries": {
+      "items": {
+       "$ref": "#/components/schemas/CountryOut"
+      },
+      "title": "Countries",
+      "type": "array"
+     },
+     "regions": {
+      "items": {
+       "$ref": "#/components/schemas/RegionOut"
+      },
+      "title": "Regions",
+      "type": "array"
+     },
+     "sectors": {
+      "items": {
+       "$ref": "#/components/schemas/SectorOut"
+      },
+      "title": "Sectors",
+      "type": "array"
+     }
+    },
+    "required": [
+     "sectors",
+     "regions",
+     "countries"
+    ],
+    "title": "VocabularyOut",
     "type": "object"
    },
    "WeekOut": {
@@ -17207,9 +17643,86 @@
     ]
    }
   },
+  "/search/targets": {
+   "post": {
+    "description": "Count who the reports that the filters allow say was attacked.\n\nThe filters are a search's; there is no query. A report counts once for each sector,\ncountry and region it states as a target, as a model read the report: check a number\nthat matters in the reports' evidence, where each target cites its lines.\n\n`actors` is read differently here than in a search. A report is picked when it states\na target of the actor, with or without a behavior of the actor, and only the targets\nit gives to that actor are counted; with several actors, a report must state a target\nof each, and the targets of any of them are counted. So `actors: [\"APT41\"]` answers\nwhom APT41 attacks, not who is attacked in reports about APT41. `mentions` changes\nnothing for `actors` here and widens `tools` as in a search. In `unmatched`, an actor\nis one that no searched report states a target of: `known` says whether the database\nhas the actor, and `mentioned` is always false. Every other filter picks reports as in a search: `tools: [\"Cobalt\nStrike\"]` counts every target of the reports with a behavior done with it.",
+    "operationId": "count_targets",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TargetCountsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TargetCountsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Unauthorized"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Forbidden"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Unprocessable Content"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Too Many Requests"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Count Targets",
+    "tags": [
+     "search"
+    ]
+   }
+  },
   "/search/techniques": {
    "post": {
-    "description": "Count the techniques of the reports that the filters allow.\n\nThe filters are a search's and pick the same reports; there is no query. A report\ncounts once for each technique mapped to a behavior of its published evidence, whatever\nthe mapping's classification and confidence, and each report counts the same. A mapping\nmade under an ID that the current ATT&CK release replaced counts under the replacement.\nNothing here says a technique was used against a sector or in a period unless the\nfilters say so: `published_from` and `published_to` are the dates of the reports.",
+    "description": "Count the techniques of the reports that the filters allow.\n\nThe filters are a search's and pick the same reports; there is no query. A report\ncounts once for each technique mapped to a behavior of its published evidence, whatever\nthe mapping's classification and confidence, and each report counts the same. A mapping\nmade under an ID that the current ATT&CK release replaced counts under the replacement.\n`published_from` and `published_to` are the dates of the reports. `sectors` and\n`locations` pick the reports that state such a target, and every technique of those\nreports is counted: the count says what was reported together with the target, not\nwhat was used against it. A behavior's own targets are in the report's evidence.",
     "operationId": "count_techniques",
     "requestBody": {
      "content": {
@@ -17286,7 +17799,7 @@
   },
   "/search/values": {
    "get": {
-    "description": "The publishers and platforms in the corpus, for picking a filter value.\n\nOf values that differ only in case, the commonest spelling is listed. Each list holds at\nmost 1,000 values.",
+    "description": "The publishers, platforms, and stated targets in the corpus, for picking a filter value.\n\nOf publishers and platforms that differ only in case, the commonest spelling is listed,\nand each of the two lists holds at most 1,000 values.",
     "operationId": "list_search_values",
     "responses": {
      "200": {
@@ -17724,6 +18237,73 @@
     "summary": "List Tag Reports",
     "tags": [
      "tags"
+    ]
+   }
+  },
+  "/targets/vocabulary": {
+   "get": {
+    "description": "Every sector, region, and country a report's targets can be given as.\n\nThe lists do not change with the reports: `GET /search/values` has those that reports\nstate. Sectors are the STIX 2.1 industry sectors, regions the UN M49 regions as STIX\nnames them, countries ISO 3166-1.",
+    "operationId": "list_target_vocabulary",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VocabularyOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Unauthorized"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Forbidden"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Unprocessable Content"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      },
+      "description": "Too Many Requests"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Target Vocabulary",
+    "tags": [
+     "search"
     ]
    }
   },

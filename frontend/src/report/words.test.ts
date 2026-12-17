@@ -115,6 +115,7 @@ function behavior(mappings: Mapping[], more: Partial<Behavior> = {}): Behavior {
     procedures: [],
     actors: [],
     tools: [],
+    targets: [],
     ...more,
   };
 }

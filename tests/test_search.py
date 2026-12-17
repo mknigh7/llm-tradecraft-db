@@ -1035,6 +1035,9 @@ def test_the_values_of_the_publisher_and_platform_filters_are_listed(
     assert response.json() == {
         "publishers": ["Other Corp", "Vendor Labs"],
         "platforms": ["Linux", "Windows"],
+        # No report states a target (`test_target_search`).
+        "sectors": [],
+        "locations": [],
     }
     # Either spelling is a value the filter takes.
     assert len(ids(find(client, keys, publisher="Vendor Labs"))) == 3

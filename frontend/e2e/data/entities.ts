@@ -212,6 +212,7 @@ function detail(sample: Sample): EntityDetail {
       .map(([alias, source], index) => ({ id: sample.id * 100 + index, alias, source }))
       .sort(byAlias),
     linked_reports: copy(sample.reports),
+    targets: [],
   };
 }
 
@@ -234,6 +235,7 @@ export function entity(
     reproducibility_notes: null,
     aliases: [{ id: id * 100, alias: name, source: "operator" }],
     linked_reports: [],
+    targets: [],
     ...more,
   };
 }

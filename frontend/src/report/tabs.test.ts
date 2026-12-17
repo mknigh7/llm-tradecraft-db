@@ -129,6 +129,7 @@ function behavior(id: number, sources: [number | null, number | null, number?][]
     procedures: [],
     actors: [],
     tools: [],
+    targets: [],
   };
 }
 

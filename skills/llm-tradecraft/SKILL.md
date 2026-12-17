@@ -98,8 +98,14 @@ How the filters match:
   its prose: a report that discusses Linux but has no technical detail
   for it is not found. `--platform` and `--publisher` match every value
   with the given words in it: `--platform Linux` also finds `Linux/ESXi`.
-- `--actor`, `--tool`, `--technique`, `--platform`, and `--tag` can be
-  given more than once: a report then matches all of them.
+- `--sector` and `--location` match who the report says was attacked, as
+  a model read it. Both take values of fixed lists (`ltdb target-values`)
+  or their names: `--sector financial-services`, `--location DE`,
+  `--location western-asia`. A region includes its countries. Anything
+  not on a list is refused.
+- `--actor`, `--tool`, `--technique`, `--platform`, `--sector`,
+  `--location`, and `--tag` can be given more than once: a report then
+  matches all of them.
 
 A report is a few thousand to fifty thousand tokens. Read `evidence`
 first; fetch the full text only for the reports that matter. Evidence
@@ -159,15 +165,27 @@ filters pick: a period (by publication date, or by the date a report
 was added when it has none), an actor, a platform, a tag. `--rollup` counts each sub-technique under its parent. The numbers
 are of reports, not of intrusions, and only of the reports the database
 holds: say how many were counted, and that a model made the mappings.
-The database does not record a victim's sector or country: such a
-question can be counted only when `ltdb tags` shows reports tagged for
-it. Otherwise say so, and do not count a query's hits instead. To list
+`--sector` and `--location` count the techniques of the reports that
+state such a target: what was reported together with it, not what was
+used against it. Do not count a query's hits instead. To list
 the reports behind a row, read "Counting techniques" in `reference.md`.
 
 ```
 ltdb technique-counts --from 2026-03-01 --json
 ltdb technique-counts --actor "Lazarus Group" --rollup --json
 ltdb search --technique T1053.005 --from 2026-03-01 --json
+```
+
+Who is attacked, and by whom? A model read each report for the sectors,
+countries, and regions it says were attacked. Count them, list the
+reports behind a number, and read the cited lines of the ones that
+matter. Read "Targets" in `reference.md` before answering from them.
+
+```
+ltdb target-counts --from 2026-03-01 --json
+ltdb target-counts --actor "Lazarus Group" --rollup --json
+ltdb search --sector financial-services --location western-asia --json
+ltdb evidence REPORT_ID --q "Lazarus Group" --json
 ```
 
 Where does a command, a file, or a registry key appear? Give its
@@ -255,6 +273,7 @@ Main commands:
 - `ltdb technique ATTACK_ID`: Look up an ATT&CK technique: name, tactics, description, sub-techniques.
 - `ltdb technique-reports ATTACK_ID`: The reports and behaviors mapped to a technique.
 - `ltdb technique-counts`: Count the techniques of the reports that a search's filters pick, most reported first.
+- `ltdb target-counts`: Count the sectors, countries, and regions that reports say were attacked.
 - `ltdb entities`: List actors, tools, and malware; `--q` also matches aliases.
 
 Other reading commands:
@@ -264,8 +283,9 @@ Other reading commands:
 - `ltdb figures REPORT_ID`: A report's figures, with their numbers and captions.
 - `ltdb figure REPORT_ID ORDINAL`: One figure by its number: caption, description, and the text read from it.
 - `ltdb figure-image REPORT_ID ORDINAL --out OUT`: Save a figure's picture to a file: a WebP, or a PNG for a figure captured before figures were kept as WebP. The answer says which.
-- `ltdb entity {actor,tool,malware} ENTITY_ID`: An actor, tool, or malware family with its aliases and reports.
-- `ltdb search-values`: The publishers and platforms that `search --publisher` and `--platform` match.
+- `ltdb target-values`: The sectors, regions, and countries that `--sector` and `--location` take.
+- `ltdb entity {actor,tool,malware} ENTITY_ID`: An actor, tool, or malware family with its aliases, reports, and targets.
+- `ltdb search-values`: The publishers, platforms, sectors, and locations that the filters of `search` match.
 - `ltdb procedures [--technique TECHNIQUE] [--q Q] [--before BEFORE] [--limit LIMIT]`: List procedures: specific ways of performing a technique that behaviors are linked to.
 - `ltdb tags [--key KEY] [--before BEFORE] [--limit LIMIT]`: The tags in use, with how many reports and briefs carry each.
 - `ltdb tag-reports TAG_ID [--before BEFORE] [--limit LIMIT]`: The reports that carry a tag.

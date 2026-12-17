@@ -140,7 +140,14 @@ def _clear(args: Namespace, request: Request) -> None:
 
 
 # Search filters, by the name of the option that sets each.
-_LISTS = {"actor": "actors", "tool": "tools", "technique": "techniques", "platform": "platforms"}
+_LISTS = {
+    "actor": "actors",
+    "tool": "tools",
+    "technique": "techniques",
+    "platform": "platforms",
+    "sector": "sectors",
+    "location": "locations",
+}
 _SINGLE = {
     "publisher": "publisher",
     "from": "published_from",
@@ -349,6 +356,23 @@ FILTERS = (
         to="",
         many=True,
     ),
+    Arg(
+        "--sector",
+        "A sector the report says was attacked, as a model read it: a value or a name "
+        "of the fixed list, such as `financial-services` or `healthcare`; `government` "
+        "includes the `government-` values. `ltdb target-values` lists them. "
+        "Repeated: all of them.",
+        to="",
+        many=True,
+    ),
+    Arg(
+        "--location",
+        "Where the report says the victims are: a country by its ISO code or its name "
+        "(`DE`, `Germany`), or a region of the fixed list (`western-europe`, `asia`), "
+        "which includes the countries and regions inside it. Repeated: all of them.",
+        to="",
+        many=True,
+    ),
     Arg("--tag", "A tag, as `key` or `key=value`. Repeated: all of them.", to="", many=True),
     Arg("--publisher", "Words of the publisher's name.", to=""),
     Arg(
@@ -404,8 +428,10 @@ COMMANDS: tuple[Command, ...] = (
             "`L120-L140` are lines of the report's text, `F3` is a figure. Fetch the "
             "report's text or evidence by its ID to read more. A hit lists at most 50 of "
             "the report's techniques, in order of ID; `more_techniques` says how many it "
-            "leaves out. When nothing matches, the answer names each actor, tool, "
-            "technique, platform, publisher, and tag given that no report matches."
+            "leaves out. `sectors` and `locations` are who the report says was attacked, "
+            "as a model read it; its evidence cites each (`targets`). When nothing "
+            "matches, the answer names each actor, tool, technique, platform, sector, "
+            "location, publisher, and tag given that no report matches."
         ),
         prepare=_search,
         after=_searched,
@@ -510,7 +536,9 @@ COMMANDS: tuple[Command, ...] = (
             "reading: read the cited lines before relying on one whose `verified` is "
             "false. Its `n` is its number in the report, as in `B17`; its `id` is unique "
             "across reports. Its `actors` are who the report says did it and its `tools` "
-            "what it was done with, by the entity's name, as a model read the report; "
+            "what it was done with, by the entity's name, as a model read the report; its "
+            "`targets` are who the report says its actors attacked (not that this "
+            "behavior was used on each); "
             "`--q NAME` gives one actor's or one tool's behaviors. A report that names "
             "several actors gives each its own. `attributed: false` says that no model "
             "has done this for the report, so no behavior lists any. "
@@ -631,12 +659,72 @@ COMMANDS: tuple[Command, ...] = (
             "model's: `search --technique ID` with the same filters lists reports mapped "
             "to a technique, 50 at most, and their evidence has the behaviors. That "
             "search also finds the technique's sub-techniques and the IDs it replaced, "
-            "so it can list more reports than the number here. Nothing is counted by the "
-            "victim's sector or country unless reports carry a tag for it (`ltdb tags`)."
+            "so it can list more reports than the number here. `--sector` and "
+            "`--location` pick the reports that state such a target and count all their "
+            "techniques: what was reported together with the target, not what was used "
+            "against it. `ltdb target-counts` counts the targets themselves."
         ),
         prepare=_count,
         shape=render.technique_counts,
         show=render.show_technique_counts,
+    ),
+    Command(
+        ("target-counts",),
+        "count_targets",
+        READER,
+        "Count the sectors, countries, and regions that reports say were attacked.",
+        (
+            *FILTERS,
+            Arg(
+                "--min-quality",
+                "The lowest quality score to count, from 0 to 1. 0 counts every report; "
+                "left out, low-quality reports are not counted.",
+                to="",
+                kind=float,
+            ),
+            Arg(
+                "--rollup",
+                "Count a country as its region too, and a region as the regions it is "
+                "part of: DE as western-europe and europe.",
+                flag="on",
+            ),
+            Arg(
+                "--limit",
+                "How many values of each kind to return: 20 when left out, at most 250.",
+                kind=int,
+            ),
+        ),
+        details=(
+            "The filters are those of `search`; without any, every searched report is "
+            "counted. `reports` on a row is how many of the counted reports state that "
+            "target, as a model read them; `activities` counts the reports of one cluster "
+            "once. `--actor` works differently here than in `search`: it picks the reports "
+            "that state a target of the actor, with or without a behavior of it, and "
+            "counts only the targets those reports give to that actor. So `--actor NAME` "
+            "answers whom the actor attacks; `--mentions` changes nothing for `--actor` here "
+            "and widens only `--tool`. Every other "
+            "filter picks reports as `search` does and counts all their targets: `--tool` "
+            "gives the targets of the reports with a behavior done with the tool, whoever "
+            "the report says attacked them. `not_read` says how many of the counted "
+            "reports no model has read for targets: they add nothing. `search --sector` "
+            "or `--location` with the same filters lists the reports behind a row, and "
+            "their evidence cites each target. Leave `--actor` out of that search: there "
+            "it needs a behavior of the actor, so it can miss a report counted here. "
+            "That search can also list more reports than the row counts: a region finds "
+            "the reports that state a country or a region inside it, which the row counts "
+            "only with `--rollup`, and `government` finds the `government-` sectors. "
+            "The evidence's `targets` say which the report gives to the actor."
+        ),
+        prepare=_count,
+        shape=render.target_counts,
+        show=render.show_target_counts,
+    ),
+    Command(
+        ("target-values",),
+        "list_target_vocabulary",
+        READER,
+        "The sectors, regions, and countries that `--sector` and `--location` take.",
+        details=("The lists are fixed. `ltdb search-values` has the values that reports state."),
     ),
     Command(
         ("entities",),
@@ -660,17 +748,24 @@ COMMANDS: tuple[Command, ...] = (
         ("entity",),
         "get_entity",
         READER,
-        "An actor, tool, or malware family with its aliases and reports.",
+        "An actor, tool, or malware family with its aliases, reports, and targets.",
         (
             Arg("kind", "The entity's kind.", choices=("actor", "tool", "malware")),
             Arg("entity_id", "The entity's ID.", kind=int),
+        ),
+        details=(
+            "`targets` are the sectors, countries, and regions that reports say it "
+            "attacked, as a model read them, each with how many reports state it and "
+            "their IDs (10 at most). An actor's are those the reports give to one of its "
+            "names. A tool's or a malware family's are those of the actors of the "
+            "behaviors done with it. The evidence of a listed report cites each."
         ),
     ),
     Command(
         ("search-values",),
         "list_search_values",
         READER,
-        "The publishers and platforms that `search --publisher` and `--platform` match.",
+        "The publishers, platforms, sectors, and locations that the filters of `search` match.",
     ),
     Command(
         ("procedures",),

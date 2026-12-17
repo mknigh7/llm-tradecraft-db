@@ -63,6 +63,8 @@ def _behavior(row: dict[str, Any]) -> dict[str, Any]:
             "cites": [cite(source) for source in row.get("sources", [])],
             "actors": _names(row.get("actors")),
             "tools": _names(row.get("tools")),
+            # Who the report says the behavior's actors attacked, by value.
+            "targets": [target["value"] for target in row.get("targets") or []],
             "techniques": [
                 mapping["attack_id"] + _flag(mapping) for mapping in row.get("mappings", [])
             ],
@@ -122,6 +124,10 @@ _UNMATCHED = {
     "techniques": "No report is mapped to {}.",
     "platforms": "No report has a technical detail for the platform `{}`; "
     "`ltdb search-values` lists the platforms.",
+    "sectors": "No report states the sector `{}` as a target; `ltdb search-values` "
+    "lists the sectors that reports state.",
+    "locations": "No report states `{}` as a target's place; `ltdb search-values` "
+    "lists the places that reports state.",
     "publisher": "No report has a publisher named `{}`; `ltdb search-values` lists the publishers.",
     "tags": "No report carries the tag `{}`; `ltdb tags` lists the tags.",
 }
@@ -196,6 +202,8 @@ def search(answer: dict[str, Any]) -> dict[str, Any]:
                     "techniques": hit.get("techniques"),
                     # The list is cut off: this many more are mapped.
                     "more_techniques": mapped - listed if mapped > listed else None,
+                    "sectors": hit.get("sectors"),
+                    "locations": hit.get("locations"),
                     "cluster_id": hit.get("cluster_id"),
                     "cluster": hit.get("cluster_name"),
                     "matched": [
@@ -245,6 +253,42 @@ def technique_counts(answer: dict[str, Any]) -> dict[str, Any]:
         out["more_techniques"] = left_out
     if answer.get("unmatched"):
         out["unmatched"] = _unmatched(answer["unmatched"])
+    if answer.get("below_quality"):
+        out["not_counted_low_quality"] = answer["below_quality"]
+    return out
+
+
+_TARGET_KINDS = ("sectors", "countries", "regions")
+
+
+def target_counts(answer: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "reports_counted": answer["reports"],
+        "activities_counted": answer["activities"],
+    }
+    if answer.get("unread"):
+        out["not_read"] = answer["unread"]
+    for kind in _TARGET_KINDS:
+        out[kind] = [
+            {
+                "value": row["value"],
+                "name": row["name"],
+                "reports": row["reports"],
+                "activities": row["activities"],
+            }
+            for row in answer[kind]
+        ]
+        left_out = answer[f"{kind}_total"] - len(answer[kind])
+        if left_out > 0:
+            out[f"more_{kind}"] = left_out
+    if answer.get("unmatched"):
+        # An actor matches here by the targets reports give it, so what a
+        # search says of an unmatched name does not hold.
+        actors = [item for item in answer["unmatched"] if item["filter"] == "actors"]
+        others = [item for item in answer["unmatched"] if item["filter"] != "actors"]
+        out["unmatched"] = [
+            f"No report states a target of an actor named `{item['value']}`." for item in actors
+        ] + _unmatched(others)
     if answer.get("below_quality"):
         out["not_counted_low_quality"] = answer["below_quality"]
     return out
@@ -565,7 +609,7 @@ def show_search(shaped: dict[str, Any]) -> str:
         ]
         out.append(f"[{hit['id']}] {hit.get('title') or 'untitled'}")
         out.append("    " + " | ".join(str(fact) for fact in facts if fact))
-        for label in ("actors", "techniques"):
+        for label in ("actors", "techniques", "sectors", "locations"):
             if hit.get(label):
                 more = hit.get(f"more_{label}")
                 rest = f", and {more} more" if more else ""
@@ -610,6 +654,42 @@ def show_technique_counts(shaped: dict[str, Any]) -> str:
             f"{shaped['more_techniques']} more techniques; raise --limit (200 at most) or "
             "narrow the filters to see them."
         )
+    if shaped.get("not_counted_low_quality"):
+        out.append(
+            f"{shaped['not_counted_low_quality']} more reports are below the quality "
+            "threshold and were not counted; add --min-quality 0 to count them."
+        )
+    return "\n".join(out)
+
+
+def show_target_counts(shaped: dict[str, Any]) -> str:
+    reports, activities = shaped["reports_counted"], shaped["activities_counted"]
+    if not reports:
+        out = ["No reports to count.", *shaped.get("unmatched", [])]
+    else:
+        head = f"{reports} reports counted"
+        if activities != reports:
+            head += f", {activities} activities with each cluster counted once"
+        out = [head + "."]
+        if shaped.get("not_read"):
+            out.append(f"{shaped['not_read']} of them were not read for targets and add nothing.")
+        if not any(shaped[kind] for kind in _TARGET_KINDS):
+            read = reports - shaped.get("not_read", 0)
+            if read == reports:
+                out.append("No target is stated in them.")
+            elif read:
+                out.append("No target is stated in the others.")
+    for kind in _TARGET_KINDS:
+        if not shaped[kind]:
+            continue
+        out.append(f"{kind}:")
+        for row in shaped[kind]:
+            line = f"{row['reports']:>5}  {row['value']:<28} {row['name']}".rstrip()
+            if row["activities"] != row["reports"]:
+                line += f" ({row['activities']} activities)"
+            out.append(line)
+        if shaped.get(f"more_{kind}"):
+            out.append(f"       {shaped[f'more_{kind}']} more {kind}; raise --limit to see them.")
     if shaped.get("not_counted_low_quality"):
         out.append(
             f"{shaped['not_counted_low_quality']} more reports are below the quality "
